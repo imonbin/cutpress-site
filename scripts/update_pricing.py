@@ -120,7 +120,7 @@ def main():
     prev = load_previous()
     out = {"margin": CONF["margin"], "updated": NOW,
            "suzuri": prev.get("suzuri"), "printify": prev.get("printify")}
-    key = os.environ.get("SUZURI_API_KEY")
+    key = (os.environ.get("SUZURI_API_KEY") or "").strip()
     if key:
         try:
             out["suzuri"] = fetch_suzuri(key)
@@ -129,7 +129,7 @@ def main():
             print("SUZURI の取得に失敗。前回の結果を残します:", e, file=sys.stderr)
     else:
         print("SUZURI_API_KEY がないので SUZURI はスキップ")
-    tok = os.environ.get("PRINTIFY_TOKEN")
+    tok = (os.environ.get("PRINTIFY_TOKEN") or "").strip()
     if tok and CONF["printify"].get("items"):
         try:
             out["printify"] = fetch_printify(tok)
