@@ -116,6 +116,42 @@ def fetch_printify(token):
             "items": items}
 
 
+CANDIDATE_WORDS = ["Jersey Short Sleeve Tee", "Heavy Cotton Tee", "Softstyle T-Shirt", "Comfort Colors",
+                   "Hooded Sweatshirt", "Crewneck Sweatshirt", "Tote Bag", "Ceramic Mug", "Kiss-Cut Stickers",
+                   "Tough Case", "Dad Hat", "Long Sleeve Tee", "Poster", "Canvas"]
+
+
+def dump_printify_catalog(token):
+    """商品選び用に、Printify のカタログ（候補の商品・印刷業者・日本への送料）を書き出す。"""
+    base = "https://api.printify.com/v1/catalog"
+    bps = get_json(f"{base}/blueprints.json", token)
+    out = {"updated": NOW, "all": [{"id": b["id"], "title": b["title"], "brand": b.get("brand")} for b in bps],
+           "candidates": []}
+    cands = [b for b in bps if any(w.lower() in b["title"].lower() for w in CANDIDATE_WORDS)][:40]
+    for b in cands:
+        entry = {"id": b["id"], "title": b["title"], "brand": b.get("brand"), "model": b.get("model"), "providers": []}
+        try:
+            for pv in get_json(f"{base}/blueprints/{b['id']}/print_providers.json", token):
+                row = {"id": pv["id"], "title": pv.get("title"), "location": (pv.get("location") or {}).get("country")}
+                try:
+                    sh = get_json(f"{base}/blueprints/{b['id']}/print_providers/{pv['id']}/shipping.json", token)
+                    row["handling"] = sh.get("handling_time")
+                    for prof in sh.get("profiles", []):
+                        cs = prof.get("countries", [])
+                        if "JP" in cs or "REST_OF_THE_WORLD" in cs:
+                            row["ship_jp"] = prof.get("first_item")
+                            row["ship_jp_add"] = prof.get("additional_items")
+                            break
+                except Exception as e:  # noqa: BLE001
+                    row["error"] = str(e)
+                entry["providers"].append(row)
+        except Exception as e:  # noqa: BLE001
+            entry["error"] = str(e)
+        out["candidates"].append(entry)
+    (ROOT / "data" / "printify_catalog.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("Printify カタログ:", len(bps), "商品 / 候補", len(cands))
+
+
 def main():
     prev = load_previous()
     out = {"margin": CONF["margin"], "updated": NOW,
@@ -136,8 +172,13 @@ def main():
             print("Printify:", len(out["printify"]["items"]), "件")
         except Exception as e:  # noqa: BLE001
             print("Printify の取得に失敗。前回の結果を残します:", e, file=sys.stderr)
+    elif tok:
+        try:
+            dump_printify_catalog(tok)
+        except Exception as e:  # noqa: BLE001
+            print("Printify カタログの取得に失敗:", e, file=sys.stderr)
     else:
-        print("PRINTIFY_TOKEN または商品の設定がないので Printify はスキップ")
+        print("PRINTIFY_TOKEN がないので Printify はスキップ")
     # 設定で入れた日数は毎回反映する
     if out.get("suzuri"):
         out["suzuri"]["days_min"] = CONF["suzuri"].get("days_min")
