@@ -178,10 +178,35 @@ def events_html(limit=4):
 WEAR = json.loads((ROOT / "data" / "wear.json").read_text(encoding="utf-8"))
 
 
+def press_fit(w):
+    """素材から、カッティング圧着との相性を書く。"""
+    m = w.get("material", "")
+    if "T/C" in m:
+        return "○", "ポリエステル混の生地です。温度と時間を生地に合わせて圧着します。"
+    if m.startswith("ポリエステル") or "ナイロン" in m:
+        return "△", "熱に弱い素材です。対応できるシートと条件を確認してからお受けします。まずはご相談ください。"
+    if "キャンバス" in m or w.get("kind") == "バッグ":
+        return "◎", "平らで張りのある布地なので、シートがきれいに乗ります。"
+    if w.get("kind") in ("スウェット", "パーカー", "パンツ"):
+        return "○", "裏毛の厚みがあるので、しっかり圧着できます。ファスナーや縫い目にかかる位置は避けます。"
+    return "◎", "綿の平らな生地で、カッティング圧着の定番です。"
+
+
+def colors_text(w):
+    names = "、".join(w.get("colors", []))
+    n = w.get("color_count")
+    if names and n and n > len(w.get("colors", [])):
+        return f"{names} ほか（全{n}色）"
+    if names:
+        return names
+    return f"全{n}色" if n else "メーカーカタログで確認"
+
+
 def wear_page(w):
     code = w["code"]
     img = w.get("image") or "step-body.jpg"
-    colors = "、".join(w.get("colors", []))
+    colors = colors_text(w)
+    fit, fit_note = press_fit(w)
     body = f"""
 <section class="page-hero"><div class="wrap hero-split">
 <div>
@@ -201,7 +226,8 @@ def wear_page(w):
 <tr><th>生地の厚さ</th><td>{esc(w['oz'])}</td></tr>
 <tr><th>サイズ</th><td>{esc(w['sizes'])}</td></tr>
 <tr><th>素材</th><td>{esc(w['material'])}</td></tr>
-<tr><th>検討しやすい色</th><td>{esc(colors)}</td></tr>
+<tr><th>色</th><td>{esc(colors)}</td></tr>
+<tr><th>カッティング圧着</th><td><strong>{fit}</strong>　{esc(fit_note)}</td></tr>
 </table>
 <p class="note">写真はイメージです。カラー、サイズ、取り扱い状況は <a href="{esc(w.get('source', 'https://tomsj.com/products/printstar/'))}">メーカーの公式カタログ</a> で確認してください。</p>
 </div></section>
