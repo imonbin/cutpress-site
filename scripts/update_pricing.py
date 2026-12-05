@@ -21,6 +21,7 @@ OUT = ROOT / "data" / "pricing.json"
 JST = timezone(timedelta(hours=9))
 NOW = datetime.now(JST).strftime("%Y-%m-%d")
 UA = "cutpress-site-pricing/1.0"
+VARIANTS = {}  # Printify の色・サイズ（注文ページで使う）
 
 
 def get_json(url, token=None):
@@ -106,6 +107,15 @@ def fetch_printify(token):
                     row["ship_yen"] = round(fi["cost"] / 100 * rate)
         except Exception as e:  # noqa: BLE001
             print(f"Printify 送料の取得に失敗 {bp}/{pp}:", e, file=sys.stderr)
+        try:
+            vs = get_json(f"{base}/catalog/blueprints/{bp}/print_providers/{pp}/variants.json", token)
+            VARIANTS[f"{bp}-{pp}"] = [
+                {"id": v["id"], "color": (v.get("options") or {}).get("color"), "size": (v.get("options") or {}).get("size"),
+                 "positions": sorted({ph.get("position") for ph in v.get("placeholders", []) if ph.get("position")})}
+                for v in (vs.get("variants") if isinstance(vs, dict) else vs) or []]
+        except Exception as e:  # noqa: BLE001
+            print(f"Printify 色・サイズの取得に失敗 {bp}/{pp}:", e, file=sys.stderr)
+        row["blueprint_id"], row["provider_id"] = bp, pp
         if it.get("cost_usd") is not None:
             row["base_yen"] = round(float(it["cost_usd"]) * rate) + (row["ship_yen"] or 0)
             row["price_yen"] = our_price(row["base_yen"])
@@ -171,6 +181,9 @@ def main():
         try:
             out["printify"] = fetch_printify(tok)
             print("Printify:", len(out["printify"]["items"]), "件")
+            if VARIANTS:
+                (ROOT / "data" / "printify_variants.json").write_text(
+                    json.dumps(VARIANTS, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             print("Printify の取得に失敗。前回の結果を残します:", e, file=sys.stderr)
     elif tok:
