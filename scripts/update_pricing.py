@@ -53,6 +53,7 @@ def fetch_suzuri(key):
         if not base:
             continue
         items.append({
+            "id": it.get("id"),
             "name": it.get("humanizeName") or it.get("name"),
             "category": (it.get("category") or {}).get("displayName") or "その他",
             "base_yen": int(base),
@@ -116,6 +117,7 @@ def fetch_printify(token):
         except Exception as e:  # noqa: BLE001
             print(f"Printify 色・サイズの取得に失敗 {bp}/{pp}:", e, file=sys.stderr)
         row["blueprint_id"], row["provider_id"] = bp, pp
+        row["order_sizes"] = it.get("order_sizes") or c.get("order_sizes")
         if it.get("cost_usd") is not None:
             row["base_yen"] = round(float(it["cost_usd"]) * rate) + (row["ship_yen"] or 0)
             row["price_yen"] = our_price(row["base_yen"])
@@ -197,6 +199,7 @@ def main():
     if out.get("suzuri"):
         out["suzuri"]["days_min"] = CONF["suzuri"].get("days_min")
         out["suzuri"]["days_max"] = CONF["suzuri"].get("days_max")
+        out["suzuri"]["shipping_yen"] = CONF["suzuri"].get("shipping_yen")
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

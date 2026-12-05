@@ -308,6 +308,11 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "journal").mkdir(parents=True)
     shutil.copytree(ROOT / "assets", DIST / "assets")
+    # 注文ページが読むデータ
+    (DIST / "data").mkdir()
+    for name in ("pricing.json", "printify_variants.json"):
+        if (ROOT / "data" / name).exists():
+            shutil.copy(ROOT / "data" / name, DIST / "data" / name)
 
     arts = load_articles()
 

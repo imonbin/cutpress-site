@@ -1,0 +1,37 @@
+---
+title: 注文状況
+description: オンライン注文の進み具合と発送状況を確認できます。
+---
+<section class="page-hero"><div class="wrap narrow">
+<p class="eyebrow">注文状況</p>
+<h1 id="s-title">読み込み中…</h1>
+</div></section>
+<section class="section"><div class="wrap narrow" id="s-body"></div></section>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var body = document.getElementById("s-body"), title = document.getElementById("s-title");
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var steps = [["awaiting_payment", "お振込み待ち"], ["paid", "入金確認"], ["in_production", "製作中"], ["shipped", "発送済み"]];
+  fetch("/api/order-status?id=" + encodeURIComponent(q.get("id") || "") + "&k=" + encodeURIComponent(q.get("k") || ""))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) { title.textContent = "注文が見つかりません"; body.innerHTML = '<p>リンクが正しいかご確認ください。分からないときは<a href="contact.html">お問い合わせ</a>ください。</p>'; return; }
+      title.textContent = d.status_label;
+      var idx = steps.findIndex(function (s) { return s[0] === d.status; });
+      var bar = d.status === "cancelled" || d.status === "error" ? "" :
+        '<ol style="display:flex;gap:8px;list-style:none;padding:0;margin:0 0 32px;flex-wrap:wrap">' + steps.map(function (s, i) {
+          return '<li style="padding:8px 12px;border-radius:4px;' + (i <= idx ? "background:#171819;color:#F5F3ED" : "border:1px solid #A8A397") + '">' + s[1] + "</li>"; }).join("") + "</ol>";
+      var tr = (d.tracking || []).map(function (t) {
+        return "<li>" + esc(t.carrier) + " " + (t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.number) + "</a>" : esc(t.number)) + "</li>"; }).join("");
+      body.innerHTML = bar +
+        '<table class="spec"><tr><th>注文番号</th><td>' + esc(d.id) + "</td></tr>" +
+        "<tr><th>商品</th><td>" + esc(d.item) + "<br>色：" + esc(d.color || "—") + "　サイズ：" + esc(d.size || "—") + "　数量：" + d.qty + "</td></tr>" +
+        "<tr><th>お支払い合計</th><td>¥" + Number(d.total).toLocaleString("ja-JP") + "</td></tr></table>" +
+        (d.bank ? '<h2 style="font-size:20px">お振込み先</h2><pre style="white-space:pre-wrap;background:#fff;border:1px solid #D9D5CA;padding:16px;border-radius:4px">' + esc(d.bank) + "</pre><p>振込名義の前に注文番号の下4桁（" + esc(d.id.slice(-4)) + "）を入れてください。</p>" : "") +
+        (tr ? '<h2 style="font-size:20px">追跡番号</h2><ul>' + tr + "</ul>" : "") +
+        '<p class="muted small">ご不明な点は<a href="contact.html">お問い合わせ</a>から、注文番号を添えてご連絡ください。</p>';
+    })
+    .catch(function () { title.textContent = "読み込めませんでした"; });
+})();
+</script>

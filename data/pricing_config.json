@@ -9,7 +9,9 @@
   "method": "インクジェットなど（SUZURIの方式）",
   "days_min": null,
   "days_max": null,
-  "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）"
+  "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）",
+  "shipping_yen": null,
+  "_shipping_yenの説明": "SUZURIで発注するときにかかる送料（1注文あたり・円）。注文ページの合計に足します。null のあいだはSUZURI商品の注文を受け付けません。"
  },
  "printify": {
   "name": "Printify",
@@ -59,13 +61,23 @@
     "provider_id": 29,
     "label": "マグカップ（11oz / 15oz）",
     "category": "雑貨",
-    "cost_usd": 4.93
+    "cost_usd": 4.93,
+    "order_sizes": [
+     "11oz"
+    ]
    }
   ],
   "production_days_min": 2,
   "production_days_max": 7,
   "_日数の出典": "製作2〜7営業日はPrintifyヘルプ。国際配送10〜30営業日は一般的な目安（2026-12時点）。",
-  "_cost_usdの出典": "printify.com カタログの From USD（Premiumなし）を2026-12-06に確認。価格改定時は書き換える。"
+  "_cost_usdの出典": "printify.com カタログの From USD（Premiumなし）を2026-12-06に確認。価格改定時は書き換える。",
+  "order_sizes": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ],
+  "_order_sizesの説明": "注文ページで選べるサイズ。大きいサイズは原価が上がるので、価格が合うS〜XLだけにしています。"
  },
  "_printify_items_の書き方": [
   {

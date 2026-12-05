@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オンラインで注文する｜CUTPRESS カットプレス</title>
+<meta name="description" content="画像をアップして、SUZURI・Printifyのフルカラー商品をオンラインで注文できます。お支払いは銀行振込です。">
+<meta property="og:title" content="オンラインで注文する｜CUTPRESS カットプレス">
+<meta property="og:description" content="画像をアップして、SUZURI・Printifyのフルカラー商品をオンラインで注文できます。お支払いは銀行振込です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css?v=20261206061145">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="index.html"><span class="logo-en">CUTPRESS</span><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="wear.html">ウェア</a>
+<a href="colors.html">色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="order.html">作り方</a>
+<a href="music.html">音楽</a>
+<a href="journal/index.html">読みもの</a>
+<a class="btn btn-line btn-sm" href="contact.html">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap">
+<p class="eyebrow">オンライン注文</p>
+<h1>画像を送って、そのまま注文。</h1>
+<p class="lead">写真やフルカラーのデザインを、提携サービス（SUZURI・Printify）で1枚から作ります。お支払いは銀行振込です。入金を確認してから製作に入ります。</p>
+<p class="muted small">カッティング圧着（工房での製作）は、仕様の確認が必要なので<a href="contact.html">お問い合わせ</a>から見積もりを承ります。</p>
+</div></section>
+
+<section class="section"><div class="wrap narrow">
+<form class="form" id="buy-form" novalidate>
+<h2 style="font-size:22px">1. 商品を選ぶ</h2>
+<div class="field"><label for="b-item">商品</label><select id="b-item" name="item" required><option value="">読み込み中…</option></select>
+<p class="muted small" id="b-item-note"></p></div>
+<div class="field" id="b-color-wrap"><label for="b-color">色</label><select id="b-color" name="color"></select><input id="b-color-text" name="color" placeholder="例：ホワイト" hidden disabled></div>
+<div class="field" id="b-size-wrap"><label for="b-size">サイズ</label><select id="b-size" name="size"></select><input id="b-size-text" name="size" placeholder="例：L" hidden disabled></div>
+<div class="field"><label for="b-qty">数量</label><input id="b-qty" type="number" name="qty" value="1" min="1" max="10"></div>
+
+<h2 style="font-size:22px;margin-top:40px">2. 画像を選ぶ</h2>
+<div class="field"><label for="b-image">プリントする画像（PNG・JPEG、15MBまで）</label><input id="b-image" type="file" name="image" accept="image/png,image/jpeg" required>
+<p class="muted small">胸の中央（前面）に1か所プリントします。きれいに仕上げるには、長い辺が3000px以上、背景を透明にしたPNGがおすすめです。</p>
+<img id="b-preview" alt="" hidden style="max-width:240px;margin-top:12px;background:#eee;border-radius:4px"></div>
+
+<h2 style="font-size:22px;margin-top:40px">3. お届け先</h2>
+<p class="muted small" id="b-romaji-note" hidden><strong>Printifyの商品は海外の工場から届くため、名前と住所をローマ字（英語表記）で入力してください。</strong>例：市区町村「Suginami-ku」、番地「3-1-1 Koenji-minami」、建物「Koenji Bldg 201」</p>
+<div class="field"><label for="b-name">お名前</label><input id="b-name" name="name" autocomplete="name" required></div>
+<div class="field" id="b-name-en-wrap" hidden><label for="b-name-en">お名前（ローマ字）　例：Taro Yamada</label><input id="b-name-en" name="name_en" autocomplete="off"></div>
+<div class="field"><label for="b-email">メールアドレス</label><input id="b-email" type="email" name="email" autocomplete="email" required></div>
+<div class="field"><label for="b-phone">電話番号（配送で使います）</label><input id="b-phone" type="tel" name="phone" autocomplete="tel" required></div>
+<div class="field"><label for="b-zip">郵便番号</label><input id="b-zip" name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="166-0003" required></div>
+<div class="field"><label for="b-pref">都道府県</label><select id="b-pref" name="pref" required></select></div>
+<div class="field"><label for="b-city">市区町村</label><input id="b-city" name="city" autocomplete="address-level2" required></div>
+<div class="field"><label for="b-addr1">番地</label><input id="b-addr1" name="address1" autocomplete="address-line1" required></div>
+<div class="field"><label for="b-addr2">建物名・部屋番号</label><input id="b-addr2" name="address2" autocomplete="address-line2"></div>
+<div class="field"><label for="b-note">メモ（任意）</label><textarea id="b-note" name="note" rows="3"></textarea></div>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+
+<h2 style="font-size:22px;margin-top:40px">4. 確認</h2>
+<div class="result">
+<div><span>商品</span><span data-o="unit">—</span></div>
+<div><span>送料</span><span data-o="ship">—</span></div>
+<div><span>お支払い合計（税込）</span><strong data-o="total">—</strong></div>
+<div><span>届くまでの目安</span><span data-o="days">—</span></div>
+</div>
+<label class="check" style="display:flex;gap:8px;align-items:flex-start;margin:20px 0"><input type="checkbox" name="agree" value="yes" required style="margin-top:6px"><span><a href="tokushoho.html" target="_blank">特定商取引法に基づく表記</a>と<a href="terms.html" target="_blank">ご利用案内</a>を確認しました。画像は自分で作ったもの、または使ってよい許可を得たものです。</span></label>
+<button class="btn btn-primary" type="submit" id="b-submit">注文する（お支払いは銀行振込）</button>
+<p class="muted small" id="b-msg" role="status"></p>
+</form>
+
+<div id="b-done" hidden>
+<h2>ご注文を受け付けました</h2>
+<p>注文番号　<strong data-d="id"></strong></p>
+<p>お支払い合計　<strong data-d="total"></strong></p>
+<h3 style="font-size:18px">お振込み先</h3>
+<pre data-d="bank" style="white-space:pre-wrap;background:#fff;border:1px solid #D9D5CA;padding:16px;border-radius:4px"></pre>
+<p>振込名義の前に<strong>注文番号の下4桁</strong>を入れてください（例：<span data-d="hint"></span>）。7日以内にお振込みがない場合は、キャンセルとさせていただきます。振込手数料はお客さまのご負担です。</p>
+<p><strong>次のページを保存してください。</strong>進み具合と、発送後の追跡番号を確認できます。</p>
+<p><a class="btn btn-primary" data-d="status" href="#">注文状況を見る</a></p>
+</div>
+</div></section>
+
+<script>
+(function () {
+  var PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  var ERR = { item: "商品を選んでください。", size: "サイズを選んでください。", variant: "その色とサイズの組み合わせは選べません。", address: "お届け先をすべて入力してください。", email: "メールアドレスを確認してください。", pref: "都道府県を選んでください。", romaji: "Printifyの商品は、お名前（ローマ字）と住所をローマ字で入力してください。", agree: "確認のチェックを入れてください。", image: "画像を選んでください。", image_size: "画像は15MBまでです。", image_type: "画像はPNGかJPEGにしてください。", suzuri_shipping: "SUZURIの商品は準備中です。もうしばらくお待ちください。", setup: "ただいま注文を受け付けられません。お問い合わせからご連絡ください。" };
+  var f = document.getElementById("buy-form");
+  var $ = function (id) { return document.getElementById(id); };
+  var P = null, V = {}, items = {};
+  var yen = function (n) { return "¥" + Number(n).toLocaleString("ja-JP"); };
+
+  $("b-pref").innerHTML = '<option value="">選んでください</option>' + PREFS.map(function (p) { return "<option>" + p + "</option>"; }).join("");
+
+  Promise.all([fetch("data/pricing.json").then(function (r) { return r.json(); }),
+               fetch("data/printify_variants.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })])
+  .then(function (res) {
+    P = res[0]; V = res[1];
+    var html = '<option value="">選んでください</option>';
+    var pfi = (P.printify && P.printify.items) || [];
+    if (pfi.length) {
+      html += '<optgroup label="Printify（海外の工場から発送）">';
+      pfi.forEach(function (i) { if (!i.price_yen) return; var k = "pf-" + i.blueprint_id + "-" + i.provider_id; items[k] = { s: "printify", i: i }; html += '<option value="' + k + '">' + i.name + "　" + yen(i.price_yen) + "</option>"; });
+      html += "</optgroup>";
+    }
+    var szi = (P.suzuri && P.suzuri.items) || [];
+    if (szi.length && P.suzuri.shipping_yen != null) {
+      var cats = {};
+      szi.forEach(function (i) { (cats[i.category] = cats[i.category] || []).push(i); });
+      Object.keys(cats).forEach(function (c) {
+        html += '<optgroup label="SUZURI：' + c + '">';
+        cats[c].forEach(function (i) { var k = "sz-" + (i.id != null ? i.id : i.name); items[k] = { s: "suzuri", i: i }; html += '<option value="' + k + '">' + i.name + "　" + yen(i.price_yen) + "</option>"; });
+        html += "</optgroup>";
+      });
+    }
+    $("b-item").innerHTML = html;
+    var want = new URLSearchParams(location.search).get("item");
+    if (want && items[want]) { $("b-item").value = want; }
+    onItem();
+  }).catch(function () { $("b-item").innerHTML = '<option value="">読み込めませんでした</option>'; });
+
+  function setMode(sel, text, freeText) {
+    $(sel).hidden = freeText; $(sel).disabled = freeText;
+    $(text).hidden = !freeText; $(text).disabled = !freeText;
+  }
+  function onItem() {
+    var it = items[$("b-item").value];
+    var pf = it && it.s === "printify";
+    $("b-romaji-note").hidden = !pf; $("b-name-en-wrap").hidden = !pf; $("b-name-en").required = pf;
+    if (!it) { calc(); return; }
+    if (pf) {
+      var vs = V[it.i.blueprint_id + "-" + it.i.provider_id] || [];
+      var sizes = it.i.order_sizes || [];
+      vs = vs.filter(function (v) { return !sizes.length || sizes.indexOf(v.size) !== -1; });
+      var colors = [];
+      vs.forEach(function (v) { if (v.color && colors.indexOf(v.color) === -1) colors.push(v.color); });
+      setMode("b-color", "b-color-text", false); setMode("b-size", "b-size-text", false);
+      $("b-color-wrap").hidden = !colors.length;
+      $("b-color").innerHTML = colors.map(function (c) { return "<option>" + c + "</option>"; }).join("");
+      var fillSizes = function () {
+        var c = $("b-color").value;
+        var ss = sizes.filter(function (s) { return vs.some(function (v) { return v.size === s && (!colors.length || v.color === c); }); });
+        $("b-size").innerHTML = ss.map(function (s) { return "<option>" + s + "</option>"; }).join("");
+      };
+      $("b-color").onchange = fillSizes; fillSizes();
+      $("b-item-note").textContent = "色の名前は英語表記です。サイズは" + sizes.join("・") + "から選べます。";
+    } else {
+      $("b-color-wrap").hidden = false;
+      setMode("b-color", "b-color-text", true); setMode("b-size", "b-size-text", true);
+      $("b-item-note").innerHTML = '色やサイズは<a href="https://suzuri.jp/" target="_blank" rel="noopener">SUZURI</a>の商品ページで確認して入力してください。';
+    }
+    calc();
+  }
+  function calc() {
+    var it = items[$("b-item").value];
+    var q = Math.max(1, Math.min(10, parseInt($("b-qty").value, 10) || 1));
+    var o = function (k, v) { document.querySelector('[data-o="' + k + '"]').textContent = v; };
+    if (!it) { o("unit", "—"); o("ship", "—"); o("total", "—"); o("days", "—"); return; }
+    var ship = it.s === "suzuri" ? P.suzuri.shipping_yen : 0;
+    o("unit", yen(it.i.price_yen) + " × " + q);
+    o("ship", it.s === "suzuri" ? yen(ship) : "商品代に含む");
+    o("total", yen(it.i.price_yen * q + ship));
+    if (it.s === "printify") {
+      var p = P.printify;
+      o("days", "入金確認後、製作 " + p.prod_days_min + "〜" + p.prod_days_max + "日＋国際配送 " + p.intl_days_min + "〜" + p.intl_days_max + "日（営業日）");
+    } else {
+      var s = P.suzuri;
+      o("days", s.days_min != null ? "入金確認後 " + s.days_min + "〜" + s.days_max + "日" : "入金確認後にお知らせします");
+    }
+  }
+  $("b-item").addEventListener("change", onItem);
+  $("b-qty").addEventListener("input", calc);
+  $("b-image").addEventListener("change", function () {
+    var file = this.files[0];
+    if (!file) { $("b-preview").hidden = true; return; }
+    $("b-preview").src = URL.createObjectURL(file); $("b-preview").hidden = false;
+  });
+
+  var t0 = Date.now();
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("b-msg");
+    if (!f.reportValidity()) return;
+    var fd = new FormData(f);
+    $("b-submit").disabled = true; msg.textContent = "送信しています…";
+    fetch("/api/order", { method: "POST", body: fd })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (d) {
+        if (!d.ok) { msg.textContent = ERR[d.error] || ("送信できませんでした。" + (d.detail ? "（" + d.detail + "）" : "")); $("b-submit").disabled = false; return; }
+        var s = function (k, v) { document.querySelector('[data-d="' + k + '"]').textContent = v; };
+        s("id", d.id); s("total", yen(d.total)); s("bank", d.bank); s("hint", d.id.slice(-4) + " ヤマダタロウ");
+        document.querySelector('[data-d="status"]').href = d.status_url;
+        f.hidden = true; $("b-done").hidden = false; window.scrollTo(0, $("b-done").offsetTop - 40);
+      })
+      .catch(function () { msg.textContent = "通信できませんでした。時間をおいてもう一度お試しください。"; $("b-submit").disabled = false; });
+  });
+})();
+</script>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo">CUTPRESS</p>
+<p class="muted-dark">カットプレス　東京・高円寺</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="wear.html">Printstarウェア</a>
+<a href="colors.html">123プレミアム色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="estimate.html">概算見積</a>
+<a href="pricing.html">料金と納期の目安</a>
+<a href="buy.html">オンライン注文</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="order.html">制作の流れ</a>
+<a href="guide-methods.html">プリント方法</a>
+<a href="guide-sizes.html">サイズの選び方</a>
+<a href="guide-data.html">入稿のポイント</a>
+<a href="guide-care.html">洗い方と保管</a>
+<a href="faq.html">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="journal/index.html">読みもの</a>
+<a href="events.html">イベント日程</a>
+<a href="event-ideas.html">イベント企画</a>
+<a href="music.html">音楽</a>
+<a href="fourthfloor.html">fourth floor II</a>
+<a href="ai.html">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="about.html">About</a>
+<a href="duststudio.html">Duststudio</a>
+<a href="news.html">お知らせ</a>
+<a href="contact.html">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.06 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="privacy.html">プライバシー</a><a href="terms.html">ご利用案内</a><a href="tokushoho.html">特定商取引法に基づく表記</a><a href="sitemap.html">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="assets/site.js?v=20261206061145"></script>
+</body>
+</html>

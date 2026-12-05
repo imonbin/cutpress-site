@@ -1,11 +1,13 @@
 // CUTPRESS サイトの入り口。
 // ・/api/contact … お問い合わせフォームの送信を受けて、メールで届ける
+// ・/api/order ほか … 注文の受付と管理（src/orders.js）
 // ・それ以外     … dist/ の公開ファイルをそのまま返す
 //
 // 届け先のメールアドレスは、コードには書かず、Cloudflare の
 // 「設定 → 変数とシークレット」に CONTACT_TO という名前で登録する。
 // （Email Routing で確認済みの宛先アドレスにしか送れない）
 import { EmailMessage } from "cloudflare:email";
+import { handleOrder, handleStatus, handleImage, handleAdmin } from "./orders.js";
 
 const FROM_ADDRESS = "form@cutpress.net";
 const FROM_NAME = "CUTPRESS お問い合わせフォーム";
@@ -17,6 +19,17 @@ export default {
     if (url.pathname === "/api/contact") {
       if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
       return handleContact(request, env, url);
+    }
+    if (url.pathname === "/api/order") {
+      if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+      return handleOrder(request, env, url);
+    }
+    if (url.pathname === "/api/order-status") return handleStatus(request, env, url);
+    if (url.pathname.startsWith("/img/")) return handleImage(request, env, url);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env, url);
+    // 打ち間違いで買ったドメイン（cuttpress.net）からは正しいドメインへ
+    if (/(^|\.)cuttpress\.net$/.test(url.hostname)) {
+      return Response.redirect("https://cutpress.net" + url.pathname + url.search, 301);
     }
     return env.ASSETS.fetch(request);
   },
