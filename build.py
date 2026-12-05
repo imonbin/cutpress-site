@@ -8,6 +8,7 @@
   content/journal/*.md  … 読みもの（1記事1ファイル）
   data/events.json      … 音楽イベントの日程（毎日自動更新）
   data/wear.json        … Printstar ウェアの一覧（詳細ページを自動で作る）
+  data/pricing.json     … SUZURI・Printify の料金と納期の目安（毎日自動更新）
   → dist/ に公開用ファイル一式ができます。
 
 Python 3.9 以上の標準機能だけで動きます（追加インストール不要）。
@@ -233,6 +234,61 @@ def wear_options():
 
 
 # ---------- 組み立て ----------
+def load_pricing():
+    f = ROOT / "data" / "pricing.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def yen(v):
+    return f"¥{v:,}" if isinstance(v, (int, float)) else "確認中"
+
+
+def days_text(a, b, extra=None):
+    if a is None and b is None:
+        return "確認中"
+    if extra:
+        return f"{a}〜{b}日＋{extra}" if a != b else f"{a}日＋{extra}"
+    return f"{a}〜{b}日" if b is not None and a != b else f"{a if a is not None else b}日"
+
+
+def pricing_html():
+    pr = load_pricing()
+    blocks = []
+    for key in ("suzuri", "printify"):
+        s = pr.get(key)
+        if not s or not s.get("items"):
+            name = "SUZURI" if key == "suzuri" else "Printify"
+            blocks.append(f'<div class="price-svc"><h3>{name}</h3><p class="muted">準備中です。'
+                          '取り扱う商品が決まりしだい、ここに目安を載せます。</p></div>')
+            continue
+        cats = sorted({i.get("category") or "その他" for i in s["items"]})
+        slug = f"price-{key}"
+        filt = (f'<div class="filters" data-filters=".{slug}" role="group" aria-label="種類で絞り込む">'
+                '<button type="button" data-value="all" aria-pressed="true">すべて</button>'
+                + "".join(f'<button type="button" data-value="{esc(c)}" aria-pressed="false">{esc(c)}</button>' for c in cats)
+                + '</div>') if len(cats) > 1 else ""
+        rows = []
+        for i in s["items"]:
+            if key == "suzuri":
+                d = days_text(s.get("days_min"), s.get("days_max"))
+            else:
+                prod = i.get("production_days")
+                ship = days_text(s.get("intl_days_min"), s.get("intl_days_max"))
+                d = (f"製作 約{prod}日＋国際配送 {ship}" if prod is not None else f"国際配送 {ship}")
+            rows.append(f'<tr class="{slug}" data-kind="{esc(i.get("category") or "その他")}">'
+                        f'<td>{esc(i.get("name"))}</td><td>{esc(i.get("category") or "")}</td>'
+                        f'<td class="num">{yen(i.get("price_yen"))}</td><td>{esc(d)}</td></tr>')
+        note = (f'<p class="muted small">ドル建ての原価は 1ドル＝{s.get("usd_jpy")}円（{esc(s.get("usd_jpy_source",""))}）で換算。'
+                '日本までの送料を含みます。</p>') if key == "printify" else ""
+        blocks.append(
+            f'<div class="price-svc"><h3>{esc(s["name"])}</h3>'
+            f'<p class="muted">{esc(s.get("method",""))}　・　{esc(s.get("updated",""))} 時点</p>{filt}'
+            '<div class="table-scroll"><table class="price-table"><thead><tr><th>商品</th><th>種類</th>'
+            '<th class="num">目安価格（税込）</th><th>届くまで</th></tr></thead><tbody>'
+            + "".join(rows) + f'</tbody></table></div>{note}</div>')
+    return "\n".join(blocks)
+
+
 def fill_tokens(text, arts):
     def ev(m):
         n = m.group(1)
@@ -241,6 +297,8 @@ def fill_tokens(text, arts):
     text = text.replace("<!--JOURNAL_ALL-->", journal_cards(arts))
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
+    if "<!--PRICING-->" in text:
+        text = text.replace("<!--PRICING-->", pricing_html())
     text = text.replace("<!--EVENTS_UPDATED-->", esc(EVENTS_DATA.get("updated", "")))
     return text
 

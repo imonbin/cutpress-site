@@ -1,0 +1,26 @@
+{
+  "_説明": "料金と納期の目安ページの設定。margin はマージン率（0.30 = 30%）。null の項目は「確認中」と表示されます。",
+  "margin": 0.30,
+  "round_to_yen": 10,
+  "usd_jpy_fallback": 150,
+  "suzuri": {
+    "name": "SUZURI",
+    "url": "https://suzuri.jp/",
+    "method": "インクジェットなど（SUZURIの方式）",
+    "days_min": null,
+    "days_max": null,
+    "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）"
+  },
+  "printify": {
+    "name": "Printify",
+    "url": "https://printify.com/",
+    "method": "DTG・DTFなど（印刷業者ごとに異なる）",
+    "ship_country": "JP",
+    "intl_shipping_days_min": null,
+    "intl_shipping_days_max": null,
+    "items": []
+  },
+  "_printify_items_の書き方": [
+    {"blueprint_id": 0, "provider_id": 0, "label": "表示名（例：ユニセックス ソフトスタイルTシャツ）", "category": "Tシャツ", "cost_usd": null}
+  ]
+}
