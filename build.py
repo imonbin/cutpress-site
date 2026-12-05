@@ -388,7 +388,9 @@ def pricing_html():
                         f'<td>{esc(i.get("name"))}</td><td>{esc(i.get("category") or "")}</td>'
                         f'<td class="num">{yen(i.get("price_yen"))}</td><td>{esc(d)}</td></tr>')
         note = (f'<p class="muted small">ドル建ての原価は 1ドル＝{s.get("usd_jpy")}円（{esc(s.get("usd_jpy_source",""))}）で換算。'
-                '日本までの送料（1点目）を含みます。アメリカなど海外の工場で作って届くため、日数は長めです。</p>') if key == "printify" else ""
+                '日本までの送料（1点目）を含みます。アメリカなど海外の工場で作って届くため、日数は長めです。</p>') if key == "printify" else (
+                f'<p class="muted small">送料は1回のご注文につき {yen(s.get("shipping_yen"))} です。日数は、注文から発送まで数営業日〜9営業日、発送から1〜3日でお届けの目安です。</p>'
+                if s.get("shipping_yen") is not None else "")
         blocks.append(
             f'<div class="price-svc"><h3>{esc(s["name"])}</h3>'
             f'<p class="muted">{esc(s.get("method",""))}　・　{esc(s.get("updated",""))} 時点</p>{filt}'
