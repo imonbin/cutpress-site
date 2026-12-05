@@ -1,7 +1,16 @@
 {
   "name": "cutpress-site",
   "compatibility_date": "2026-12-01",
+  // サイトの入り口（お問い合わせの送信を受ける）
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // お問い合わせをメールで届けるための設定。
+  // 届け先は Cloudflare の「変数とシークレット」に CONTACT_TO として登録する。
+  "send_email": [
+    { "name": "SEND_EMAIL" }
+  ]
 }

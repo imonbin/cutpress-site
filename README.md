@@ -32,6 +32,8 @@ Cloudflare Pages なら「Direct Upload」で `dist` フォルダをドラッグ
 | `build.py` | 組み立てスクリプト | `dist/` を作り直す |
 | `dist/` | 公開用のでき上がり | ここをサーバーに上げる |
 | `ops/` | 自動更新の指示文 | スケジュール実行の内容 |
+| `src/worker.js` | サイトの入り口 | お問い合わせフォームの送信（メールで届く） |
+| `wrangler.jsonc` | Cloudflare の設定 | 公開フォルダ、メール送信の設定 |
 
 ## 記事を手で足すとき
 
@@ -50,3 +52,7 @@ python3 build.py
 ## 注意
 
 - 写真の一部はAIで作ったイメージです（フッターに明記）。
+
+## お問い合わせフォーム
+
+相談ページの送信は `src/worker.js` がメールにして届けます。届け先のアドレスはコードには書かず、Cloudflare の `cutpress-site` →「設定」→「変数とシークレット」に `CONTACT_TO`（シークレット）として登録します。届け先は Cloudflare の Email Routing で確認済みのアドレスである必要があります。

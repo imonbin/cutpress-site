@@ -30,12 +30,13 @@
 <section class="page-hero"><div class="wrap">
 <p class="eyebrow">お問い合わせ</p>
 <h1>まだ決まっていなくても、相談から。</h1>
-<p class="lead">分かるところだけ入力すると、相談の文章ができあがります。今はこの画面から送信はできないため、できた文章をコピーまたは保存して、カットプレスへの連絡にお使いください。</p>
+<p class="lead">分かるところだけ入力して、送信してください。内容はカットプレスに届き、ご連絡先のメールアドレスへお返事します。</p>
 </div></section>
 <section class="section"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start">
 <div class="form" style="flex:1 1 420px" data-inquiry>
 <div class="field"><label for="c-name">お名前<span class="hint">任意</span></label><input id="c-name" type="text" name="name" placeholder="例：山田 太郎"></div>
-<div class="field"><label for="c-reply">ご連絡先<span class="hint">任意。この画面からは送信されません。</span></label><input id="c-reply" type="email" name="reply" placeholder="example@mail.com"></div>
+<div class="field"><label for="c-reply">メールアドレス<span class="hint">必須。お返事をこちらに送ります。</span></label><input id="c-reply" type="email" name="reply" placeholder="example@mail.com" required autocomplete="email"></div>
+<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="c-website">この欄は空のままにしてください</label><input id="c-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="field"><label for="c-kind">作りたいもの</label><select id="c-kind" name="kind"><option>オリジナルTシャツ</option><option>ライブ・バンドの物販</option><option>イベント・チームのウェア</option><option>デザインの相談</option><option>コラボ・イベント企画</option><option>その他</option></select></div>
 <div class="field"><label for="c-qty">希望の枚数</label><input id="c-qty" type="number" name="quantity" placeholder="例：20" min="1"></div>
 <div class="field"><label for="c-wear">ウェア（Printstar）</label><select id="c-wear" name="wear"><option value="">まだ決めていない</option><option value="00085-CVT">00085-CVT / 5.6オンス ヘビーウェイトTシャツ</option>
@@ -48,12 +49,14 @@
 <option value="00087-OET">00087-OET / 5.9オンス オープンエンドTシャツ</option></select></div>
 <div class="field"><label for="c-date">希望の納期</label><input id="c-date" type="date" name="date"></div>
 <div class="field"><label for="c-color">希望のシートの色</label><input id="c-color" type="text" name="printcolor" placeholder="例：123プレミアム ホワイト"></div>
-<div class="field"><label for="c-msg">相談したいこと</label><textarea id="c-msg" name="message" placeholder="例：バンドの物販で、黒いTシャツの胸に白でロゴを入れたい。20枚くらい。ロゴのデータはあります。"></textarea></div>
-<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-primary" data-make-inquiry>相談文を作ってコピー</button><button type="button" class="btn btn-line" data-save-inquiry>テキストで保存</button></div>
+<div class="field"><label for="c-msg">相談したいこと<span class="hint">必須</span></label><textarea id="c-msg" name="message" required placeholder="例：バンドの物販で、黒いTシャツの胸に白でロゴを入れたい。20枚くらい。ロゴのデータはあります。"></textarea></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-primary" data-send-inquiry>この内容で送信する</button><button type="button" class="btn btn-line" data-make-inquiry>文章をコピー</button></div>
+<p class="small muted" data-send-status role="status" aria-live="polite"></p>
 </div>
 <div style="flex:1 1 320px">
-<h2 style="font-size:22px;margin:0 0 12px">できた相談文</h2>
-<div class="output" data-inquiry-out aria-live="polite">ここに相談文が表示されます。</div>
+<h2 style="font-size:22px;margin:0 0 12px">送る内容の確認</h2>
+<div class="output" data-inquiry-out aria-live="polite">入力すると、ここに送る内容が表示されます。</div>
+<p class="small muted" style="margin-top:16px">メールで直接連絡したい場合は <a href="mailto:info@cutpress.net">info@cutpress.net</a> へどうぞ。</p>
 <p class="note">分からないところは空欄のままで大丈夫です。カットプレスのプリントは<strong>カッティングシートの圧着のみ</strong>です。写真やグラデーションのデザインは再現できないので、形をはっきりさせる方向で一緒に考えます。</p>
 </div>
 </div></section>

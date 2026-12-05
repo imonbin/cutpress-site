@@ -103,9 +103,37 @@
         '', '相談したいこと：', g('message') || '（未記入）'];
       return lines.join('\n');
     };
-    var make = $('[data-make-inquiry]'), save = $('[data-save-inquiry]');
+    var make = $('[data-make-inquiry]'), save = $('[data-save-inquiry]'), send = $('[data-send-inquiry]'), status = $('[data-send-status]');
+    var openedAt = Date.now();
+    $$('input, select, textarea', form).forEach(function (el) { el.addEventListener('input', function () { out.textContent = draft(); }); });
     if (make) make.addEventListener('click', function () { var t = draft(); out.textContent = t; copyText(t); });
     if (save) save.addEventListener('click', function () { var t = draft(); out.textContent = t; downloadText(t, 'cutpress-inquiry.txt'); });
+    if (send) send.addEventListener('click', function () {
+      var reply = form.querySelector('[name="reply"]'), msg = form.querySelector('[name="message"]');
+      if (!reply.value.trim() || !reply.checkValidity()) { status.textContent = 'メールアドレスを正しく入力してください。'; reply.focus(); return; }
+      if (!msg.value.trim()) { status.textContent = '相談したいことを入力してください。'; msg.focus(); return; }
+      var payload = { elapsed: Date.now() - openedAt };
+      ['name', 'reply', 'kind', 'quantity', 'wear', 'date', 'printcolor', 'message', 'website'].forEach(function (n) {
+        var el = form.querySelector('[name="' + n + '"]'); payload[n] = el ? el.value : '';
+      });
+      out.textContent = draft();
+      send.disabled = true; status.textContent = '送信しています…';
+      fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (res) {
+          if (res.ok) {
+            status.textContent = '送信しました。内容を確認して、メールでお返事します。';
+            send.textContent = '送信しました';
+          } else {
+            send.disabled = false;
+            status.textContent = '送信できませんでした。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
+          }
+        })
+        .catch(function () {
+          send.disabled = false;
+          status.textContent = '送信できませんでした。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
+        });
+    });
   }
 
   // ---------- 合成スタジオ ----------
