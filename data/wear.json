@@ -19,7 +19,8 @@
   ],
   "image": "wear-085.jpg",
   "alt": "白いTシャツの平置き",
-  "source": "https://tomsj.com/products/printstar/"
+  "source": "https://tomsj.com/products/printstar/",
+  "brand": "Printstar"
  },
  {
   "code": "00086-DMT",
@@ -39,7 +40,8 @@
   ],
   "image": "wear-086.jpg",
   "alt": "黒いTシャツの平置き",
-  "source": "https://tomsj.com/ebook/26ss/pageindices/index40.html"
+  "source": "https://tomsj.com/ebook/26ss/pageindices/index40.html",
+  "brand": "Printstar"
  },
  {
   "code": "00148-HVT",
@@ -59,7 +61,8 @@
   ],
   "image": "wear-148.jpg",
   "alt": "ベージュの厚手Tシャツをたたんで重ねたところ",
-  "source": "https://tomsj.com/ebook/26ss/pageindices/index18.html"
+  "source": "https://tomsj.com/ebook/26ss/pageindices/index18.html",
+  "brand": "Printstar"
  },
  {
   "code": "00102-CVL",
@@ -78,7 +81,8 @@
   ],
   "source": "https://tomsj.com/ebook/26ss/pageindices/index18.html",
   "image": "wear-102.jpg",
-  "alt": "5.6オンス ヘビーウェイト長袖Tシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイト長袖Tシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00113-BCV",
@@ -97,7 +101,8 @@
   ],
   "source": "https://tomsj.com/ebook/26ss/pageindices/index18.html",
   "image": "wear-113.jpg",
-  "alt": "5.6オンス ヘビーウェイトビッグTシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトビッグTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00110-CLL",
@@ -115,7 +120,8 @@
   ],
   "source": "https://tomsj.com/ebook/26ss/pageindices/index18.html",
   "image": "wear-110.jpg",
-  "alt": "5.6オンス ヘビーウェイトLS-Tシャツ（+リブ）のイメージ"
+  "alt": "5.6オンス ヘビーウェイトLS-Tシャツ（+リブ）のイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00083-BBT",
@@ -134,7 +140,8 @@
   ],
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-083.jpg",
-  "alt": "4.0オンス ライトウェイトTシャツのイメージ"
+  "alt": "4.0オンス ライトウェイトTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00087-OET",
@@ -152,7 +159,8 @@
   ],
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-087.jpg",
-  "alt": "5.9オンス オープンエンドTシャツのイメージ"
+  "alt": "5.9オンス オープンエンドTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00106-CRT",
@@ -167,7 +175,8 @@
   "color_count": 8,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-106.jpg",
-  "alt": "5.6オンス ヘビーウェイトラグランTシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトラグランTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00108-VCT",
@@ -182,7 +191,8 @@
   "color_count": 6,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-108.jpg",
-  "alt": "5.6オンス ヘビーウェイトVネックTシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトVネックTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00109-PCT",
@@ -197,7 +207,8 @@
   "color_count": 6,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-109.jpg",
-  "alt": "5.6オンス ヘビーウェイトポケットTシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトポケットTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00104-CHN",
@@ -212,7 +223,8 @@
   "color_count": null,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-104.jpg",
-  "alt": "5.6オンス ヘビーウェイトヘンリーネックTシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトヘンリーネックTシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00114-BCL",
@@ -230,7 +242,8 @@
   "color_count": 2,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-114.jpg",
-  "alt": "5.6オンス ヘビーウェイトポケットビッグ長袖Tシャツのイメージ"
+  "alt": "5.6オンス ヘビーウェイトポケットビッグ長袖Tシャツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00183-NSC",
@@ -253,7 +266,8 @@
   "color_count": 17,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-183.jpg",
-  "alt": "9.7オンス スタンダードトレーナーのイメージ"
+  "alt": "9.7オンス スタンダードトレーナーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00186-NSP",
@@ -268,7 +282,8 @@
   "color_count": 9,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-186.jpg",
-  "alt": "9.7オンス スタンダードスウェットパンツのイメージ"
+  "alt": "9.7オンス スタンダードスウェットパンツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00188-NNH",
@@ -283,7 +298,8 @@
   "color_count": 16,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-188.jpg",
-  "alt": "9.7オンス スタンダードWフードプルパーカーのイメージ"
+  "alt": "9.7オンス スタンダードWフードプルパーカーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00189-NNZ",
@@ -298,7 +314,8 @@
   "color_count": 16,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-189.jpg",
-  "alt": "9.7オンス スタンダードWフードジップパーカーのイメージ"
+  "alt": "9.7オンス スタンダードWフードジップパーカーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00190-NNJ",
@@ -313,7 +330,8 @@
   "color_count": null,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-190.jpg",
-  "alt": "9.7オンス ジップアップスウェットジャケットのイメージ"
+  "alt": "9.7オンス ジップアップスウェットジャケットのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00216-MLH",
@@ -328,7 +346,8 @@
   "color_count": 15,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-216.jpg",
-  "alt": "8.4オンス フーデッドライトパーカーのイメージ"
+  "alt": "8.4オンス フーデッドライトパーカーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00217-MLZ",
@@ -343,7 +362,8 @@
   "color_count": 15,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-217.jpg",
-  "alt": "8.4オンス ジップアップライトパーカーのイメージ"
+  "alt": "8.4オンス ジップアップライトパーカーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00219-MLC",
@@ -358,7 +378,8 @@
   "color_count": 15,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-219.jpg",
-  "alt": "8.4オンス クルーネックライトトレーナーのイメージ"
+  "alt": "8.4オンス クルーネックライトトレーナーのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00218-MLP",
@@ -373,7 +394,8 @@
   "color_count": 15,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-218.jpg",
-  "alt": "8.4オンス ライトスウェットパンツのイメージ"
+  "alt": "8.4オンス ライトスウェットパンツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00220-MHP",
@@ -388,7 +410,8 @@
   "color_count": 15,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-220.jpg",
-  "alt": "8.4オンス ライトスウェットハーフパンツのイメージ"
+  "alt": "8.4オンス ライトスウェットハーフパンツのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00100-VP",
@@ -403,7 +426,8 @@
   "color_count": 11,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-100.jpg",
-  "alt": "5.8オンス T/Cポロシャツ（ポケット付）のイメージ"
+  "alt": "5.8オンス T/Cポロシャツ（ポケット付）のイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00141-NVP",
@@ -418,7 +442,8 @@
   "color_count": 11,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-141.jpg",
-  "alt": "5.8オンス T/Cポロシャツ（ポケット無し）のイメージ"
+  "alt": "5.8オンス T/Cポロシャツ（ポケット無し）のイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00169-VLP",
@@ -433,7 +458,8 @@
   "color_count": 8,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-169.jpg",
-  "alt": "5.8オンス T/C長袖ポロシャツ（ポケット付）のイメージ"
+  "alt": "5.8オンス T/C長袖ポロシャツ（ポケット付）のイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00778-TCC",
@@ -455,7 +481,8 @@
   "color_count": 17,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-778.jpg",
-  "alt": "キャンバストートのイメージ"
+  "alt": "キャンバストートのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00760-ENB",
@@ -472,7 +499,8 @@
   "color_count": 1,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-760.jpg",
-  "alt": "ノベルティナチュラルコットンバッグのイメージ"
+  "alt": "ノベルティナチュラルコットンバッグのイメージ",
+  "brand": "Printstar"
  },
  {
   "code": "00068-RSV",
@@ -487,6 +515,151 @@
   "color_count": 12,
   "source": "https://tomsj.com/products/printstar/",
   "image": "wear-068.jpg",
-  "alt": "リフレクトスポーツベストのイメージ"
+  "alt": "リフレクトスポーツベストのイメージ",
+  "brand": "Printstar"
+ },
+ {
+  "code": "00300-ACT",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライTシャツ",
+  "tag": "定番",
+  "kind": "半袖",
+  "oz": "4.4oz",
+  "copy": "汗をすぐ乾かすメッシュのドライT。部活、運動会、イベントスタッフに。",
+  "sizes": "100〜150 / WM・WL / SS〜7L",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-300.jpg",
+  "alt": "4.4オンス ドライTシャツのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00304-ALT",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライロングスリーブTシャツ",
+  "tag": "長袖",
+  "kind": "長袖",
+  "oz": "4.4oz",
+  "copy": "日差しよけにもなる長袖のドライT。屋外のイベントや練習着に。",
+  "sizes": "140〜150 / SS〜7L",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-304.jpg",
+  "alt": "4.4オンス ドライロングスリーブTシャツのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00330-AVP",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライポロシャツ（ポケット付）",
+  "tag": "ポロ",
+  "kind": "ポロ",
+  "oz": "4.4oz",
+  "copy": "色数が多いドライポロ。夏のユニフォームの定番。",
+  "sizes": "SS〜7L",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": 36,
+  "image": "wear-330.jpg",
+  "alt": "4.4オンス ドライポロシャツ（ポケット付）のイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00302-ADP",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライポロシャツ（ポケット無し）",
+  "tag": "ポロ",
+  "kind": "ポロ",
+  "oz": "4.4oz",
+  "copy": "胸元がすっきりしたドライポロ。ロゴを胸に大きく入れたいときに。",
+  "sizes": "メーカーカタログで確認",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-302.jpg",
+  "alt": "4.4オンス ドライポロシャツ（ポケット無し）のイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00353-AIN",
+  "brand": "glimmer",
+  "name": "3.5オンス インターロックドライノースリーブ",
+  "tag": "軽い",
+  "kind": "ノースリーブ",
+  "oz": "3.5oz",
+  "copy": "なめらかなインターロック生地のノースリーブ。ランニングやダンスに。",
+  "sizes": "SS〜LL",
+  "material": "ポリエステル（インターロック）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-353.jpg",
+  "alt": "3.5オンス インターロックドライノースリーブのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00325-ACP",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライハーフパンツ",
+  "tag": "パンツ",
+  "kind": "パンツ",
+  "oz": "4.4oz",
+  "copy": "軽くて乾きやすいハーフパンツ。ドライTと上下でそろえられます。",
+  "sizes": "SS〜5L",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-325.jpg",
+  "alt": "4.4オンス ドライハーフパンツのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00321-ACR",
+  "brand": "glimmer",
+  "name": "4.4オンス ドライパンツ",
+  "tag": "パンツ",
+  "kind": "パンツ",
+  "oz": "4.4oz",
+  "copy": "一年中はけるドライ素材のロングパンツ。",
+  "sizes": "SS〜5L",
+  "material": "ポリエステル100%（メッシュ）",
+  "colors": [],
+  "color_count": null,
+  "image": "wear-321.jpg",
+  "alt": "4.4オンス ドライパンツのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00343-ASP",
+  "brand": "glimmer",
+  "name": "7.7オンス ドライスウェットパンツ",
+  "tag": "パンツ",
+  "kind": "パンツ",
+  "oz": "7.7oz",
+  "copy": "スウェットの見た目で乾きやすいパンツ。すそはリブ。",
+  "sizes": "SS〜3L",
+  "material": "ポリエステル系のドライスウェット",
+  "colors": [],
+  "color_count": 4,
+  "image": "wear-343.jpg",
+  "alt": "7.7オンス ドライスウェットパンツのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
+ },
+ {
+  "code": "00344-ASJ",
+  "brand": "glimmer",
+  "name": "7.7オンス ドライスウェットジップジャケット",
+  "tag": "ジップ",
+  "kind": "スウェット",
+  "oz": "7.7oz",
+  "copy": "ストレッチの効いたドライスウェットのジップジャケット。",
+  "sizes": "SS〜3L",
+  "material": "ポリエステル系のドライスウェット",
+  "colors": [],
+  "color_count": 4,
+  "image": "wear-344.jpg",
+  "alt": "7.7オンス ドライスウェットジップジャケットのイメージ",
+  "source": "https://tomsj.com/products/glimmer"
  }
 ]

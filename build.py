@@ -7,7 +7,7 @@
   content/pages/*.html  … 各ページの本文（先頭に title / description）
   content/journal/*.md  … 読みもの（1記事1ファイル）
   data/events.json      … 音楽イベントの日程（毎日自動更新）
-  data/wear.json        … Printstar ウェアの一覧（詳細ページを自動で作る）
+  data/wear.json        … Printstar・glimmer（TOMS）のウェア一覧（詳細ページを自動で作る）
   data/pricing.json     … SUZURI・Printify の料金と納期の目安（毎日自動更新）
   → dist/ に公開用ファイル一式ができます。
 
@@ -183,8 +183,10 @@ def press_fit(w):
     m = w.get("material", "")
     if "T/C" in m:
         return "○", "ポリエステル混の生地です。温度と時間を生地に合わせて圧着します。"
-    if m.startswith("ポリエステル") or "ナイロン" in m:
+    if "ナイロン" in m or w.get("kind") == "ベスト":
         return "△", "熱に弱い素材です。対応できるシートと条件を確認してからお受けします。まずはご相談ください。"
+    if m.startswith("ポリエステル"):
+        return "○", "ポリエステルのドライ素材です。低い温度で貼れるシートを使い、生地の色がシートに移らないか確かめてから作ります。濃い色の生地はご相談ください。"
     if "キャンバス" in m or w.get("kind") == "バッグ":
         return "◎", "平らで張りのある布地なので、シートがきれいに乗ります。"
     if w.get("kind") in ("スウェット", "パーカー", "パンツ"):
@@ -210,7 +212,7 @@ def wear_page(w):
     body = f"""
 <section class="page-hero"><div class="wrap hero-split">
 <div>
-<p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　Printstar {esc(code)}</p>
+<p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　{esc(w.get('brand', 'Printstar'))} {esc(code)}</p>
 <h1>{esc(w['name'])}</h1>
 <p class="lead">{esc(w['copy'])}</p>
 <div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
@@ -220,7 +222,7 @@ def wear_page(w):
 <section class="section"><div class="wrap">
 <h2>仕様</h2>
 <table class="spec">
-<tr><th>ブランド</th><td>Printstar</td></tr>
+<tr><th>ブランド</th><td>{esc(w.get('brand', 'Printstar'))}（TOMS）</td></tr>
 <tr><th>メーカー品番</th><td>{esc(code)}</td></tr>
 <tr><th>種類</th><td>{esc(w['kind'])}</td></tr>
 <tr><th>生地の厚さ</th><td>{esc(w['oz'])}</td></tr>
@@ -239,7 +241,7 @@ def wear_page(w):
 <a class="row" href="contact.html?wear={esc(code)}"><span class="row-main"><strong>制作を相談する</strong><span class="muted">枚数と用途だけで相談文が作れます。</span></span></a>
 </div>
 </div></section>"""
-    return page(f"{w['name']}（Printstar {code}）", w["copy"], body)
+    return page(f"{w['name']}（{w.get('brand', 'Printstar')} {code}）", w["copy"], body)
 
 
 def wear_list_html():
@@ -247,7 +249,7 @@ def wear_list_html():
     for w in WEAR:
         img = w.get("image") or "step-body.jpg"
         rows.append(
-            f'<a class="row wear-row" data-kind="{esc(w["kind"])}" href="wear-{esc(w["code"].lower())}.html" style="align-items:center">'
+            f'<a class="row wear-row" data-kind="{esc(w["kind"])} {esc(w.get("brand", "Printstar"))}" href="wear-{esc(w["code"].lower())}.html" style="align-items:center">'
             f'<img src="assets/img/{esc(img)}" alt="" style="flex:0 0 160px;width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:4px">'
             f'<span class="row-key" style="flex:0 0 96px;font-weight:400" >{esc(w["tag"])}</span>'
             f'<span class="row-main"><strong>{esc(w["name"])}</strong><span class="muted">{esc(w["copy"])}</span></span>'
