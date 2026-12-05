@@ -7,10 +7,10 @@
   "name": "SUZURI",
   "url": "https://suzuri.jp/",
   "method": "インクジェットなど（SUZURIの方式）",
-  "days_min": null,
-  "days_max": null,
-  "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）",
-  "shipping_yen": null,
+  "days_min": 3,
+  "days_max": 12,
+  "days_note": "SUZURIの案内（2026-12時点）：注文から発送まで数営業日〜9営業日、発送から到着まで1〜3日。送料は通常配送で600〜780円前後のため、高い方の780円で計算。",
+  "shipping_yen": 780,
   "_shipping_yenの説明": "SUZURIで発注するときにかかる送料（1注文あたり・円）。注文ページの合計に足します。null のあいだはSUZURI商品の注文を受け付けません。"
  },
  "printify": {
