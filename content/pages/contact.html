@@ -1,0 +1,27 @@
+---
+title: 制作の相談
+description: オリジナルTシャツ、ライブ物販、イベントウェアの相談文を、入力するだけで作れます。
+---
+<section class="page-hero"><div class="wrap">
+<p class="eyebrow">お問い合わせ</p>
+<h1>まだ決まっていなくても、相談から。</h1>
+<p class="lead">分かるところだけ入力すると、相談の文章ができあがります。今はこの画面から送信はできないため、できた文章をコピーまたは保存して、カットプレスへの連絡にお使いください。</p>
+</div></section>
+<section class="section"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start">
+<div class="form" style="flex:1 1 420px" data-inquiry>
+<div class="field"><label for="c-name">お名前<span class="hint">任意</span></label><input id="c-name" type="text" name="name" placeholder="例：山田 太郎"></div>
+<div class="field"><label for="c-reply">ご連絡先<span class="hint">任意。この画面からは送信されません。</span></label><input id="c-reply" type="email" name="reply" placeholder="example@mail.com"></div>
+<div class="field"><label for="c-kind">作りたいもの</label><select id="c-kind" name="kind"><option>オリジナルTシャツ</option><option>ライブ・バンドの物販</option><option>イベント・チームのウェア</option><option>デザインの相談</option><option>コラボ・イベント企画</option><option>その他</option></select></div>
+<div class="field"><label for="c-qty">希望の枚数</label><input id="c-qty" type="number" name="quantity" placeholder="例：20" min="1"></div>
+<div class="field"><label for="c-wear">ウェア（Printstar）</label><select id="c-wear" name="wear"><option value="">まだ決めていない</option><!--WEAR_OPTIONS--></select></div>
+<div class="field"><label for="c-date">希望の納期</label><input id="c-date" type="date" name="date"></div>
+<div class="field"><label for="c-color">希望のシートの色</label><input id="c-color" type="text" name="printcolor" placeholder="例：123プレミアム ホワイト"></div>
+<div class="field"><label for="c-msg">相談したいこと</label><textarea id="c-msg" name="message" placeholder="例：バンドの物販で、黒いTシャツの胸に白でロゴを入れたい。20枚くらい。ロゴのデータはあります。"></textarea></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-primary" data-make-inquiry>相談文を作ってコピー</button><button type="button" class="btn btn-line" data-save-inquiry>テキストで保存</button></div>
+</div>
+<div style="flex:1 1 320px">
+<h2 style="font-size:22px;margin:0 0 12px">できた相談文</h2>
+<div class="output" data-inquiry-out aria-live="polite">ここに相談文が表示されます。</div>
+<p class="note">分からないところは空欄のままで大丈夫です。カットプレスのプリントは<strong>カッティングシートの圧着のみ</strong>です。写真やグラデーションのデザインは再現できないので、形をはっきりさせる方向で一緒に考えます。</p>
+</div>
+</div></section>

@@ -22,6 +22,10 @@ Cloudflare Pages なら「Direct Upload」で `dist` フォルダをドラッグ
 | 場所 | 中身 | 触ると変わるもの |
 | --- | --- | --- |
 | `template/index.html` | トップページのひな形 | トップの文章、写真、レイアウト |
+| `template/layout.html` | ほかのページ共通の枠 | ヘッダー、メニュー、フッター |
+| `content/pages/*.html` | 各ページの本文 | ウェア、色見本、合成スタジオ、ガイドなど |
+| `data/wear.json` | Printstarのウェア一覧 | ウェア一覧とウェア詳細ページ |
+| `assets/site.css` `assets/site.js` | 共通の見た目と動き | 合成スタジオ、色見本、試算、相談文 |
 | `data/events.json` | 音楽イベントの日程 | 「近日の予定」（終わった公演は自動で隠れる） |
 | `content/journal/*.md` | 読みもの（1記事1ファイル） | トップの最新3件、記事ページ、一覧ページ |
 | `assets/img/` | 写真 | 各ページの写真 |
@@ -45,5 +49,4 @@ python3 build.py
 
 ## 注意
 
-- 合成スタジオ、ウェア詳細、お問い合わせなど、トップ以外のページは今は旧サイト（cutpress-tokyo.higgsfield.app）にリンクしています。旧サイトはログインが必要な場合があるので、順次こちらへ移す予定です。
 - 写真の一部はAIで作ったイメージです（フッターに明記）。

@@ -2,10 +2,13 @@
 """CUTPRESS サイトを組み立てるスクリプト。
 
 使い方:  python3 build.py
-  template/index.html  … トップページのひな形
-  data/events.json     … 音楽イベントの日程（自動更新）
-  content/journal/*.md … 読みもの（1記事1ファイル）
-  → dist/ に公開用ファイル一式ができます。dist/ の中身をサーバーに上げるだけで公開できます。
+  template/index.html   … トップページのひな形
+  template/layout.html  … トップ以外のページの共通の枠（ヘッダー・フッター）
+  content/pages/*.html  … 各ページの本文（先頭に title / description）
+  content/journal/*.md  … 読みもの（1記事1ファイル）
+  data/events.json      … 音楽イベントの日程（毎日自動更新）
+  data/wear.json        … Printstar ウェアの一覧（詳細ページを自動で作る）
+  → dist/ に公開用ファイル一式ができます。
 
 Python 3.9 以上の標準機能だけで動きます（追加インストール不要）。
 """
@@ -28,9 +31,7 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 
-# ---------- 読みもの（Markdown） ----------
-def parse_md(path):
-    text = path.read_text(encoding="utf-8")
+def front_matter(text):
     meta, body = {}, text
     m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
     if m:
@@ -39,27 +40,32 @@ def parse_md(path):
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
         body = m.group(2)
-    meta["slug"] = path.stem
-    meta["body"] = body.strip()
-    return meta
+    return meta, body
 
 
-def inline(s):
+# ---------- Markdown（読みもの用の最小限） ----------
+def inline(s, prefix=""):
     s = esc(s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"\[(.+?)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
-    return s
+
+    def link(m):
+        text, url = m.group(1), m.group(2)
+        if not re.match(r"^(https?:|mailto:|#|/)", url):
+            url = prefix + url
+        return f'<a href="{url}">{text}</a>'
+
+    return re.sub(r"\[(.+?)\]\(([^)\s]+)\)", link, s)
 
 
-def md_to_html(md):
+def md_to_html(md, prefix=""):
     out, para, items = [], [], []
 
     def flush():
         if para:
-            out.append(f"<p>{inline(' '.join(para))}</p>")
+            out.append(f"<p>{inline(' '.join(para), prefix)}</p>")
             para.clear()
         if items:
-            out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>")
+            out.append("<ul>" + "".join(f"<li>{inline(i, prefix)}</li>" for i in items) + "</ul>")
             items.clear()
 
     for line in md.splitlines():
@@ -67,12 +73,12 @@ def md_to_html(md):
         if not t:
             flush()
         elif t.startswith("### "):
-            flush(); out.append(f"<h3>{inline(t[4:])}</h3>")
+            flush(); out.append(f"<h3>{inline(t[4:], prefix)}</h3>")
         elif t.startswith("## "):
-            flush(); out.append(f"<h2>{inline(t[3:])}</h2>")
+            flush(); out.append(f"<h2>{inline(t[3:], prefix)}</h2>")
         elif t.startswith("- "):
             if para:
-                out.append(f"<p>{inline(' '.join(para))}</p>"); para.clear()
+                out.append(f"<p>{inline(' '.join(para), prefix)}</p>"); para.clear()
             items.append(t[2:])
         else:
             if items:
@@ -82,19 +88,34 @@ def md_to_html(md):
     return "\n".join(out)
 
 
+# ---------- 共通の枠 ----------
+LAYOUT = (ROOT / "template" / "layout.html").read_text(encoding="utf-8")
+
+
+def page(title, desc, body, prefix=""):
+    return (LAYOUT.replace("{{TITLE}}", esc(title)).replace("{{DESC}}", esc(desc))
+            .replace("{{BODY}}", body).replace("{{UPDATED}}", f"{TODAY:%Y.%m.%d} 更新")
+            .replace("{{P}}", prefix))
+
+
+# ---------- 読みもの ----------
 def load_articles():
     arts = []
     for p in sorted((ROOT / "content" / "journal").glob("*.md")):
-        a = parse_md(p)
-        if a.get("draft", "").lower() == "true":
+        meta, body = front_matter(p.read_text(encoding="utf-8"))
+        if meta.get("draft", "").lower() == "true":
             continue
-        arts.append(a)
+        meta["slug"], meta["body"] = p.stem, body.strip()
+        arts.append(meta)
     arts.sort(key=lambda a: (a.get("date", ""), a["slug"]), reverse=True)
     return arts
 
 
 def article_href(a, prefix=""):
-    return a["url"] if a.get("url") else f"{prefix}journal/{a['slug']}.html"
+    url = a.get("url")
+    if url:
+        return url if url.startswith("http") else prefix + url
+    return f"{prefix}journal/{a['slug']}.html"
 
 
 def journal_cards(arts, prefix=""):
@@ -114,69 +135,113 @@ def journal_cards(arts, prefix=""):
 
 
 # ---------- イベント ----------
-def events_html():
-    data = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
-    upcoming = []
-    for e in data.get("events", []):
+EVENTS_DATA = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
+
+
+def upcoming_events():
+    ups = []
+    for e in EVENTS_DATA.get("events", []):
         try:
             d = datetime.strptime(e["date"], "%Y-%m-%d").date()
         except (KeyError, ValueError):
             continue
         if d >= TODAY:
-            upcoming.append((d, e))
-    upcoming.sort(key=lambda x: x[0])
-    upcoming = upcoming[:4]
-    if not upcoming:
+            ups.append((d, e))
+    ups.sort(key=lambda x: x[0])
+    return ups
+
+
+def events_html(limit=4):
+    ups = upcoming_events()
+    if limit:
+        ups = ups[:limit]
+    src = esc(EVENTS_DATA.get("source", "https://fourthfloor.jp/2nd/"))
+    if not ups:
         return (f'<p style="margin: 0; padding: 24px 0; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; color: {GRAY}">'
-                f'近日の予定は <a href="{esc(data.get("source", "https://fourthfloor.jp/2nd/"))}">fourth floor II の公式サイト</a> でご確認ください。</p>')
+                f'近日の予定は <a href="{src}">fourth floor II の公式サイト</a> でご確認ください。</p>')
     rows = []
-    for d, e in upcoming:
+    for d, e in ups:
         sub = "　".join(x for x in [e.get("genre"), e.get("time"), e.get("price")] if x)
         rows.append(
             f'<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 24px 0; border-bottom: 1px solid {LINE}">\n'
             f'<span style="flex: 0 0 96px; font-size: 17px; font-weight: 700">{d.month}月{d.day}日</span>\n'
             f'<span style="flex: 1 1 280px; min-width: 0"><span style="display: block; font-weight: 700">{esc(e.get("title"))}</span>'
             f'<span style="display: block; font-size: 14px; color: {GRAY}">{esc(sub)}</span></span>\n'
-            f'<a href="{esc(e.get("url") or data.get("source"))}" style="flex: 0 0 auto; font-size: 14px">公式サイトで見る</a>\n</div>'
+            f'<a href="{esc(e.get("url") or src)}" style="flex: 0 0 auto; font-size: 14px">公式サイトで見る</a>\n</div>'
         )
     return f'<div style="border-top: 1px solid {LINE}">\n' + "\n".join(rows) + "\n</div>"
 
 
-# ---------- 記事ページ ----------
-PAGE = """<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}｜CUTPRESS カットプレス</title>
-<meta name="description" content="{summary}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<style>
-body{{margin:0;background:#F5F3ED;color:#171819;font-family:'Noto Sans JP',sans-serif;font-size:16px;line-height:1.9}}
-a{{color:#171819;text-underline-offset:4px}} a:hover{{color:#55524B}}
-h1,h2,h3,p{{word-break:auto-phrase;line-break:strict;text-wrap:pretty}}
-.wrap{{max-width:760px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}}
-header{{border-bottom:1px solid #D9D5CA}} header .wrap{{display:flex;justify-content:space-between;align-items:center;min-height:72px;gap:16px;flex-wrap:wrap}}
-.logo{{text-decoration:none;font-size:20px;font-weight:700}}
-.btn{{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;background:#B4472A;color:#fff;border-radius:4px;font-weight:700;text-decoration:none}}
-.btn:hover{{color:#fff}}
-main h1{{font-size:clamp(28px,4vw,40px);line-height:1.4;margin:0 0 16px}}
-main h2{{font-size:22px;margin:48px 0 12px}} main h3{{font-size:18px;margin:32px 0 8px}}
-.meta{{color:#55524B;font-size:14px;margin:0 0 32px}}
-.hero{{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;margin:0 0 40px}}
-footer{{border-top:1px solid #D9D5CA;margin-top:96px;padding:40px 0;color:#55524B;font-size:14px}}
-</style>
-</head>
-<body>
-<header><div class="wrap"><a class="logo" href="{prefix}index.html">CUTPRESS</a><a class="btn" href="https://cutpress-tokyo.higgsfield.app/site/contact.html">制作を相談する</a></div></header>
-<main class="wrap" style="padding-top:56px">
-{content}
-</main>
-<footer><div class="wrap">© CUTPRESS　<a href="{prefix}index.html">トップへ戻る</a>　<a href="{prefix}journal/index.html">読みもの一覧</a></div></footer>
-</body>
-</html>
-"""
+# ---------- ウェア ----------
+WEAR = json.loads((ROOT / "data" / "wear.json").read_text(encoding="utf-8"))
+
+
+def wear_page(w):
+    code = w["code"]
+    img = w.get("image") or "step-body.jpg"
+    colors = "、".join(w.get("colors", []))
+    body = f"""
+<section class="page-hero"><div class="wrap hero-split">
+<div>
+<p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　Printstar {esc(code)}</p>
+<h1>{esc(w['name'])}</h1>
+<p class="lead">{esc(w['copy'])}</p>
+<div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
+</div>
+<img src="assets/img/{esc(img)}" alt="{esc(w.get('alt', ''))}">
+</div></section>
+<section class="section"><div class="wrap">
+<h2>仕様</h2>
+<table class="spec">
+<tr><th>ブランド</th><td>Printstar</td></tr>
+<tr><th>メーカー品番</th><td>{esc(code)}</td></tr>
+<tr><th>種類</th><td>{esc(w['kind'])}</td></tr>
+<tr><th>生地の厚さ</th><td>{esc(w['oz'])}</td></tr>
+<tr><th>サイズ</th><td>{esc(w['sizes'])}</td></tr>
+<tr><th>素材</th><td>{esc(w['material'])}</td></tr>
+<tr><th>検討しやすい色</th><td>{esc(colors)}</td></tr>
+</table>
+<p class="note">写真はイメージです。カラー、サイズ、取り扱い状況は <a href="{esc(w.get('source', 'https://tomsj.com/products/printstar/'))}">メーカーの公式カタログ</a> で確認してください。</p>
+</div></section>
+<section class="section"><div class="wrap">
+<h2>次にできること</h2>
+<div class="rows">
+<a class="row" href="colors.html"><span class="row-main"><strong>シートの色を選ぶ</strong><span class="muted">123プレミアムの31色から選べます。</span></span></a>
+<a class="row" href="guide-sizes.html"><span class="row-main"><strong>サイズの考え方を知る</strong><span class="muted">オンスとサイズ選びの基本。</span></span></a>
+<a class="row" href="contact.html?wear={esc(code)}"><span class="row-main"><strong>制作を相談する</strong><span class="muted">枚数と用途だけで相談文が作れます。</span></span></a>
+</div>
+</div></section>"""
+    return page(f"{w['name']}（Printstar {code}）", w["copy"], body)
+
+
+def wear_list_html():
+    rows = []
+    for w in WEAR:
+        img = w.get("image") or "step-body.jpg"
+        rows.append(
+            f'<a class="row wear-row" data-kind="{esc(w["kind"])}" href="wear-{esc(w["code"].lower())}.html" style="align-items:center">'
+            f'<img src="assets/img/{esc(img)}" alt="" style="flex:0 0 160px;width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:4px">'
+            f'<span class="row-key" style="flex:0 0 96px;font-weight:400" >{esc(w["tag"])}</span>'
+            f'<span class="row-main"><strong>{esc(w["name"])}</strong><span class="muted">{esc(w["copy"])}</span></span>'
+            f'<span class="row-side">{esc(w["code"])}　{esc(w["oz"])}</span></a>')
+    return '<div class="rows">\n' + "\n".join(rows) + "\n</div>"
+
+
+def wear_options():
+    return "\n".join(f'<option value="{esc(w["code"])}">{esc(w["code"])} / {esc(w["name"])}</option>' for w in WEAR)
+
+
+# ---------- 組み立て ----------
+def fill_tokens(text, arts):
+    def ev(m):
+        n = m.group(1)
+        return events_html(int(n) if n else 0)
+    text = re.sub(r"<!--EVENTS(?::(\d+))?-->", ev, text)
+    text = text.replace("<!--JOURNAL_ALL-->", journal_cards(arts))
+    text = text.replace("<!--WEAR_LIST-->", wear_list_html())
+    text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
+    text = text.replace("<!--EVENTS_UPDATED-->", esc(EVENTS_DATA.get("updated", "")))
+    return text
 
 
 def build():
@@ -187,29 +252,53 @@ def build():
 
     arts = load_articles()
 
+    # トップページ
     top = (ROOT / "template" / "index.html").read_text(encoding="utf-8")
-    top = top.replace("<!--EVENTS-->", events_html())
+    top = top.replace("<!--EVENTS-->", events_html(4))
     top = top.replace("<!--JOURNAL-->", journal_cards(arts[:3]))
     top = top.replace("<!--UPDATED-->", f"{TODAY:%Y.%m.%d} 更新")
     (DIST / "index.html").write_text(top, encoding="utf-8")
 
+    # 各ページ
+    count = 0
+    for p in sorted((ROOT / "content" / "pages").glob("*.html")):
+        meta, body = front_matter(p.read_text(encoding="utf-8"))
+        body = fill_tokens(body, arts)
+        (DIST / f"{p.stem}.html").write_text(page(meta.get("title", p.stem), meta.get("description", ""), body), encoding="utf-8")
+        count += 1
+
+    # ウェア詳細
+    for w in WEAR:
+        (DIST / f"wear-{w['code'].lower()}.html").write_text(wear_page(w), encoding="utf-8")
+
+    # 読みもの
     for a in arts:
         if a.get("url"):
             continue
-        content = (f'<p class="meta">{esc(a.get("category"))}　{esc(a.get("date", "").replace("-", "."))}</p>\n'
-                   f'<h1>{esc(a.get("title"))}</h1>\n'
-                   f'<img class="hero" src="../assets/img/{esc(a.get("image") or "note-print.jpg")}" alt="">\n'
-                   + md_to_html(a["body"])
-                   + '\n<p style="margin-top:56px"><a class="btn" href="https://cutpress-tokyo.higgsfield.app/site/contact.html">制作について相談する</a></p>')
+        date = a.get("date", "").replace("-", ".")
+        content = (f'<section class="page-hero"><div class="wrap narrow">'
+                   f'<p class="eyebrow"><a href="index.html">読みもの</a>　/　{esc(a.get("category"))}　{esc(date)}</p>'
+                   f'<h1>{esc(a.get("title"))}</h1><p class="lead">{esc(a.get("summary"))}</p></div></section>\n'
+                   f'<section class="section"><div class="wrap"><div class="prose">'
+                   f'<img src="../assets/img/{esc(a.get("image") or "note-print.jpg")}" alt="">\n'
+                   + md_to_html(a["body"], prefix="../")
+                   + '\n<div class="actions"><a class="btn btn-primary" href="../contact.html">制作について相談する</a>'
+                     '<a href="../studio.html">合成スタジオで重ねてみる</a></div></div></div></section>')
         (DIST / "journal" / f"{a['slug']}.html").write_text(
-            PAGE.format(title=esc(a.get("title")), summary=esc(a.get("summary")), prefix="../", content=content),
-            encoding="utf-8")
+            page(a.get("title"), a.get("summary"), content, prefix="../"), encoding="utf-8")
 
-    listing = '<h1>読みもの</h1>\n<p class="meta">プリントの基本から、AIやデザインの考え方まで。</p>\n' + journal_cards(arts, prefix="../")
+    listing = ('<section class="page-hero"><div class="wrap"><p class="eyebrow">読みもの</p>'
+               '<h1>もっと知ると、もっと楽しい。</h1>'
+               '<p class="lead">カッティング圧着プリントの基本から、AIやデザイン、音楽の話まで。</p></div></section>\n'
+               '<section class="section"><div class="wrap">' + journal_cards(arts, prefix="../") + '</div></section>')
     (DIST / "journal" / "index.html").write_text(
-        PAGE.format(title="読みもの", summary="CUTPRESSの読みもの一覧", prefix="../", content=listing), encoding="utf-8")
+        page("読みもの", "CUTPRESSの読みもの一覧", listing, prefix="../"), encoding="utf-8")
+    # 旧URL（journal.html）からも開けるようにする
+    (DIST / "journal.html").write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=journal/index.html">'
+        '<a href="journal/index.html">読みもの一覧へ</a>', encoding="utf-8")
 
-    print(f"built: dist/ ({TODAY}) articles={len(arts)}")
+    print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")
 
 
 if __name__ == "__main__":

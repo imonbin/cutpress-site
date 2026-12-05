@@ -1,8 +1,8 @@
 ---
-title: シルクスクリーン、熱転写、DTF。どう違う？
+title: カッティング圧着と、ほかのプリント方法の違い
 date: 2026-11-12
 category: プリント
-image: note-print.jpg
-summary: 用途、枚数、表現で変わる印刷方法の選び方。
-url: https://cutpress-tokyo.higgsfield.app/site/guide-methods.html
+image: heatpress.jpg
+summary: どんなデザインがカッティングに向いているかを比べてみる。
+url: guide-methods.html
 ---

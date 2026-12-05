@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概算の試算ツール｜CUTPRESS カットプレス</title>
+<meta name="description" content="Tシャツ制作の原価と目標の粗利率から、参考の販売価格を試算できます。実際の見積価格ではありません。">
+<meta property="og:title" content="概算の試算ツール｜CUTPRESS カットプレス">
+<meta property="og:description" content="Tシャツ制作の原価と目標の粗利率から、参考の販売価格を試算できます。実際の見積価格ではありません。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="index.html"><span class="logo-en">CUTPRESS</span><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="wear.html">ウェア</a>
+<a href="colors.html">色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="order.html">作り方</a>
+<a href="music.html">音楽</a>
+<a href="journal/index.html">読みもの</a>
+<a class="btn btn-line btn-sm" href="contact.html">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap">
+<p class="eyebrow">概算の試算</p>
+<h1>料金の考え方を、見える化。</h1>
+<p class="lead">仮の原価を使って、販売価格の目安を計算するツールです。カットプレスの確定価格や料金表ではありません。数字はご自身の条件に書き換えて使ってください。</p>
+</div></section>
+<section class="section"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start" data-estimate>
+<div class="form" style="flex:1 1 360px">
+<div class="field"><label for="e-qty">枚数</label><input id="e-qty" type="number" name="qty" value="10" min="1"></div>
+<div class="field"><label for="e-body">ウェアの原価　1枚あたり（円）</label><input id="e-body" type="number" name="bodyCost" value="800"></div>
+<div class="field"><label for="e-sheet">シートの材料費　1枚あたり（円）</label><input id="e-sheet" type="number" name="sheetCost" value="240"></div>
+<div class="field"><label for="e-labor">カットと圧着の作業費　1枚あたり（円）</label><input id="e-labor" type="number" name="laborCost" value="350"></div>
+<div class="field"><label for="e-setup">はじめの準備費（円）</label><input id="e-setup" type="number" name="setupCost" value="1600"></div>
+<div class="field"><label for="e-ship">梱包・送料など（円）</label><input id="e-ship" type="number" name="shipCost" value="800"></div>
+<div class="field"><label for="e-margin">目標の粗利率（%）</label><input id="e-margin" type="number" name="margin" value="35"></div>
+<div class="field"><label for="e-tax">消費税（%・参考）</label><input id="e-tax" type="number" name="tax" value="10"></div>
+<p class="muted small">最初に入っている数字は説明用の架空の値です。</p>
+</div>
+<div style="flex:1 1 320px;position:sticky;top:16px">
+<h2 style="font-size:22px;margin:0 0 16px">試算の結果</h2>
+<div class="result">
+<div><span>販売単価の目安（税抜）</span><strong data-out="unit">—</strong></div>
+<div><span>総額（税抜）</span><strong data-out="total">—</strong></div>
+<div><span>合計の原価</span><span data-out="cost">—</span></div>
+<div><span>粗利益の目安</span><span data-out="profit">—</span></div>
+<div><span>税込の総額（参考）</span><span data-out="withTax">—</span></div>
+</div>
+<p class="muted small">実際の価格は、設備や失敗時のロスなども含めて決まります。</p>
+<div class="actions" style="margin-top:16px"><button type="button" class="btn btn-line" data-copy-estimate>この試算をコピー</button><a href="contact.html">制作の相談文を作る</a></div>
+</div>
+</div></section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo">CUTPRESS</p>
+<p class="muted-dark">カットプレス　東京・高円寺</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="wear.html">Printstarウェア</a>
+<a href="colors.html">123プレミアム色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="estimate.html">概算見積</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="order.html">制作の流れ</a>
+<a href="guide-methods.html">プリント方法</a>
+<a href="guide-sizes.html">サイズの選び方</a>
+<a href="guide-data.html">入稿のポイント</a>
+<a href="guide-care.html">洗い方と保管</a>
+<a href="faq.html">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="journal/index.html">読みもの</a>
+<a href="events.html">イベント日程</a>
+<a href="event-ideas.html">イベント企画</a>
+<a href="music.html">音楽</a>
+<a href="fourthfloor.html">fourth floor II</a>
+<a href="ai.html">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="about.html">About</a>
+<a href="duststudio.html">Duststudio</a>
+<a href="news.html">お知らせ</a>
+<a href="contact.html">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.05 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="privacy.html">プライバシー</a><a href="terms.html">ご利用案内</a><a href="sitemap.html">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,6 +1,10 @@
 {
   "updated": "2026-12-05",
   "source": "https://fourthfloor.jp/2nd/",
-  "note": "高円寺 fourth floor II の公式日程から自動で書き写しています。終わった公演はサイト表示時に自動で隠れます。",
-  "events": []
+  "note": "高円寺 fourth floor II の公式日程から書き写しています。終わった公演はサイト表示時に自動で隠れます。毎朝の自動更新で最新になります。",
+  "events": [
+    {"date": "2026-12-06", "title": "極光グミ 一周年記念パーティー", "genre": "音楽・パーティー", "time": "15:45開場　16:00開演", "price": "", "url": "https://fourthfloor.jp/2nd/"},
+    {"date": "2026-12-19", "title": "rock children", "genre": "ライブ・音楽", "time": "", "price": "", "url": "https://fourthfloor.jp/"},
+    {"date": "2026-12-26", "title": "RAN fest", "genre": "ライブ・音楽", "time": "", "price": "", "url": "https://fourthfloor.jp/"}
+  ]
 }

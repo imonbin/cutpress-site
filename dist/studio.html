@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成スタジオ（Tシャツのイメージ作り）｜CUTPRESS カットプレス</title>
+<meta name="description" content="PrintstarのTシャツに文字やロゴを重ねて、完成イメージをPNGで保存できる無料のツール。">
+<meta property="og:title" content="合成スタジオ（Tシャツのイメージ作り）｜CUTPRESS カットプレス">
+<meta property="og:description" content="PrintstarのTシャツに文字やロゴを重ねて、完成イメージをPNGで保存できる無料のツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="index.html"><span class="logo-en">CUTPRESS</span><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="wear.html">ウェア</a>
+<a href="colors.html">色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="order.html">作り方</a>
+<a href="music.html">音楽</a>
+<a href="journal/index.html">読みもの</a>
+<a class="btn btn-line btn-sm" href="contact.html">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap">
+<p class="eyebrow">合成スタジオ（無料）</p>
+<h1>作る前に、着た姿を見ておく。</h1>
+<p class="lead">Tシャツの色を選んで、文字やロゴを重ねてみてください。ドラッグで位置を動かせて、PNG画像で保存できます。画像はこの端末の中だけで処理され、どこにも送信されません。</p>
+</div></section>
+<section class="section"><div class="wrap studio">
+<div class="studio-canvas">
+<canvas width="900" height="900" data-studio-canvas aria-label="Tシャツの合成イメージ。ドラッグでプリントの位置を動かせます"></canvas>
+<p class="muted small" style="margin-top:8px">ドラッグで位置を調整できます。配置を確かめるためのイメージ図で、色や大きさの仕上がりを約束するものではありません。</p>
+</div>
+<div class="studio-panel">
+<h2>1　ウェアを選ぶ</h2>
+<div class="field"><label for="st-wear">Printstar ボディ</label><select id="st-wear" data-studio="wear"><option value="00085-CVT">00085-CVT / 5.6オンス ヘビーウェイトTシャツ</option>
+<option value="00086-DMT">00086-DMT / 5.0オンス ベーシックTシャツ</option>
+<option value="00148-HVT">00148-HVT / 7.4オンス スーパーヘビーTシャツ</option>
+<option value="00102-CVL">00102-CVL / 5.6オンス ヘビーウェイト長袖Tシャツ</option>
+<option value="00113-BCV">00113-BCV / 5.6オンス ヘビーウェイトビッグTシャツ</option>
+<option value="00110-CLL">00110-CLL / 5.6オンス ヘビーウェイトLS-Tシャツ（+リブ）</option>
+<option value="00083-BBT">00083-BBT / 4.0オンス ライトウェイトTシャツ</option>
+<option value="00087-OET">00087-OET / 5.9オンス オープンエンドTシャツ</option></select></div>
+<div class="field"><label for="st-shirt">Tシャツの色</label><select id="st-shirt" data-studio="shirt">
+<option value="#f4f3ef">ホワイト</option><option value="#171719" selected>ブラック</option><option value="#1f2a44">ネイビー</option><option value="#9a9b9d">杢グレー（近似）</option><option value="#d9cbb3">ライトベージュ（近似）</option><option value="#4f5a3c">アーミーグリーン（近似）</option><option value="#5a1f2b">バーガンディ（近似）</option><option value="#a9c6de">ライトブルー（近似）</option>
+</select></div>
+<div class="field"><label for="st-face">面</label><select id="st-face" data-studio="face"><option value="front">前面</option><option value="back">背面</option></select></div>
+
+<h2>2　プリントを作る</h2>
+<div class="seg" role="group" aria-label="プリントの種類"><button type="button" data-studio-mode="text" aria-pressed="true">文字</button><button type="button" data-studio-mode="image" aria-pressed="false">画像</button></div>
+<div data-studio-pane="text">
+<div class="field"><label for="st-text">文字<span class="hint">改行できます。3行までがおすすめです。</span></label><textarea id="st-text" data-studio="text" rows="3">MAKE SOME NOISE</textarea></div>
+<div class="field" style="margin-top:16px"><label for="st-font">書体</label><select id="st-font" data-studio="font"><option value="heavy">太字</option><option value="standard">シンプル</option><option value="serif">クラシック</option></select></div>
+</div>
+<div data-studio-pane="image" hidden>
+<div class="field"><label for="st-image">ロゴやイラストの画像<span class="hint">背景が透明なPNGがおすすめです。画像は送信されません。</span></label><input id="st-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-studio="image"></div>
+</div>
+<div class="field"><label for="st-ink">シートの色（123プレミアム）<span class="hint">文字の色に使います。画像は元の色のまま表示します。</span></label><select id="st-ink" data-studio="ink">
+<option value="#f7f5ed">ホワイト</option><option value="#171719">ブラック</option><option value="#1e664d">グリーン</option><option value="#202d4e">ネイビー</option><option value="#244fa9">ロイヤルブルー</option><option value="#c02c32">レッド</option><option value="#ffd62e">イエロー</option><option value="#ed7922">オレンジ</option><option value="#91bfe9">ライトブルー</option><option value="#184832">フォレストグリーン</option><option value="#642439">ワイン</option><option value="#54575b">チャコール</option><option value="#9c9fa3">グレー</option><option value="#65458c">パープル</option><option value="#6a442f">ブラウン</option><option value="#c8ac8d">ベージュ</option><option value="#f4c84a">ミディアムイエロー</option><option value="#f8eb76">レモンイエロー</option><option value="#b9814e">キャメル</option><option value="#f5c1d1">ベビーピンク</option><option value="#d77394">ローズピンク</option><option value="#1468a5">サファイア</option><option value="#70c3ed">スカイブルー</option><option value="#8dbf3c">アップルグリーン</option><option value="#5abbb2">アクアグリーン</option><option value="#5b6545">ミリタリーグリーン</option><option value="#ae2443">カーディナルレッド</option><option value="#eb3d2c">フレームレッド</option><option value="#7451b3">バイオレット</option><option value="#b59a52">ゴールド</option><option value="#b4b9bf">シルバー</option>
+</select></div>
+
+<h2>3　大きさと位置</h2>
+<div class="field"><label for="st-size">プリントの大きさ <span data-studio-size>100%</span></label><input id="st-size" type="range" min="40" max="180" value="100" data-studio="size" style="width:100%"></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-line btn-sm" data-studio-center>中央に戻す</button><button type="button" class="btn btn-line btn-sm" data-studio-reset>最初からやり直す</button></div>
+
+<h2>4　保存して相談する</h2>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-primary" data-studio-png>PNG画像を保存</button><button type="button" class="btn btn-line" data-studio-memo>仕様メモをコピー</button></div>
+<p><a href="contact.html">この内容で制作を相談する</a></p>
+</div>
+</div></section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo">CUTPRESS</p>
+<p class="muted-dark">カットプレス　東京・高円寺</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="wear.html">Printstarウェア</a>
+<a href="colors.html">123プレミアム色見本</a>
+<a href="studio.html">合成スタジオ</a>
+<a href="estimate.html">概算見積</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="order.html">制作の流れ</a>
+<a href="guide-methods.html">プリント方法</a>
+<a href="guide-sizes.html">サイズの選び方</a>
+<a href="guide-data.html">入稿のポイント</a>
+<a href="guide-care.html">洗い方と保管</a>
+<a href="faq.html">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="journal/index.html">読みもの</a>
+<a href="events.html">イベント日程</a>
+<a href="event-ideas.html">イベント企画</a>
+<a href="music.html">音楽</a>
+<a href="fourthfloor.html">fourth floor II</a>
+<a href="ai.html">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="about.html">About</a>
+<a href="duststudio.html">Duststudio</a>
+<a href="news.html">お知らせ</a>
+<a href="contact.html">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.05 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="privacy.html">プライバシー</a><a href="terms.html">ご利用案内</a><a href="sitemap.html">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
