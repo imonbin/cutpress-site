@@ -178,6 +178,84 @@ def events_html(limit=4):
 WEAR = json.loads((ROOT / "data" / "wear.json").read_text(encoding="utf-8"))
 
 
+SPECS = json.loads((ROOT / "data" / "wear_specs.json").read_text(encoding="utf-8")) if (ROOT / "data" / "wear_specs.json").exists() else {}
+COLOR_HEX = json.loads((ROOT / "data" / "color_hex.json").read_text(encoding="utf-8")) if (ROOT / "data" / "color_hex.json").exists() else {}
+
+INK = "#171819"
+ACC = "#B4472A"
+
+
+def _arrow(x1, y1, x2, y2, label, lx, ly):
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{ACC}" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>'
+            f'<text x="{lx}" y="{ly}" font-size="15" fill="{ACC}" font-weight="700" text-anchor="middle">{label}</text>')
+
+
+def measure_svg(w):
+    """種類ごとの「どこを測るか」の図。"""
+    kind = w.get("kind")
+    head = ('<svg viewBox="0 0 360 300" role="img" aria-label="採寸の位置" style="width:100%;max-width:360px;height:auto">'
+            f'<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+            f'<path d="M0,0 L10,5 L0,10 z" fill="{ACC}"/></marker></defs>')
+    st = f'fill="#FFFFFF" stroke="{INK}" stroke-width="2" stroke-linejoin="round"'
+    if kind == "パンツ":
+        body = (f'<path d="M120,40 L240,40 L252,270 L196,270 L180,120 L164,270 L108,270 Z" {st}/>'
+                + _arrow(90, 40, 90, 270, "総丈", 62, 160) + _arrow(120, 28, 240, 28, "ウエスト", 180, 20)
+                + _arrow(270, 120, 270, 270, "股下", 302, 200))
+    elif kind == "バッグ":
+        body = (f'<path d="M90,110 L270,110 L270,270 L90,270 Z" {st}/>'
+                f'<path d="M130,110 C130,40 170,40 170,110 M190,110 C190,40 230,40 230,110" fill="none" stroke="{INK}" stroke-width="2"/>'
+                + _arrow(90, 288, 270, 288, "幅", 180, 284 - 16) + _arrow(290, 110, 290, 270, "高さ", 322, 195))
+    elif kind in ("長袖", "スウェット", "パーカー") or "長袖" in w.get("name", ""):
+        body = (f'<path d="M140,40 Q180,62 220,40 L270,58 L330,230 L300,240 L255,120 L255,270 L105,270 L105,120 L60,240 L30,230 L90,58 Z" {st}/>'
+                + _arrow(180, 52, 180, 270, "身丈", 207, 110) + _arrow(105, 210, 255, 210, "身幅", 140, 202)
+                + _arrow(90, 50, 270, 50, "肩幅", 180, 28) + _arrow(272, 64, 326, 222, "袖丈", 326, 140))
+    elif kind == "ノースリーブ":
+        body = (f'<path d="M140,40 Q180,70 220,40 L245,48 Q250,110 270,120 L270,270 L90,270 L90,120 Q110,110 115,48 Z" {st}/>'
+                + _arrow(180, 60, 180, 270, "身丈", 207, 120) + _arrow(90, 210, 270, 210, "身幅", 140, 202))
+    elif kind == "ベスト":
+        body = (f'<path d="M135,40 L165,40 L180,150 L195,40 L225,40 L240,52 Q245,110 265,120 L265,270 L95,270 L95,120 Q115,110 120,52 Z" {st}/>'
+                + _arrow(80, 45, 80, 270, "着丈", 52, 160) + _arrow(95, 200, 265, 200, "身幅", 180, 192))
+    else:
+        body = (f'<path d="M140,40 Q180,62 220,40 L280,62 L320,130 L280,150 L262,118 L262,270 L98,270 L98,118 L80,150 L40,130 L80,62 Z" {st}/>'
+                + _arrow(180, 52, 180, 270, "身丈", 207, 110) + _arrow(98, 210, 262, 210, "身幅", 140, 202)
+                + _arrow(80, 50, 280, 50, "肩幅", 180, 28) + _arrow(282, 66, 318, 128, "袖丈", 322, 88))
+    return head + body + "</svg>"
+
+
+def size_section(w):
+    s = SPECS.get(w["code"])
+    if not s:
+        return ('<section class="section"><div class="wrap"><h2>サイズ</h2>'
+                f'<p>展開サイズ：{esc(w.get("sizes", ""))}</p>'
+                '<p class="note">サイズごとの寸法は、メーカーのカタログで確認してください。気になるときは、ご相談のときにお伝えします。</p>'
+                '</div></section>')
+    sizes = s["sizes"]
+    head = "".join(f"<th>{esc(z)}</th>" for z in sizes)
+    rows = "".join(f'<tr><th scope="row">{esc(k)}</th>' + "".join(f"<td>{esc(v)}</td>" for v in vals) + "</tr>"
+                   for k, vals in s["table"].items())
+    return ('<section class="section"><div class="wrap"><h2>サイズ</h2>'
+            '<div class="size-wrap"><div class="size-fig">' + measure_svg(w) +
+            '<p class="muted small">平らに置いて測った寸法です（単位：cm）。手持ちの服を同じように測って比べると、サイズを選びやすくなります。</p></div>'
+            '<div class="table-scroll"><table class="size-table"><thead><tr><th>サイズ</th>' + head + '</tr></thead><tbody>' + rows +
+            '</tbody></table></div></div>'
+            '<p class="note">寸法には数センチの誤差があります。最新の寸法はメーカーのカタログで確認してください。<a href="guide-sizes.html">サイズの選び方</a></p>'
+            '</div></section>')
+
+
+def color_section(w):
+    s = SPECS.get(w["code"])
+    if not s:
+        return ""
+    chips = "".join(
+        f'<li><span class="wchip" style="background:{COLOR_HEX.get(name, "#CCCCCC")}"></span>'
+        f'<span class="wname">{esc(name)}</span><span class="wnum">{esc(num)}</span></li>'
+        for num, name in s["colors"])
+    return ('<section class="section"><div class="wrap"><h2>ボディの色見本　<span class="muted" style="font-size:16px;font-weight:400">全'
+            + str(len(s["colors"])) + '色</span></h2><ul class="wear-swatches">' + chips + '</ul>'
+            '<p class="note">画面の色は目安です。実物の色はメーカーのカラー見本で確認してください。番号はメーカーのカラー番号です。'
+            'シートの色は<a href="colors.html">123プレミアム色見本</a>から選べます。</p></div></section>')
+
+
 def press_fit(w):
     """素材から、カッティング圧着との相性を書く。"""
     m = w.get("material", "")
@@ -195,6 +273,8 @@ def press_fit(w):
 
 
 def colors_text(w):
+    if w["code"] in SPECS:
+        return f"全{len(SPECS[w['code']]['colors'])}色（下の色見本を見てください）"
     names = "、".join(w.get("colors", []))
     n = w.get("color_count")
     if names and n and n > len(w.get("colors", [])):
@@ -231,8 +311,9 @@ def wear_page(w):
 <tr><th>色</th><td>{esc(colors)}</td></tr>
 <tr><th>カッティング圧着</th><td><strong>{fit}</strong>　{esc(fit_note)}</td></tr>
 </table>
-<p class="note">写真はイメージです。カラー、サイズ、取り扱い状況は <a href="{esc(w.get('source', 'https://tomsj.com/products/printstar/'))}">メーカーの公式カタログ</a> で確認してください。</p>
+<p class="note">写真はAIで作ったイメージです。カラー、サイズ、取り扱い状況は <a href="{esc(w.get('source', 'https://tomsj.com/products/printstar/'))}">メーカーの公式カタログ</a> で確認してください。</p>
 </div></section>
+{color_section(w)}{size_section(w)}
 <section class="section"><div class="wrap">
 <h2>次にできること</h2>
 <div class="rows">

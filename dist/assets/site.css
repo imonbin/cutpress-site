@@ -142,3 +142,14 @@ a.row:hover .row-main strong{text-decoration:underline}
 .price-table th,.price-table td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid #D9D5CA;vertical-align:top;font-size:15px}
 .price-table th{font-size:13px;color:#55524B;font-weight:700}
 .price-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* wear: color swatches & size */
+.wear-swatches{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}
+.wear-swatches li{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.wchip{display:block;height:56px;border-radius:4px;border:1px solid #D9D5CA}
+.wname{font-weight:700}.wnum{color:#55524B}
+.size-wrap{display:flex;flex-wrap:wrap;gap:32px 48px;align-items:flex-start;margin:0 0 16px}
+.size-fig{flex:0 1 360px}.size-wrap .table-scroll{flex:1 1 360px}
+.size-table{border-collapse:collapse;width:100%;min-width:420px;font-variant-numeric:tabular-nums}
+.size-table th,.size-table td{padding:10px 8px;border-bottom:1px solid #D9D5CA;text-align:center;font-size:14px;white-space:nowrap}
+.size-table thead th{font-size:13px;color:#55524B}.size-table tbody th{text-align:left}
