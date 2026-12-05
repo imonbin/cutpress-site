@@ -1052,7 +1052,9 @@
     "production_days": 10,
     "ship_yen": 1670,
     "base_yen": 3485,
-    "price_yen": 4540
+    "price_yen": 4540,
+    "blueprint_id": 12,
+    "provider_id": 99
    },
    {
     "name": "ヘビーコットンTシャツ（Gildan 5000）",
@@ -1061,7 +1063,9 @@
     "production_days": 10,
     "ship_yen": 1670,
     "base_yen": 3084,
-    "price_yen": 4010
+    "price_yen": 4010,
+    "blueprint_id": 6,
+    "provider_id": 99
    },
    {
     "name": "ウルトラコットン長袖Tシャツ（Gildan 2400）",
@@ -1070,7 +1074,9 @@
     "production_days": 10,
     "ship_yen": 1670,
     "base_yen": 3732,
-    "price_yen": 4860
+    "price_yen": 4860,
+    "blueprint_id": 80,
+    "provider_id": 99
    },
    {
     "name": "ヘビーブレンド パーカー（Gildan 18500）",
@@ -1079,7 +1085,9 @@
     "production_days": 10,
     "ship_yen": 2506,
     "base_yen": 5975,
-    "price_yen": 7770
+    "price_yen": 7770,
+    "blueprint_id": 77,
+    "provider_id": 99
    },
    {
     "name": "ヘビーブレンド スウェット（Gildan 18000）",
@@ -1088,7 +1096,9 @@
     "production_days": 10,
     "ship_yen": 2506,
     "base_yen": 5002,
-    "price_yen": 6510
+    "price_yen": 6510,
+    "blueprint_id": 49,
+    "provider_id": 99
    },
    {
     "name": "マグカップ（11oz / 15oz）",
@@ -1097,7 +1107,9 @@
     "production_days": 10,
     "ship_yen": 2506,
     "base_yen": 3298,
-    "price_yen": 4290
+    "price_yen": 4290,
+    "blueprint_id": 478,
+    "provider_id": 29
    }
   ]
  }
