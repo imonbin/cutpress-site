@@ -1033,5 +1033,72 @@
    }
   ]
  },
- "printify": null
+ "printify": {
+  "name": "Printify",
+  "url": "https://printify.com/",
+  "method": "DTG・DTFなど（印刷業者ごとに異なる）",
+  "updated": "2026-12-06",
+  "usd_jpy": 160.73,
+  "usd_jpy_source": "open.er-api.com",
+  "intl_days_min": 10,
+  "intl_days_max": 30,
+  "prod_days_min": 2,
+  "prod_days_max": 7,
+  "items": [
+   {
+    "name": "ジャージーTシャツ（Bella+Canvas 3001）",
+    "category": "Tシャツ",
+    "provider": "Printify Choice",
+    "production_days": 10,
+    "ship_yen": 1670,
+    "base_yen": 3485,
+    "price_yen": 4540
+   },
+   {
+    "name": "ヘビーコットンTシャツ（Gildan 5000）",
+    "category": "Tシャツ",
+    "provider": "Printify Choice",
+    "production_days": 10,
+    "ship_yen": 1670,
+    "base_yen": 3084,
+    "price_yen": 4010
+   },
+   {
+    "name": "ウルトラコットン長袖Tシャツ（Gildan 2400）",
+    "category": "Tシャツ",
+    "provider": "Printify Choice",
+    "production_days": 10,
+    "ship_yen": 1670,
+    "base_yen": 3732,
+    "price_yen": 4860
+   },
+   {
+    "name": "ヘビーブレンド パーカー（Gildan 18500）",
+    "category": "パーカー・スウェット",
+    "provider": "Printify Choice",
+    "production_days": 10,
+    "ship_yen": 2506,
+    "base_yen": 5975,
+    "price_yen": 7770
+   },
+   {
+    "name": "ヘビーブレンド スウェット（Gildan 18000）",
+    "category": "パーカー・スウェット",
+    "provider": "Printify Choice",
+    "production_days": 10,
+    "ship_yen": 2506,
+    "base_yen": 5002,
+    "price_yen": 6510
+   },
+   {
+    "name": "マグカップ（11oz / 15oz）",
+    "category": "雑貨",
+    "provider": "Monster Digital",
+    "production_days": 10,
+    "ship_yen": 2506,
+    "base_yen": 3298,
+    "price_yen": 4290
+   }
+  ]
+ }
 }
