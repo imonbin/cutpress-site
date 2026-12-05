@@ -318,7 +318,7 @@ async function isAdmin(request, env) {
   return !!m && m[1] === (await sha256("cutpress:" + env.ADMIN_KEY));
 }
 
-const ADMIN_CSS = `body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:0;background:#F5F3ED;color:#171819}
+const ADMIN_CSS = `a{color:#171819;text-underline-offset:3px}body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:0;background:#F5F3ED;color:#171819}
 main{max-width:880px;margin:0 auto;padding:24px 16px 80px}h1{font-size:24px}h2{font-size:18px;margin:0 0 8px}
 .card{background:#fff;border:1px solid #D9D5CA;border-radius:6px;padding:16px;margin:0 0 16px}
 .row{display:flex;gap:16px;flex-wrap:wrap}.row img{width:140px;height:140px;object-fit:contain;background:#eee;border-radius:4px}
