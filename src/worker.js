@@ -24,6 +24,12 @@ export default {
       if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
       return handleOrder(request, env, url);
     }
+    if (url.pathname === "/api/health") {
+      // 設定が入っているかだけを返す（中身は出さない）
+      const has = (k) => !!env[k];
+      return json({ ADMIN_KEY: has("ADMIN_KEY"), BANK_INFO: has("BANK_INFO"), PRINTIFY_TOKEN: has("PRINTIFY_TOKEN"),
+        CONTACT_TO: has("CONTACT_TO"), ORDERS: has("ORDERS"), SEND_EMAIL: has("SEND_EMAIL") });
+    }
     if (url.pathname === "/api/order-status") return handleStatus(request, env, url);
     if (url.pathname.startsWith("/img/")) return handleImage(request, env, url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env, url);
