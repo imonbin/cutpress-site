@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 JST = timezone(timedelta(hours=9))
 TODAY = datetime.now(JST).date()
+BUILD_ID = datetime.now(JST).strftime("%Y%m%d%H%M%S")  # 古いファイルを読み込まないための目印
 GRAY = "#55524B"
 LINE = "#D9D5CA"
 
@@ -95,7 +96,7 @@ LAYOUT = (ROOT / "template" / "layout.html").read_text(encoding="utf-8")
 def page(title, desc, body, prefix=""):
     return (LAYOUT.replace("{{TITLE}}", esc(title)).replace("{{DESC}}", esc(desc))
             .replace("{{BODY}}", body).replace("{{UPDATED}}", f"{TODAY:%Y.%m.%d} 更新")
-            .replace("{{P}}", prefix))
+            .replace("{{P}}", prefix).replace("{{V}}", BUILD_ID))
 
 
 # ---------- 読みもの ----------
