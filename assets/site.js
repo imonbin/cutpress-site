@@ -89,6 +89,8 @@
   if (form) {
     var wearSel = form.querySelector('[name="wear"]');
     if (wearSel && params.get('wear')) wearSel.value = params.get('wear');
+    var msgEl = form.querySelector('[name="message"]');
+    if (msgEl && params.get('design') && !msgEl.value) msgEl.value = 'デザイン案 No.' + params.get('design').replace(/[^0-9]/g, '') + ' を使って作りたいです。';
     var out = $('[data-inquiry-out]');
     var draft = function () {
       var g = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? (el.value || '').trim() : ''; };

@@ -400,6 +400,24 @@ def pricing_html():
     return "\n".join(blocks)
 
 
+def designs_html(limit=0):
+    f = ROOT / "data" / "designs.json"
+    ds = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    ds = sorted(ds, key=lambda d: d["no"], reverse=True)
+    if limit:
+        ds = ds[:limit]
+    cards = []
+    for d in ds:
+        cards.append(
+            f'<article class="design-card" data-kind="{esc(d["mood"])}">'
+            f'<img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}のデザイン案（AI生成）" loading="lazy">'
+            f'<p class="design-meta"><span class="badge-ai">AIで生成中</span>No.{d["no"]:03d}　{esc(d["date"].replace("-", "."))}</p>'
+            f'<h3>{esc(d["title"])}</h3><p class="muted small">{esc(d["note"])}</p>'
+            f'<p class="small">シート：{esc(d["sheet"])}　／　ボディ：{esc(d["body"])}　／　カット：{esc(d["cut"])}</p>'
+            f'<a class="small" href="contact.html?design={d["no"]:03d}">このデザインで相談する</a></article>')
+    return '<div class="design-grid">' + "".join(cards) + "</div>"
+
+
 def fill_tokens(text, arts):
     def ev(m):
         n = m.group(1)
@@ -408,6 +426,7 @@ def fill_tokens(text, arts):
     text = text.replace("<!--JOURNAL_ALL-->", journal_cards(arts))
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
+    text = text.replace("<!--DESIGNS-->", designs_html())
     if "<!--PRICING-->" in text:
         text = text.replace("<!--PRICING-->", pricing_html())
     text = text.replace("<!--EVENTS_UPDATED-->", esc(EVENTS_DATA.get("updated", "")))
