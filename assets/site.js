@@ -119,19 +119,20 @@
       out.textContent = draft();
       send.disabled = true; status.textContent = '送信しています…';
       fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, status: r.status }; }); })
         .then(function (res) {
           if (res.ok) {
             status.textContent = '送信しました。内容を確認して、メールでお返事します。';
             send.textContent = '送信しました';
           } else {
             send.disabled = false;
-            status.textContent = '送信できませんでした。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
+            var why = { setup: '受け取り先が未設定', send: 'メール送信でエラー', origin: '送信元が不一致', reply: 'メールアドレスの形式', message: '相談内容が空', format: 'データ形式', method: '送信方法' }[res.error] || ('不明 ' + (res.status || ''));
+            status.textContent = '送信できませんでした（理由：' + why + (res.detail ? '／' + res.detail : '') + '）。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
           }
         })
-        .catch(function () {
+        .catch(function (e) {
           send.disabled = false;
-          status.textContent = '送信できませんでした。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
+          status.textContent = '送信できませんでした（理由：通信エラー／' + (e && e.message || '') + '）。お手数ですが「文章をコピー」して info@cutpress.net へメールでお送りください。';
         });
     });
   }

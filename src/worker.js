@@ -43,7 +43,10 @@ async function handleContact(request, env, url) {
   if (!f.message) return json({ ok: false, error: "message" }, 400);
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(f.reply)) return json({ ok: false, error: "reply" }, 400);
 
-  if (!env.CONTACT_TO || !env.SEND_EMAIL) return json({ ok: false, error: "setup" }, 503);
+  if (!env.CONTACT_TO || !env.SEND_EMAIL) {
+    console.error("contact setup missing:", { hasTo: !!env.CONTACT_TO, hasBinding: !!env.SEND_EMAIL });
+    return json({ ok: false, error: "setup", detail: !env.CONTACT_TO ? "CONTACT_TO がありません" : "SEND_EMAIL がありません" }, 503);
+  }
 
   const body = [
     "CUTPRESS のサイトから制作の相談が届きました。",
@@ -81,6 +84,7 @@ async function handleContact(request, env, url) {
   try {
     await env.SEND_EMAIL.send(new EmailMessage(FROM_ADDRESS, env.CONTACT_TO, raw));
   } catch (e) {
+    console.error("contact send failed:", e && e.message || e);
     return json({ ok: false, error: "send", detail: String(e && e.message || e).slice(0, 200) }, 502);
   }
   return json({ ok: true });
