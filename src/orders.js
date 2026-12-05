@@ -325,7 +325,7 @@ main{max-width:880px;margin:0 auto;padding:24px 16px 80px}h1{font-size:24px}h2{f
 .muted{color:#55524B;font-size:14px}.tag{display:inline-block;padding:2px 8px;border-radius:3px;background:#171819;color:#fff;font-size:12px}
 .tag.awaiting_payment{background:#B4472A}.tag.error{background:#8a1c1c}.tag.shipped,.tag.cancelled{background:#888}
 button{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid #171819;background:#171819;color:#fff;font-size:15px;margin:4px 8px 0 0}
-button.sub{background:#fff;color:#171819}input{min-height:40px;font-size:16px;padding:0 8px;border:1px solid #A8A397;border-radius:4px}
+button.sub{background:#fff;color:#171819}input{box-sizing:border-box;width:100%;max-width:360px;min-height:48px;font-size:16px;padding:10px 12px;border:1px solid #A8A397;border-radius:4px;background:#fff;-webkit-appearance:none;appearance:none;margin:4px 8px 0 0}
 pre{white-space:pre-wrap;background:#F5F3ED;padding:8px;border-radius:4px;font-size:13px}
 .filters a{margin-right:12px}`;
 

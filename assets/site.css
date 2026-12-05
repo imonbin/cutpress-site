@@ -87,7 +87,7 @@ a.row:hover .row-main strong{text-decoration:underline}
 .form{display:grid;gap:24px;max-width:640px}
 .field label{display:block;font-weight:700;margin:0 0 6px}
 .field .hint{display:block;font-weight:400;font-size:13px;color:#55524B}
-.field input[type=text],.field input[type=email],.field input[type=number],.field input[type=date],.field select,.field textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #A8A397;border-radius:4px;background:#fff;font-family:inherit;font-size:16px;color:#171819}
+.field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),.field select,.field textarea,.form input[type=text],.form input:not([type]),.form input[type=email],.form input[type=tel],.form input[type=password],.form input[type=search],.form input[type=url],.form input[type=number]{box-sizing:border-box;-webkit-appearance:none;appearance:none;width:100%;min-height:48px;padding:10px 12px;border:1px solid #A8A397;border-radius:4px;background:#fff;font-family:inherit;font-size:16px;color:#171819}
 .field textarea{min-height:140px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .check input{width:20px;height:20px;margin-top:3px}
@@ -153,3 +153,8 @@ a.row:hover .row-main strong{text-decoration:underline}
 .size-table{border-collapse:collapse;width:100%;min-width:420px;font-variant-numeric:tabular-nums}
 .size-table th,.size-table td{padding:10px 8px;border-bottom:1px solid #D9D5CA;text-align:center;font-size:14px;white-space:nowrap}
 .size-table thead th{font-size:13px;color:#55524B}.size-table tbody th{text-align:left}
+
+/* 入力欄の大きさをどのページでもそろえる */
+.field select{background-image:linear-gradient(45deg,transparent 50%,#55524B 50%),linear-gradient(135deg,#55524B 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+.field input[type=file]{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px dashed #A8A397;border-radius:4px;background:#fff;font-size:15px;box-sizing:border-box}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #B4472A;outline-offset:1px;border-color:#B4472A}
