@@ -6,8 +6,8 @@
   "url": "https://suzuri.jp/",
   "method": "インクジェットなど（SUZURIの方式）",
   "updated": "2026-12-06",
-  "days_min": null,
-  "days_max": null,
+  "days_min": 3,
+  "days_max": 12,
   "items": [
    {
     "id": 155,
@@ -1178,7 +1178,7 @@
     "colors": 3
    }
   ],
-  "shipping_yen": null
+  "shipping_yen": 780
  },
  "printify": {
   "name": "Printify",
