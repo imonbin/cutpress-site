@@ -113,6 +113,7 @@ def fetch_printify(token):
     return {"name": c["name"], "url": c["url"], "method": c["method"], "updated": NOW,
             "usd_jpy": round(rate, 2), "usd_jpy_source": rate_src,
             "intl_days_min": c.get("intl_shipping_days_min"), "intl_days_max": c.get("intl_shipping_days_max"),
+            "prod_days_min": c.get("production_days_min"), "prod_days_max": c.get("production_days_max"),
             "items": items}
 
 

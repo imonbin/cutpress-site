@@ -1,26 +1,79 @@
 {
-  "_説明": "料金と納期の目安ページの設定。margin はマージン率（0.30 = 30%）。null の項目は「確認中」と表示されます。",
-  "margin": 0.30,
-  "round_to_yen": 10,
-  "usd_jpy_fallback": 150,
-  "suzuri": {
-    "name": "SUZURI",
-    "url": "https://suzuri.jp/",
-    "method": "インクジェットなど（SUZURIの方式）",
-    "days_min": null,
-    "days_max": null,
-    "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）"
-  },
-  "printify": {
-    "name": "Printify",
-    "url": "https://printify.com/",
-    "method": "DTG・DTFなど（印刷業者ごとに異なる）",
-    "ship_country": "JP",
-    "intl_shipping_days_min": null,
-    "intl_shipping_days_max": null,
-    "items": []
-  },
-  "_printify_items_の書き方": [
-    {"blueprint_id": 0, "provider_id": 0, "label": "表示名（例：ユニセックス ソフトスタイルTシャツ）", "category": "Tシャツ", "cost_usd": null}
-  ]
+ "_説明": "料金と納期の目安ページの設定。margin はマージン率（0.30 = 30%）。null の項目は「確認中」と表示されます。",
+ "margin": 0.3,
+ "round_to_yen": 10,
+ "usd_jpy_fallback": 150,
+ "suzuri": {
+  "name": "SUZURI",
+  "url": "https://suzuri.jp/",
+  "method": "インクジェットなど（SUZURIの方式）",
+  "days_min": null,
+  "days_max": null,
+  "days_note": "SUZURIの案内を確認して入力してください（注文から届くまでの日数）"
+ },
+ "printify": {
+  "name": "Printify",
+  "url": "https://printify.com/",
+  "method": "DTG・DTFなど（印刷業者ごとに異なる）",
+  "ship_country": "JP",
+  "intl_shipping_days_min": 10,
+  "intl_shipping_days_max": 30,
+  "items": [
+   {
+    "blueprint_id": 12,
+    "provider_id": 99,
+    "label": "ジャージーTシャツ（Bella+Canvas 3001）",
+    "category": "Tシャツ",
+    "cost_usd": 11.29
+   },
+   {
+    "blueprint_id": 6,
+    "provider_id": 99,
+    "label": "ヘビーコットンTシャツ（Gildan 5000）",
+    "category": "Tシャツ",
+    "cost_usd": 8.8
+   },
+   {
+    "blueprint_id": 80,
+    "provider_id": 99,
+    "label": "ウルトラコットン長袖Tシャツ（Gildan 2400）",
+    "category": "Tシャツ",
+    "cost_usd": 12.83
+   },
+   {
+    "blueprint_id": 77,
+    "provider_id": 99,
+    "label": "ヘビーブレンド パーカー（Gildan 18500）",
+    "category": "パーカー・スウェット",
+    "cost_usd": 21.58
+   },
+   {
+    "blueprint_id": 49,
+    "provider_id": 99,
+    "label": "ヘビーブレンド スウェット（Gildan 18000）",
+    "category": "パーカー・スウェット",
+    "cost_usd": 15.53
+   },
+   {
+    "blueprint_id": 478,
+    "provider_id": 29,
+    "label": "マグカップ（11oz / 15oz）",
+    "category": "雑貨",
+    "cost_usd": 4.93
+   }
+  ],
+  "production_days_min": 2,
+  "production_days_max": 7,
+  "_日数の出典": "製作2〜7営業日はPrintifyヘルプ。国際配送10〜30営業日は一般的な目安（2026-12時点）。",
+  "_cost_usdの出典": "printify.com カタログの From USD（Premiumなし）を2026-12-06に確認。価格改定時は書き換える。"
+ },
+ "_printify_items_の書き方": [
+  {
+   "blueprint_id": 0,
+   "provider_id": 0,
+   "label": "表示名（例：ユニセックス ソフトスタイルTシャツ）",
+   "category": "Tシャツ",
+   "cost_usd": null
+  }
+ ]
 }

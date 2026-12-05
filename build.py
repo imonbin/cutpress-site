@@ -272,14 +272,14 @@ def pricing_html():
             if key == "suzuri":
                 d = days_text(s.get("days_min"), s.get("days_max"))
             else:
-                prod = i.get("production_days")
+                prod = days_text(s.get("prod_days_min"), s.get("prod_days_max"))
                 ship = days_text(s.get("intl_days_min"), s.get("intl_days_max"))
-                d = (f"製作 約{prod}日＋国際配送 {ship}" if prod is not None else f"国際配送 {ship}")
+                d = f"製作 {prod}＋国際配送 {ship}（営業日）"
             rows.append(f'<tr class="{slug}" data-kind="{esc(i.get("category") or "その他")}">'
                         f'<td>{esc(i.get("name"))}</td><td>{esc(i.get("category") or "")}</td>'
                         f'<td class="num">{yen(i.get("price_yen"))}</td><td>{esc(d)}</td></tr>')
         note = (f'<p class="muted small">ドル建ての原価は 1ドル＝{s.get("usd_jpy")}円（{esc(s.get("usd_jpy_source",""))}）で換算。'
-                '日本までの送料を含みます。</p>') if key == "printify" else ""
+                '日本までの送料（1点目）を含みます。アメリカなど海外の工場で作って届くため、日数は長めです。</p>') if key == "printify" else ""
         blocks.append(
             f'<div class="price-svc"><h3>{esc(s["name"])}</h3>'
             f'<p class="muted">{esc(s.get("method",""))}　・　{esc(s.get("updated",""))} 時点</p>{filt}'
