@@ -2,7 +2,7 @@
 //
 // Cloudflare の「設定 → 変数とシークレット」に、種類「シークレット」で登録するもの：
 //   ADMIN_KEY        … 管理ページに入るための合言葉（長めのランダムな文字列）
-//   BANK_INFO        … お客さまに表示する振込先（銀行名・支店・種別・口座番号・名義）
+//   BANK_INFO        … お客さまに表示する振込先。1行で「銀行名／支店／種別 口座番号／名義」のように「／」で区切ると改行して表示
 //   PRINTIFY_TOKEN   … Printify のアクセストークン（GitHub に入れたものと同じでよい）
 //   PRINTIFY_SHOP_ID … （任意）Printify のショップ番号。空なら最初のショップを使う
 // 注文は KV（ORDERS）に保存する。
@@ -62,6 +62,10 @@ function yen(n) {
 function sameOrigin(request, url) {
   const o = request.headers.get("Origin");
   return !o || new URL(o).host === url.host;
+}
+// 振込先は1行で登録してもらい、「／」で改行して見せる
+function bankText(env) {
+  return String(env.BANK_INFO || "").split(/\s*[／|]\s*/).join("\n");
 }
 function now() {
   return new Date().toISOString();
@@ -210,7 +214,7 @@ export async function handleOrder(request, env, url) {
   ].join("\n"));
 
   return json({
-    ok: true, id, total, bank: env.BANK_INFO,
+    ok: true, id, total, bank: bankText(env),
     status_url: `${site}/order-status.html?id=${id}&k=${o.token}`,
   });
 }
@@ -226,7 +230,7 @@ export async function handleStatus(request, env, url) {
   return json({
     ok: true, id: o.id, status: o.status, status_label: STATUS[o.status] || o.status,
     item: o.item.name, color: o.color, size: o.size, qty: o.qty, total: o.total_yen, created: o.created,
-    bank: o.status === "awaiting_payment" ? env.BANK_INFO : null,
+    bank: o.status === "awaiting_payment" ? bankText(env) : null,
     tracking: o.tracking || [],
   });
 }
