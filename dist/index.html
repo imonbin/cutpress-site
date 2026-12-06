@@ -11,6 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
 <style>
+.badge-ai{display:inline-block;padding:2px 8px;border-radius:3px;background:#B4472A;color:#F5F3ED;font-size:12px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px 28px}
+.design-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block;margin:0 0 12px}
+.design-card h3{font-size:20px;margin:6px 0 6px}.design-meta{font-size:13px;color:#55524B;margin:0;display:flex;gap:10px;align-items:center}
+.design-card .muted{color:#55524B}.design-card .small{font-size:14px}
 body{margin:0;background:#F5F3ED}
 h1,h2,h3,p{word-break:auto-phrase;line-break:strict;text-wrap:pretty}
 h1,h2{text-wrap:balance}
@@ -184,6 +189,20 @@ a:hover{color:#55524B}
 </div>
 </section>
 
+<section aria-labelledby="designs-title" style="border-top: 1px solid #D9D5CA">
+<div style="max-width: 1200px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) clamp(20px, 5vw, 64px)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin: 0 0 40px">
+<div>
+<h2 id="designs-title" style="margin: 0 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; font-weight: 700">今日のデザイン案 <span class="badge-ai">AIで生成中</span></h2>
+<p style="margin: 0; color: #55524B">文字なし、抜きの少ない、カッティングで作りやすい形を毎日ひとつ。</p>
+</div>
+<a href="designs.html" style="font-size: 15px; font-weight: 500">デザイン案をすべて見る</a>
+</div>
+<div class="design-grid"><article class="design-card" data-kind="かわいい"><img src="assets/img/design-010.jpg" alt="3つの星のデザイン案（AI生成）" loading="lazy"><p class="design-meta"><span class="badge-ai">AIで生成中</span>No.010　2026.12.06</p><h3>3つの星</h3><p class="muted small">大きさの違う星を3つ、ななめに並べました。</p><p class="small">シート：イエロー　／　ボディ：チャコール　／　カット：やさしい</p><a class="small" href="contact.html?design=010">このデザインで相談する</a></article><article class="design-card" data-kind="かわいい"><img src="assets/img/design-009b.jpg" alt="きのこのデザイン案（AI生成）" loading="lazy"><p class="design-meta"><span class="badge-ai">AIで生成中</span>No.009　2026.12.06</p><h3>きのこ</h3><p class="muted small">丸いかさに大きな水玉を2つ抜いた、森のきのこ。</p><p class="small">シート：フォレストグリーン　／　ボディ：オートミール　／　カット：やさしい</p><a class="small" href="contact.html?design=009">このデザインで相談する</a></article><article class="design-card" data-kind="かっこいい"><img src="assets/img/design-008.jpg" alt="おおかみのデザイン案（AI生成）" loading="lazy"><p class="design-meta"><span class="badge-ai">AIで生成中</span>No.008　2026.12.06</p><h3>おおかみ</h3><p class="muted small">大きな三角形を組み合わせた、幾何学のおおかみ。すき間は広めに取っています。</p><p class="small">シート：ブラック　／　ボディ：アーミーグリーン　／　カット：ふつう</p><a class="small" href="contact.html?design=008">このデザインで相談する</a></article></div>
+<p style="margin: 32px 0 0; color: #55524B">オーナーの YouTube、音楽、グッズ、LINEスタンプは <a href="duststudio.html">Duststudio・オーナーの活動</a> で紹介しています。</p>
+</div>
+</section>
+
 <section aria-labelledby="notes-title" style="border-top: 1px solid #D9D5CA">
 <div style="max-width: 1200px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) clamp(20px, 5vw, 64px)">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin: 0 0 40px">
@@ -267,7 +286,8 @@ a:hover{color:#55524B}
 <nav aria-label="カットプレスについて" style="display: flex; flex-direction: column; gap: 10px">
 <p style="margin: 0 0 4px; font-weight: 700; color: #F5F3ED">カットプレスについて</p>
 <a href="about.html" style="color: #D9D5CA; text-decoration: none">About</a>
-<a href="duststudio.html" style="color: #D9D5CA; text-decoration: none">Duststudio</a>
+<a href="duststudio.html" style="color: #D9D5CA; text-decoration: none">Duststudio・オーナーの活動</a>
+<a href="designs.html" style="color: #D9D5CA; text-decoration: none">今日のデザイン案</a>
 <a href="news.html" style="color: #D9D5CA; text-decoration: none">お知らせ</a>
 <a href="contact.html" style="color: #D9D5CA; text-decoration: none">お問い合わせ</a>
 </nav>

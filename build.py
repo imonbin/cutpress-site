@@ -450,6 +450,7 @@ def build():
     top = (ROOT / "template" / "index.html").read_text(encoding="utf-8")
     top = top.replace("<!--EVENTS-->", events_html(4))
     top = top.replace("<!--JOURNAL-->", journal_cards(arts[:3]))
+    top = top.replace("<!--DESIGNS3-->", designs_html(3))
     top = top.replace("<!--UPDATED-->", f"{TODAY:%Y.%m.%d} 更新")
     (DIST / "index.html").write_text(top, encoding="utf-8")
 
