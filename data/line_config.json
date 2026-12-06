@@ -1,0 +1,6 @@
+{
+ "_説明": "LINEスタンプの一覧を毎日LINE STOREから取り直す設定。author_id はLINE STOREの作者ページ（store.line.me/stickershop/author/数字）の数字。分からないときは null のままにすると、search の言葉で検索した候補を data/line_candidates.json に書き出します。",
+ "author_id": null,
+ "search": "Duststudio",
+ "extra_product_ids": []
+}
