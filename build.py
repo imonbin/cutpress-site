@@ -27,6 +27,9 @@ TODAY = datetime.now(JST).date()
 BUILD_ID = datetime.now(JST).strftime("%Y%m%d%H%M%S")  # 古いファイルを読み込まないための目印
 GRAY = "#55524B"
 LINE = "#D9D5CA"
+SITE_URL = "https://cutpress.net"  # 本番のドメイン（canonical・サイトマップに使う）
+NO_SITEMAP = {"order-status.html"}  # 検索結果に出さなくてよいページ
+SITEMAP = []  # build() の中で公開ページのパスを集める
 
 
 def esc(s):
@@ -94,8 +97,11 @@ def md_to_html(md, prefix=""):
 LAYOUT = (ROOT / "template" / "layout.html").read_text(encoding="utf-8")
 
 
-def page(title, desc, body, prefix=""):
+def page(title, desc, body, prefix="", path=""):
+    if path and path not in NO_SITEMAP:
+        SITEMAP.append(path)
     return (LAYOUT.replace("{{TITLE}}", esc(title)).replace("{{DESC}}", esc(desc))
+            .replace("{{URL}}", esc(f"{SITE_URL}/{path}"))
             .replace("{{BODY}}", body).replace("{{UPDATED}}", f"{TODAY:%Y.%m.%d} 更新")
             .replace("{{P}}", prefix).replace("{{V}}", BUILD_ID))
 
@@ -322,7 +328,8 @@ def wear_page(w):
 <a class="row" href="contact.html?wear={esc(code)}"><span class="row-main"><strong>制作を相談する</strong><span class="muted">枚数と用途だけで相談文が作れます。</span></span></a>
 </div>
 </div></section>"""
-    return page(f"{w['name']}（{w.get('brand', 'Printstar')} {code}）", w["copy"], body)
+    return page(f"{w['name']}（{w.get('brand', 'Printstar')} {code}）", w["copy"], body,
+                path=f"wear-{w['code'].lower()}.html")
 
 
 def wear_list_html():
@@ -485,7 +492,8 @@ def build():
     for p in sorted((ROOT / "content" / "pages").glob("*.html")):
         meta, body = front_matter(p.read_text(encoding="utf-8"))
         body = fill_tokens(body, arts)
-        (DIST / f"{p.stem}.html").write_text(page(meta.get("title", p.stem), meta.get("description", ""), body), encoding="utf-8")
+        (DIST / f"{p.stem}.html").write_text(page(meta.get("title", p.stem), meta.get("description", ""), body,
+                                                                    path=f"{p.stem}.html"), encoding="utf-8")
         count += 1
 
     # ウェア詳細
@@ -506,18 +514,27 @@ def build():
                    + '\n<div class="actions"><a class="btn btn-primary" href="../contact.html">制作について相談する</a>'
                      '<a href="../studio.html">合成スタジオで重ねてみる</a></div></div></div></section>')
         (DIST / "journal" / f"{a['slug']}.html").write_text(
-            page(a.get("title"), a.get("summary"), content, prefix="../"), encoding="utf-8")
+            page(a.get("title"), a.get("summary"), content, prefix="../", path=f"journal/{a['slug']}.html"), encoding="utf-8")
 
     listing = ('<section class="page-hero"><div class="wrap"><p class="eyebrow">読みもの</p>'
                '<h1>もっと知ると、もっと楽しい。</h1>'
                '<p class="lead">カッティング圧着プリントの基本から、AIやデザイン、音楽の話まで。</p></div></section>\n'
                '<section class="section"><div class="wrap">' + journal_cards(arts, prefix="../") + '</div></section>')
     (DIST / "journal" / "index.html").write_text(
-        page("読みもの", "CUTPRESSの読みもの一覧", listing, prefix="../"), encoding="utf-8")
+        page("読みもの", "CUTPRESS（カットプレス）の読みもの一覧", listing, prefix="../", path="journal/index.html"), encoding="utf-8")
     # 旧URL（journal.html）からも開けるようにする
     (DIST / "journal.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=journal/index.html">'
         '<a href="journal/index.html">読みもの一覧へ</a>', encoding="utf-8")
+
+    # 検索エンジン向け：サイトマップと robots.txt
+    urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{x}" for x in SITEMAP]
+    (DIST / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{esc(u)}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls)
+        + "</urlset>\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(
+        f"User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
     print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")
 
