@@ -95,7 +95,7 @@ def sticker_urls(page):
         u = d.get("staticUrl") or d.get("fallbackStaticUrl")
         if u:
             u = u.split(";")[0]
-            if u not in urls:
+            if "/sticker/" in u and u not in urls:  # メイン画像（/product/）は除く
                 urls.append(u)
     if not urls:  # 予備：スタンプIDから組み立てる
         for sid in dict.fromkeys(re.findall(r"/stickershop/v1/sticker/(\d+)/", page)):
