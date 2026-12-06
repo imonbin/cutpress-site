@@ -1,9 +1,8 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "source": "https://fourthfloor.jp/2nd/",
   "note": "高円寺 fourth floor II の公式日程から書き写しています。終わった公演はサイト表示時に自動で隠れます。毎朝の自動更新で最新になります。",
   "events": [
-    {"date": "2026-12-06", "title": "極光グミ 一周年記念パーティー", "genre": "", "time": "15:45開場　16:00開演", "price": "各部1000yen+1drink.通し2000yen+1drink", "url": "https://fourthfloor.jp/2nd/%e6%a5%b5%e5%85%89%e3%82%b0%e3%83%9f-%e4%b8%80%e5%91%a8%e5%b9%b4%e8%a8%98%e5%bf%b5%e3%83%91%e3%83%bc%e3%83%86%e3%82%a3%e3%83%bc/"},
     {"date": "2026-12-08", "title": "Record Cafe fourthfloor I I", "genre": "", "time": "15:00〜21:00", "price": "", "url": "https://fourthfloor.jp/2nd/record-cafe-fourthfloor-i-i-15/"},
     {"date": "2026-12-10", "title": "雀雀倶楽部", "genre": "", "time": "19:00開場　19:00開演", "price": "参加費3000yen", "url": "https://fourthfloor.jp/2nd/%e9%9b%80%e9%9b%80%e5%80%b6%e6%a5%bd%e9%83%a8-28/"},
     {"date": "2026-12-11", "title": "Cupid Cupid", "genre": "", "time": "19:00開場　19:30開演", "price": "2,500円＋1ドリンク", "url": "https://fourthfloor.jp/2nd/cupid-cupid-38/"},
@@ -18,6 +17,7 @@
     {"date": "2026-12-24", "title": "うーのクリスマスイブ🎄", "genre": "", "time": "19:00開場　19:00開演", "price": "3500yen/1drink.food", "url": "https://fourthfloor.jp/2nd/%e3%81%86%e3%83%bc%e3%81%ae%e3%82%af%e3%83%aa%e3%82%b9%e3%83%9e%e3%82%b9%e3%82%a4%e3%83%96%f0%9f%8e%84/"},
     {"date": "2026-12-25", "title": "birthday of the Invincible Sun〉", "genre": "", "time": "19:00開場　19:30開演", "price": "3,000円＋1ドリンク", "url": "https://fourthfloor.jp/2nd/birthday-of-the-invincible-sun%e3%80%89/"},
     {"date": "2026-12-26", "title": "RAN fest", "genre": "", "time": "18:00〜22:00", "price": "4000yen/1drink.food", "url": "https://fourthfloor.jp/2nd/ran-fest-3/"},
+    {"date": "2026-12-27", "title": "β vol 0.2", "genre": "", "time": "18:00開場　18:30開演", "price": "4000yen/1drink.food", "url": "https://fourthfloor.jp/2nd/%ce%b2-0-2/"},
     {"date": "2026-12-29", "title": "improvisation大忘年会", "genre": "", "time": "18:00開場　18:30開演", "price": "4500yen/1drink foodおでん!", "url": "https://fourthfloor.jp/2nd/improvisation%e5%a4%a7%e5%bf%98%e5%b9%b4%e4%bc%9a/"},
     {"date": "2026-12-30", "title": "improvisation(machine)大忘年会", "genre": "", "time": "18:00開場　18:30開演", "price": "参加費4500yen.1drink.food(おでん)付き", "url": "https://fourthfloor.jp/2nd/improvisation%e5%a4%a7%e5%bf%98%e5%b9%b4%e4%bc%9a-2/"},
     {"date": "2027-01-01", "title": "謹賀新年", "genre": "", "time": "", "price": "", "url": "https://fourthfloor.jp/2nd/%e5%85%83%e6%97%a6-5/"},
