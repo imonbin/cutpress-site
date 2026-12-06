@@ -164,3 +164,13 @@ a.row:hover .row-main strong{text-decoration:underline}
 .design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px 28px;margin:0 0 40px}
 .design-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block;margin:0 0 12px}
 .design-card h3{font-size:20px;margin:6px 0 6px}.design-meta{font-size:13px;color:#55524B;margin:0;display:flex;gap:10px;align-items:center}
+
+/* LINE stickers */
+.line-set{border-top:1px solid #D9D5CA;padding:28px 0}
+.line-head{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start}
+.line-main{width:160px;height:160px;object-fit:contain;background:#fff;border-radius:8px}
+.line-info{flex:1 1 280px}.line-info h3{font-size:20px;margin:0 0 8px}
+.line-qr{margin:0;text-align:center;width:150px}.line-qr img{width:132px;height:132px;background:#fff;padding:6px;border-radius:6px;border:1px solid #D9D5CA}
+.line-all summary{cursor:pointer;font-weight:700;margin:20px 0 12px}
+.line-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px}
+.line-grid img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
