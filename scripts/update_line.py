@@ -117,12 +117,18 @@ def qr_svg(text, path):
 
 def main():
     author = CONF.get("author_id")
-    if not author:
+    extra = [str(x) for x in CONF.get("extra_product_ids") or []]
+    if not author and extra:
+        # 分かっているスタンプのページから作者をたどる
+        m = re.search(r"/stickershop/author/(\d+)", get(f"https://store.line.me/stickershop/product/{extra[0]}/ja"))
+        author = m.group(1) if m else None
+        print("作者ID:", author)
+    if not author and not extra:
         cands = search_candidates(CONF.get("search") or "Duststudio")
         (ROOT / "data" / "line_candidates.json").write_text(json.dumps(cands, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("author_id が未設定のため、検索の候補を書き出しました:", len(cands))
         return
-    ids = author_products(author)
+    ids = author_products(author) if author else []
     for x in CONF.get("extra_product_ids") or []:
         if str(x) not in ids:
             ids.append(str(x))
