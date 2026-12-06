@@ -45,7 +45,11 @@ def author_products(author_id):
     ids, page = [], 1
     while page <= 10:
         url = f"https://store.line.me/stickershop/author/{author_id}/ja" + (f"?page={page}" if page > 1 else "")
-        found = [i for i in product_ids_from(get(url)) if i not in ids]
+        try:
+            found = [i for i in product_ids_from(get(url)) if i not in ids]
+        except Exception as e:  # noqa: BLE001
+            print("作者ページを読めませんでした:", url, e, file=sys.stderr)
+            break
         if not found:
             break
         ids += found
