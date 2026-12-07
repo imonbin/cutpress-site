@@ -210,3 +210,57 @@ a.row:hover .row-main strong{text-decoration:underline}
 .qe-owner-box{margin-top:32px;border-top:1px solid #D9D5CA;padding-top:16px}
 .qe-owner-box summary{cursor:pointer;font-size:14px;color:#6B675E}
 .qe-card dt{font-size:11px;font-weight:700;color:#6B675E;margin-top:8px}.qe-card .btn{white-space:nowrap}
+/* 料金表・カタログ */
+.table-wrap{overflow-x:auto;margin:16px 0}
+.price-table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.price-table caption{text-align:left;font-size:13px;color:#6B675E;margin-bottom:8px}
+.price-table th,.price-table td{border-bottom:1px solid #D9D5CA;padding:12px 10px;text-align:right;white-space:nowrap}
+.price-table thead th{font-size:13px;color:#6B675E;font-weight:700}
+.price-table tbody th{text-align:left;white-space:normal}
+.price-table tbody th b{display:block;font-size:17px}
+.price-table tbody th small{display:block;color:#6B675E;font-weight:400;font-size:12px;line-height:1.5}
+.price-table td{font-variant-numeric:tabular-nums;font-weight:700}
+.price-notes{font-size:14px;line-height:1.9;color:#3a3c3f;padding-left:1.2em}
+.ask-box{border:1px solid #171819;border-radius:8px;padding:16px 20px;margin:24px 0;font-size:14px}
+.ask-box p{margin:0 0 6px;font-weight:700}
+.ask-box ul{margin:0;padding-left:1.2em;line-height:1.9}
+.ask-tag{display:inline-block;background:#171819;color:#F5F3ED;font-size:11px;letter-spacing:.12em;padding:2px 8px;border-radius:3px;margin-right:8px}
+.cat-cover .cat-logo{width:min(360px,70%);height:auto;margin:0 0 24px}
+.cat-formula{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+.cat-formula span{border:1px solid #D9D5CA;border-radius:8px;padding:14px 18px;background:#FBFAF6}
+.cat-formula b{display:block;font-size:18px}.cat-formula small{color:#6B675E}
+.cat-formula i{font-style:normal;font-size:24px;color:#B4472A;font-weight:700}
+.cat-group{margin:40px 0 0}
+.cat-group h2{font-size:20px;border-bottom:2px solid #171819;padding-bottom:6px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:24px 18px;margin-top:16px}
+.cat-item{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;font-size:13px}
+.cat-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#EFEBE1;margin-bottom:6px}
+.cat-code{color:#6B675E;font-size:11px}
+.cat-name{font-weight:700;font-size:14px;line-height:1.5}
+.cat-meta{color:#6B675E;font-size:11px}
+.cat-price{font-weight:700;color:#B4472A;margin-top:2px}
+.wear-price{font-size:15px;margin:16px 0}.wear-price b{font-size:20px}
+@media print{
+  @page{size:A4;margin:12mm 10mm}
+  .site-header,.site-footer,.no-print{display:none!important}
+  body{background:#fff}
+  .section,.page-hero{padding:10px 0!important;border:0!important;background:#fff!important}
+  .cat-cover{break-after:page}
+  .cat-cover .wrap{padding-top:40mm}
+  .cat-cover-img{display:block!important;width:100%;height:95mm;object-fit:cover;border-radius:4px;margin-top:18mm}
+  #prices{break-after:page}
+  .ask-box,.price-table,.cat-formula{break-inside:avoid}
+  .price-notes{font-size:10.5px;line-height:1.6;margin:6px 0}
+  .ask-box{font-size:10.5px;padding:8px 12px;margin:8px 0}
+  .ask-box ul{line-height:1.6}
+  .price-table th,.price-table td{padding:7px 8px}
+  #how h2,#prices h2{margin:4px 0 8px}
+  #how p{font-size:11px}
+  .cat-group{break-inside:avoid;margin-top:14px}
+  .cat-group h2{break-after:avoid}
+  .cat-grid{grid-template-columns:repeat(5,1fr);gap:10px 10px}
+  .cat-item{break-inside:avoid;font-size:10px}
+  .cat-name{font-size:11px}
+  a{text-decoration:none;color:inherit}
+}
+.cat-cover-img{display:none}

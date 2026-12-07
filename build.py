@@ -423,6 +423,7 @@ def wear_page(w):
 <p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　{esc(w.get('brand', 'Printstar'))} {esc(code)}</p>
 <h1>{esc(w['name'])}</h1>
 <p class="lead">{esc(w['copy'])}</p>
+<p class="wear-price">ウェア代 <b>{yen(body_price(w))}〜</b>（税込・目安）　＋　プリント代 <a href="catalog.html#prices">1枚 770円〜</a></p>
 <div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="estimate.html?wear={esc(code)}">このウェアで見積もる</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
 </div>
 <img src="assets/img/{esc(img)}" alt="{esc(w.get('alt', ''))}">
@@ -654,6 +655,63 @@ def updates_html():
             f'<div class="rows">{"".join(items)}</div>')
 
 
+def _price_list():
+    return json.loads((ROOT / "data" / "price_list.json").read_text(encoding="utf-8"))
+
+
+def yen(n):
+    return f"{int(n):,}円"
+
+
+def body_price(w, PL=None):
+    PL = PL or _price_list()
+    return PL["body_price_by_code"].get(w["code"]) or PL["body_price_by_kind"].get(w["kind"], 1100)
+
+
+def print_price_html():
+    """カッティング圧着のプリント代（目安）の表"""
+    PL = _price_list()
+    head = "".join(f"<th>{esc(t['label'])}</th>" for t in PL["tiers"])
+    rows = "".join(
+        f"<tr><th><b>{esc(z['label'])}</b><small>{esc(z['area'])}<br>{esc(z['use'])}</small></th>"
+        + "".join(f"<td>{yen(p)}</td>" for p in z["prices"]) + "</tr>" for z in PL["sizes"])
+    ask = "".join(f"<li>{esc(a)}</li>" for a in PL["ask"])
+    ship = "、".join(("それ以上はお見積もり" if x.get("ask") else f"{x['max']}枚まで {yen(x['yen'])}") for x in PL["shipping"])
+    return (f'<div class="table-wrap"><table class="price-table"><caption>プリント代（1色・1か所・1枚あたり・税込の目安）</caption>'
+            f'<thead><tr><th>大きさ</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<ul class="price-notes"><li>同じデザインをまとめて作るほど、1枚あたりが安くなります。</li>'
+            f'<li>2色目からは、1色ごとに上の金額の{int(PL["extra_color_rate"] * 100)}%を足します。</li>'
+            f'<li>ラメ・ホログラム・蓄光などの特殊シートは、プリント代が{int(PL["special_rate"] * 100)}%増しになります。</li>'
+            f'<li>ウェア代は別です（カタログをご覧ください）。XXL以上は1枚 {yen(PL["big_size_add"])} 増しです。</li>'
+            f'<li>送料：{ship}。</li><li>{esc(PL["days"])}。</li></ul>'
+            f'<div class="ask-box"><p><span class="ask-tag">ASK</span>次のものはデザインを見てからお見積もりします。</p><ul>{ask}</ul></div>')
+
+
+def catalog_html():
+    """ウェアカタログ（ウェア代つき）"""
+    PL = _price_list()
+    W = json.loads((ROOT / "data" / "wear.json").read_text(encoding="utf-8"))
+    order = ["半袖", "長袖", "ノースリーブ", "ポロ", "スウェット", "パーカー", "パンツ", "ベスト", "バッグ"]
+    by = {}
+    for w in W:
+        by.setdefault(w["kind"], []).append(w)
+    out = []
+    for k in order + sorted(set(by) - set(order)):
+        if k not in by:
+            continue
+        cards = []
+        for w in by[k]:
+            cards.append(
+                f'<a class="cat-item" href="wear-{esc(w["code"].lower())}.html">'
+                f'<img src="assets/img/{esc(w["image"])}" alt="{esc(w["name"])}" loading="lazy">'
+                f'<span class="cat-code">{esc(w["brand"])}　{esc(w["code"])}</span>'
+                f'<span class="cat-name">{esc(w["name"])}</span>'
+                f'<span class="cat-meta">{esc(w.get("sizes", ""))}　{w.get("color_count") or ""}{"色" if w.get("color_count") else ""}</span>'
+                f'<span class="cat-price">ウェア代 {yen(body_price(w, PL))}〜</span></a>')
+        out.append(f'<section class="cat-group"><h2>{esc(k)}</h2><div class="cat-grid">{"".join(cards)}</div></section>')
+    return "".join(out)
+
+
 def dust_shop_html():
     """Duststudio の販売先。URLが入っているものだけ出す（data/owner_links.json）"""
     f = ROOT / "data" / "owner_links.json"
@@ -742,6 +800,10 @@ def fill_tokens(text, arts):
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
     text = text.replace("<!--DESIGNS-->", designs_html())
+    if "<!--PRINT_PRICES-->" in text:
+        text = text.replace("<!--PRINT_PRICES-->", print_price_html())
+    if "<!--CATALOG-->" in text:
+        text = text.replace("<!--CATALOG-->", catalog_html())
     if "<!--UPDATES-->" in text:
         text = text.replace("<!--UPDATES-->", updates_html())
     if "<!--DUST_SHOP-->" in text:
@@ -795,7 +857,7 @@ def build():
             shutil.copy(src, DIST / name)
     # 注文ページが読むデータ
     (DIST / "data").mkdir()
-    for name in ("pricing.json", "printify_variants.json", "estimate_config.json", "wear.json"):
+    for name in ("pricing.json", "printify_variants.json", "estimate_config.json", "wear.json", "price_list.json"):
         if (ROOT / "data" / name).exists():
             shutil.copy(ROOT / "data" / name, DIST / "data" / name)
 
