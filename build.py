@@ -400,22 +400,66 @@ def pricing_html():
     return "\n".join(blocks)
 
 
+def _load(name):
+    f = ROOT / "data" / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+
+
+def design_feature(d, heading="h2"):
+    return (f'<article class="feature"><a class="feature-media" href="assets/img/{esc(d["image"])}" data-lb>'
+            f'<img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}のデザイン案（AI生成）"></a>'
+            f'<div class="feature-body"><p class="design-meta"><span class="badge-ai">AIで生成中</span>最新　No.{d["no"]:03d}　{esc(d["date"].replace("-", "."))}</p>'
+            f'<{heading}>{esc(d["title"])}</{heading}><p class="muted">{esc(d["note"])}</p>'
+            f'<dl class="feature-spec"><dt>シート</dt><dd>{esc(d["sheet"])}</dd><dt>ボディ</dt><dd>{esc(d["body"])}</dd>'
+            f'<dt>カット</dt><dd>{esc(d["cut"])}</dd><dt>雰囲気</dt><dd>{esc(d["mood"])}</dd></dl>'
+            f'<a class="btn btn-primary" href="contact.html?design={d["no"]:03d}">このデザインで相談する</a></div></article>')
+
+
 def designs_html(limit=0):
-    f = ROOT / "data" / "designs.json"
-    ds = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
-    ds = sorted(ds, key=lambda d: d["no"], reverse=True)
-    if limit:
-        ds = ds[:limit]
-    cards = []
-    for d in ds:
-        cards.append(
-            f'<article class="design-card" data-kind="{esc(d["mood"])}">'
+    ds = sorted(_load("designs.json"), key=lambda d: d["no"], reverse=True)
+    if not ds:
+        return ""
+    if limit:  # トップページ：最新1点を大きく、ほかは小さな画像だけ
+        thumbs = "".join(f'<a href="designs.html#d{d["no"]:03d}"><img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}" loading="lazy"></a>'
+                         for d in ds[1:limit + 1])
+        return design_feature(ds[0], "h3") + (f'<div class="thumb-strip">{thumbs}</div>' if thumbs else "")
+    tiles = []
+    for d in ds[1:]:
+        tiles.append(
+            f'<a class="g-tile design-card" id="d{d["no"]:03d}" data-kind="{esc(d["mood"])}" href="assets/img/{esc(d["image"])}" data-lb '
+            f'data-title="No.{d["no"]:03d}　{esc(d["title"])}" data-note="{esc(d["note"])}" data-link="contact.html?design={d["no"]:03d}" data-link-text="このデザインで相談する">'
             f'<img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}のデザイン案（AI生成）" loading="lazy">'
-            f'<p class="design-meta"><span class="badge-ai">AIで生成中</span>No.{d["no"]:03d}　{esc(d["date"].replace("-", "."))}</p>'
-            f'<h3>{esc(d["title"])}</h3><p class="muted small">{esc(d["note"])}</p>'
-            f'<p class="small">シート：{esc(d["sheet"])}　／　ボディ：{esc(d["body"])}　／　カット：{esc(d["cut"])}</p>'
-            f'<a class="small" href="contact.html?design={d["no"]:03d}">このデザインで相談する</a></article>')
-    return '<div class="design-grid">' + "".join(cards) + "</div>"
+            f'<span class="g-cap">No.{d["no"]:03d}　{esc(d["title"])}</span></a>')
+    return (design_feature(ds[0]) + f'<h2 class="gallery-title">これまでのデザイン案 <span class="muted small">{len(ds) - 1}点</span></h2>'
+            '<div class="filters" data-filters=".design-card" role="group" aria-label="雰囲気で絞り込む">'
+            '<button type="button" data-value="all" aria-pressed="true">すべて</button>'
+            '<button type="button" data-value="かわいい" aria-pressed="false">かわいい</button>'
+            '<button type="button" data-value="かっこいい" aria-pressed="false">かっこいい</button></div>'
+            f'<div class="gallery">{"".join(tiles)}</div>')
+
+
+def anim_feature(a, heading="h2"):
+    return (f'<article class="feature"><div class="feature-media"><video src="assets/anim/{esc(a["video"])}" poster="assets/anim/{esc(a["poster"])}" '
+            f'autoplay muted loop playsinline preload="metadata" aria-label="{esc(a["title"])}"></video></div>'
+            f'<div class="feature-body"><p class="design-meta"><span class="badge-ai">Remotionで制作</span>最新　No.{a["no"]:03d}　{esc(a["date"].replace("-", "."))}</p>'
+            f'<{heading}>{esc(a["title"])}</{heading}><p class="muted">{esc(a["note"])}</p>'
+            f'<a href="animations.html">アニメーションをすべて見る</a></div></article>')
+
+
+def anims_html(limit=0):
+    al = sorted([a for a in _load("animations.json") if (ROOT / "assets" / "anim" / a["video"]).exists()],
+                key=lambda a: a["no"], reverse=True)
+    if not al:
+        return '<p class="muted">最初のアニメーションを準備中です。</p>'
+    if limit:
+        return anim_feature(al[0], "h3")
+    tiles = "".join(
+        f'<a class="g-tile" href="assets/anim/{esc(a["video"])}" data-lb data-video data-title="No.{a["no"]:03d}　{esc(a["title"])}" data-note="{esc(a["note"])}">'
+        f'<video src="assets/anim/{esc(a["video"])}" poster="assets/anim/{esc(a["poster"])}" muted loop playsinline preload="none"></video>'
+        f'<span class="g-cap">No.{a["no"]:03d}　{esc(a["title"])}</span></a>' for a in al[1:])
+    return (anim_feature(al[0]).replace('<a href="animations.html">アニメーションをすべて見る</a>', '')
+            + f'<h2 class="gallery-title">これまでのアニメーション <span class="muted small">{len(al) - 1}本</span></h2>'
+            + f'<div class="gallery">{tiles}</div>')
 
 
 def line_html():
@@ -451,6 +495,8 @@ def fill_tokens(text, arts):
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
     text = text.replace("<!--DESIGNS-->", designs_html())
+    if "<!--ANIMS-->" in text:
+        text = text.replace("<!--ANIMS-->", anims_html())
     if "<!--LINE_STICKERS-->" in text:
         text = text.replace("<!--LINE_STICKERS-->", line_html())
     if "<!--PRICING-->" in text:
@@ -480,7 +526,8 @@ def build():
     top = (ROOT / "template" / "index.html").read_text(encoding="utf-8")
     top = top.replace("<!--EVENTS-->", events_html(4))
     top = top.replace("<!--JOURNAL-->", journal_cards(arts[:3]))
-    top = top.replace("<!--DESIGNS3-->", designs_html(3))
+    top = top.replace("<!--DESIGNS3-->", designs_html(6)).replace("<!--ANIM1-->", anims_html(1))
+    top = top.replace("{{V}}", BUILD_ID)
     bf = ROOT / "data" / "banners.json"
     banners = [b for b in (json.loads(bf.read_text(encoding="utf-8")) if bf.exists() else []) if (ROOT / "assets" / "img" / b["image"]).exists()]
     banners.sort(key=lambda b: b["no"], reverse=True)

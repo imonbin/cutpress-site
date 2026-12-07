@@ -1,0 +1,62 @@
+[
+ {
+  "no": 1,
+  "date": "2026-12-07",
+  "title": "ロゴに刃を入れる",
+  "comp": "SliceLogo",
+  "note": "CUTPRESSのロゴに斜めの刃が入って、下半分がずれて戻ります。",
+  "video": "anim-001.mp4",
+  "poster": "anim-001.jpg",
+  "poster_frame": 60
+ },
+ {
+  "no": 2,
+  "date": "2026-12-07",
+  "title": "カス取り",
+  "comp": "Weeding",
+  "note": "切り終わったシートの余白をめくると、星の形だけが残ります。カッティングでいちばん気持ちいい瞬間です。",
+  "video": "anim-002.mp4",
+  "poster": "anim-002.jpg",
+  "poster_frame": 150
+ },
+ {
+  "no": 3,
+  "date": "2026-12-07",
+  "title": "プレスでつける",
+  "comp": "HeatPress",
+  "note": "熱プレスが降りて、離すとTシャツに柄がついています。",
+  "video": "anim-003.mp4",
+  "poster": "anim-003.jpg",
+  "poster_frame": 130
+ },
+ {
+  "no": 4,
+  "date": "2026-12-07",
+  "title": "切りやすい形たち",
+  "comp": "ShapeBounce",
+  "note": "丸・三角・稲妻・しずく。抜きが少なく、カッティングで作りやすい形が跳ねて並びます。",
+  "video": "anim-004.mp4",
+  "poster": "anim-004.jpg",
+  "poster_frame": 120
+ },
+ {
+  "no": 5,
+  "date": "2026-12-07",
+  "title": "色見本の波",
+  "comp": "SwatchWave",
+  "note": "ボディの色見本が波のようにめくれていきます。",
+  "video": "anim-005.mp4",
+  "poster": "anim-005.jpg",
+  "poster_frame": 60
+ },
+ {
+  "no": 6,
+  "date": "2026-12-07",
+  "title": "刃がなぞる線",
+  "comp": "BladeDraw",
+  "note": "カッターの刃が線をなぞり、山と太陽の形が切り出されます。",
+  "video": "anim-006.mp4",
+  "poster": "anim-006.jpg",
+  "poster_frame": 150
+ }
+]

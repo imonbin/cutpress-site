@@ -1,0 +1,16 @@
+// アニメーションの一覧。新しいものは下に1行足す（id は data/animations.json の comp と同じ）
+import { SliceLogo } from "./SliceLogo";
+import { Weeding } from "./Weeding";
+import { HeatPress } from "./HeatPress";
+import { ShapeBounce } from "./ShapeBounce";
+import { SwatchWave } from "./SwatchWave";
+import { BladeDraw } from "./BladeDraw";
+
+export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
+  { id: "SliceLogo", component: SliceLogo },
+  { id: "Weeding", component: Weeding },
+  { id: "HeatPress", component: HeatPress },
+  { id: "ShapeBounce", component: ShapeBounce },
+  { id: "SwatchWave", component: SwatchWave },
+  { id: "BladeDraw", component: BladeDraw },
+];
