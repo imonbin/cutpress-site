@@ -58,5 +58,15 @@
   "video": "anim-006.mp4",
   "poster": "anim-006.jpg",
   "poster_frame": 150
+ },
+ {
+  "no": 7,
+  "date": "2026-12-08",
+  "title": "引いてみると",
+  "comp": "ZoomPattern",
+  "note": "小さなひし形から少しずつ引いていくと、たくさんの形が並んだ柄になり、最後はTシャツの胸の柄だとわかります。",
+  "video": "anim-007.mp4",
+  "poster": "anim-007.jpg",
+  "poster_frame": 150
  }
 ]

@@ -5,6 +5,7 @@ import { HeatPress } from "./HeatPress";
 import { ShapeBounce } from "./ShapeBounce";
 import { SwatchWave } from "./SwatchWave";
 import { BladeDraw } from "./BladeDraw";
+import { ZoomPattern } from "./ZoomPattern";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -13,4 +14,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "ShapeBounce", component: ShapeBounce },
   { id: "SwatchWave", component: SwatchWave },
   { id: "BladeDraw", component: BladeDraw },
+  { id: "ZoomPattern", component: ZoomPattern },
 ];
