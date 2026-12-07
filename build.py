@@ -829,15 +829,21 @@ def strudel_html():
     tr = _load("strudel.json")
     if not tr:
         return ""
+    import base64 as _b64, urllib.parse as _up
+    for t in tr:  # コードをリポジトリに置いた曲は、その場で Strudel のリンクを作る（長くても切れない）
+        cf = ROOT / "data" / t.get("code", "_none_")
+        if t.get("code") and cf.exists():
+            t["url"] = "https://strudel.cc/#" + _up.quote(_b64.b64encode(cf.read_text(encoding="utf-8").encode()).decode(), safe="")
     def row(t):
         inner = (f'<span class="row-key">{esc(t.get("bpm", ""))}</span><span class="row-main"><strong>{esc(t["title"])}</strong>'
                  f'<span class="muted">{esc(t.get("note", ""))}</span></span>')
         if t.get("url"):
-            return f'<a class="row" href="{esc(t["url"])}" target="_blank" rel="noopener">{inner}<span class="row-side">▶ Strudelで聴く</span></a>'
+            return (f'<a class="row strudel-row" href="{esc(t["url"])}" target="_blank" rel="noopener">{inner}'
+                    '<span class="row-side"><span class="play-btn">▶ 聴く</span></span></a>')
         return f'<div class="row">{inner}<span class="row-side">まもなく公開</span></div>'
     rows = "".join(row(t) for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
     return ('<h3 id="strudel">Strudel で作った曲</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
-            'リンクを開いて ▶（再生）を押すと、その場で鳴ります。iPhone でも聴けます（音が出ないときはマナーモードを切ってください）。</p>'
+            '「▶ 聴く」を押すと Strudel が開きます。開いた画面の右上の ▶（play）を押すと、その場で鳴ります。iPhone でも聴けます（音が出ないときはマナーモードを切ってください）。</p>'
             f'<div class="rows">{rows}</div>')
 
 

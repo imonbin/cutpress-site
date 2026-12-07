@@ -1,3 +1,10 @@
 [
- {"title": "IRON TIDE", "bpm": "134 BPM", "note": "hypnotic electro-techno ／ F minor ／ 32小節。アシッドとUKブレイクの骨格", "date": "2026-12-07", "url": ""}
+ {
+  "title": "IRON TIDE",
+  "bpm": "134 BPM",
+  "note": "hypnotic electro-techno ／ F minor ／ 32小節。アシッドとUKブレイクの骨格",
+  "date": "2026-12-07",
+  "url": "",
+  "code": "strudel/iron-tide.js"
+ }
 ]
