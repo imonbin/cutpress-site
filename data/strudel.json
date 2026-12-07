@@ -9,5 +9,14 @@
   "slug": "iron-tide",
   "seconds": 57,
   "audio": "iron-tide.mp3"
+ },
+ {
+  "title": "SATELLITE SOUL",
+  "slug": "satellite-soul",
+  "bpm": "124 BPM",
+  "note": "vocal deep house ／ A minor ／ 128小節（約4分）。ボーカルも Strudel だけで（フォルマントの歌声・ボイスチョップ）",
+  "date": "2026-12-07",
+  "code": "strudel/satellite-soul.js",
+  "seconds": 248
  }
 ]
