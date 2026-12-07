@@ -1,18 +1,7 @@
 {
- "_説明": "オーナー用の原価の目安（税抜）。かんたん見積もりの「オーナー用」で、原価と利益を出すのに使います。お客さま向けの料金は data/price_list.json です。",
+ "_説明": "オーナー用の原価の目安（税込）。シート代と作業費。ウェアの仕入れ値は data/price_list.json の body_cost_by_code / body_cost_by_kind。",
  "tax": 0.1,
  "round_to_yen": 10,
- "body_cost_by_kind": {
-  "半袖": 600,
-  "長袖": 900,
-  "ノースリーブ": 600,
-  "ポロ": 1250,
-  "スウェット": 1700,
-  "パーカー": 2100,
-  "パンツ": 1700,
-  "ベスト": 1050,
-  "バッグ": 480
- },
  "body_cost_by_code": {},
  "_body_cost_by_codeの説明": "品番ごとに仕入れ値が分かっているものは、ここに {\"00085-CVT\": 620} のように書くと優先されます。",
  "print_sizes": [
@@ -57,7 +46,6 @@
  },
  "printify_extra_ship_rate": 0.5,
  "_printify_extra_ship_rateの説明": "Printify の2枚目以降の送料を、1枚目の送料の何割とみなすか（概算）。",
- "_body_cost_by_kindの説明": "仕入れ値の目安。ウェア代（price_list.json）のおよそ6割として仮置き。実際の仕入れ値に直してください。",
  "shipping_cost": [
   {
    "max": 5,

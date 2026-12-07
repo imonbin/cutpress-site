@@ -1,0 +1,10 @@
+{
+ "_説明": "カタログの版。シーズンごとに作り直します（.github/workflows/catalog.yml と、季節の定期タスク）。",
+ "edition": "2026-winter",
+ "label": "2026年冬",
+ "en": "2026 WINTER",
+ "period": "2026年12月〜2027年2月",
+ "cover": "cover-2026-winter.jpg",
+ "pdf": "assets/catalog/cutpress-catalog-2026-winter.pdf",
+ "archive": []
+}

@@ -1,0 +1,48 @@
+name: カタログPDFを作る
+
+on:
+  schedule:
+    - cron: "17 0 1 3,6,9,12 *"   # 3・6・9・12月の1日 9:17（日本時間）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "同じシーズンでも作り直す"
+        type: boolean
+        default: true
+  push:
+    paths: ["data/catalog.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 準備
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: シーズンを確認
+        if: github.event_name == 'schedule'
+        run: python scripts/season.py
+      - name: 組み立てとPDF
+        run: |
+          python build.py
+          python scripts/make_catalog_pdf.py
+          python build.py
+      - name: 変更があれば保存
+        run: |
+          git config user.name "cutpress-bot"
+          git config user.email "cutpress-bot@users.noreply.github.com"
+          git add -A assets/catalog data/catalog.json dist
+          if git diff --cached --quiet; then echo "変更なし"; else git commit -m "カタログPDFを更新（$(TZ=Asia/Tokyo date +%Y-%m-%d)）" && git pull --rebase --autostash && git push; fi

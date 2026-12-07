@@ -63,10 +63,15 @@
       // カットプレス（料金表 price_list.json から。税込）
       var si0 = parseInt(el('size').value, 10) || 0, zone = PL.sizes[si0], cz = C.print_sizes[si0] || C.print_sizes[0];
       var ti = PL.tiers.findIndex(function (t) { return qty >= t.min && qty <= t.max; }); if (ti < 0) ti = PL.tiers.length - 1;
-      var p1 = zone.prices[ti];
+      var floor1 = round((cz.sheet + cz.labor) * (1 + (PL.min_print_margin || 0.5)));
+      var p1 = Math.max(zone.prices[ti], floor1);
       var printOne = p1 * (1 + (colors - 1) * PL.extra_color_rate) * (special ? 1 + PL.special_rate : 1);
+      var costOne = (cz.sheet * (special ? (C.special_sheet_rate || 2) : 1) + cz.labor) * colors;
+      printOne = Math.max(printOne, costOne * (1 + (PL.min_print_margin || 0.5)));
       var printUnit = round(printOne) * place;
-      var bodyUnit = (PL.body_price_by_code || {})[w.code] || (PL.body_price_by_kind || {})[w.kind] || 1100;
+      var bodyCost = (PL.body_cost_by_code || {})[w.code] || (PL.body_cost_by_kind || {})[w.kind] || 1000;
+      var BR = PL.body_rule || { markup: .3, handling: 110, round: 10 };
+      var bodyUnit = Math.ceil((bodyCost * (1 + BR.markup) + BR.handling) / BR.round - 1e-9) * BR.round;
       var shipRow = PL.shipping.find(function (s) { return qty <= s.max; }) || PL.shipping[PL.shipping.length - 1];
       var shipAsk = !!shipRow.ask, ship = shipAsk ? 0 : shipRow.yen;
       var priceTax = (bodyUnit + printUnit) * qty + big * PL.big_size_add + ship;
@@ -74,14 +79,13 @@
       out('cp-total', yen(priceTax) + (shipAsk ? '＋送料' : ''));
       out('cp-days', PL.days || '');
       // オーナー用：原価（税抜）と利益
-      var bodyCost = (C.body_cost_by_kind || {})[w.kind] || 800;
       var prints = colors * place;
       var cost = (bodyCost + (cz.sheet * (special ? (C.special_sheet_rate || 2) : 1) + cz.labor) * prints) * qty
         + ((C.shipping_cost || []).find(function (s) { return qty <= s.max; }) || { yen: 0 }).yen;
-      var net = priceTax / (1 + tax);
+      var net = priceTax; // 原価も税込で見ているので、税込どうしで比べる
       out('cp-cost', yen(cost)); out('cp-profit', yen(net - cost)); out('cp-rate', Math.round((net - cost) / net * 100) + '%');
       out('cp-break', 'ウェア ' + yen(bodyUnit) + '　プリント ' + yen(printUnit) + '（' + zone.label + '・' + colors + '色・' + place + 'か所・' + PL.tiers[ti].label + '）×' + qty +
-        '　送料 ' + (shipAsk ? '見積もり' : yen(ship)) + (big ? '　大きいサイズ ' + yen(big * PL.big_size_add) : '') + '　／原価はウェア ' + yen(bodyCost) + '・シートと作業 ' + yen((cz.sheet + cz.labor) * prints) + '（税抜）');
+        '　送料 ' + (shipAsk ? '見積もり' : yen(ship)) + (big ? '　大きいサイズ ' + yen(big * PL.big_size_add) : '') + '　／原価はウェア ' + yen(bodyCost) + '・シートと作業 ' + yen((cz.sheet + cz.labor) * prints) + '（すべて税込）');
       var link = root.querySelector('[data-o-href="cp-contact"]');
       if (link) link.href = 'contact.html?wear=' + encodeURIComponent(w.code);
 

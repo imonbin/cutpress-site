@@ -423,7 +423,7 @@ def wear_page(w):
 <p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　{esc(w.get('brand', 'Printstar'))} {esc(code)}</p>
 <h1>{esc(w['name'])}</h1>
 <p class="lead">{esc(w['copy'])}</p>
-<p class="wear-price">ウェア代 <b>{yen(body_price(w))}〜</b>（税込・目安）　＋　プリント代 <a href="catalog.html#prices">1枚 770円〜</a></p>
+<p class="wear-price">ウェア代 <b>{yen(body_price(w))}〜</b>（税込・目安）　＋　プリント代 <a href="catalog.html#prices">1枚 {yen(min(min(r) for r in print_prices()))}〜</a></p>
 <div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="estimate.html?wear={esc(code)}">このウェアで見積もる</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
 </div>
 <img src="assets/img/{esc(img)}" alt="{esc(w.get('alt', ''))}">
@@ -663,18 +663,42 @@ def yen(n):
     return f"{int(n):,}円"
 
 
-def body_price(w, PL=None):
+def _r10(x, step=10):
+    return int(-(-x // step) * step)
+
+
+def body_cost(w, PL=None):
     PL = PL or _price_list()
-    return PL["body_price_by_code"].get(w["code"]) or PL["body_price_by_kind"].get(w["kind"], 1100)
+    return PL["body_cost_by_code"].get(w["code"]) or PL["body_cost_by_kind"].get(w["kind"], 1000)
+
+
+def body_price(w, PL=None):
+    """ウェア代 ＝ 仕入れ値 ×（1＋上乗せ）＋ 手配料 を10円単位で切り上げ"""
+    PL = PL or _price_list()
+    r = PL["body_rule"]
+    return _r10(body_cost(w, PL) * (1 + r["markup"]) + r["handling"], r.get("round", 10))
+
+
+def print_prices(PL=None):
+    """料金表のプリント代。原価の (1+min_print_margin) 倍を下回らないように引き上げる"""
+    PL = PL or _price_list()
+    C = json.loads((ROOT / "data" / "estimate_config.json").read_text(encoding="utf-8"))
+    out = []
+    for i, z in enumerate(PL["sizes"]):
+        cz = C["print_sizes"][i]
+        floor = _r10((cz["sheet"] + cz["labor"]) * (1 + PL.get("min_print_margin", 0.5)))
+        out.append([max(p, floor) for p in z["prices"]])
+    return out
 
 
 def print_price_html():
     """カッティング圧着のプリント代（目安）の表"""
     PL = _price_list()
     head = "".join(f"<th>{esc(t['label'])}</th>" for t in PL["tiers"])
+    PP = print_prices(PL)
     rows = "".join(
         f"<tr><th><b>{esc(z['label'])}</b><small>{esc(z['area'])}<br>{esc(z['use'])}</small></th>"
-        + "".join(f"<td>{yen(p)}</td>" for p in z["prices"]) + "</tr>" for z in PL["sizes"])
+        + "".join(f"<td>{yen(p)}</td>" for p in PP[i]) + "</tr>" for i, z in enumerate(PL["sizes"]))
     ask = "".join(f"<li>{esc(a)}</li>" for a in PL["ask"])
     ship = "、".join(("それ以上はお見積もり" if x.get("ask") else f"{x['max']}枚まで {yen(x['yen'])}") for x in PL["shipping"])
     return (f'<div class="table-wrap"><table class="price-table"><caption>プリント代（1色・1か所・1枚あたり・税込の目安）</caption>'
@@ -804,6 +828,14 @@ def fill_tokens(text, arts):
         text = text.replace("<!--PRINT_PRICES-->", print_price_html())
     if "<!--CATALOG-->" in text:
         text = text.replace("<!--CATALOG-->", catalog_html())
+    if "<!--CAT_" in text:
+        cj = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+        cover = cj.get("cover") if (ROOT / "assets" / "img" / (cj.get("cover") or "x")).exists() else "banner-002.jpg"
+        arch = "".join(f'<li><a href="{esc(a["pdf"])}" download>{esc(a["label"])}版</a></li>' for a in cj.get("archive", []))
+        text = (text.replace("<!--CAT_LABEL-->", esc(cj["label"])).replace("<!--CAT_EN-->", esc(cj["en"]))
+                .replace("<!--CAT_PERIOD-->", esc(cj["period"])).replace("<!--CAT_PDF-->", esc(cj["pdf"]))
+                .replace("<!--CAT_COVER-->", "assets/img/" + esc(cover))
+                .replace("<!--CAT_ARCHIVE-->", f'<div class="no-print"><h3>これまでのカタログ</h3><ul>{arch}</ul></div>' if arch else ""))
     if "<!--UPDATES-->" in text:
         text = text.replace("<!--UPDATES-->", updates_html())
     if "<!--DUST_SHOP-->" in text:

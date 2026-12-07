@@ -29,7 +29,7 @@ jobs:
                   continue
               data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "cutpress"}), timeout=60).read()
               im = Image.open(io.BytesIO(data)).convert("RGB")
-              if name.startswith(("banner-", "art-", "blog-")):
+              if name.startswith(("banner-", "art-", "blog-", "cover-")):
                   im.thumbnail((2000, 2000) if name.startswith("banner-") else (1600, 1600), Image.LANCZOS)
                   im.save(p, "JPEG", quality=80, optimize=True, progressive=True)
                   print("saved", p)
