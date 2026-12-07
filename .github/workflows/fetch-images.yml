@@ -29,6 +29,11 @@ jobs:
                   continue
               data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "cutpress"}), timeout=60).read()
               im = Image.open(io.BytesIO(data)).convert("RGB")
+              if name.startswith("banner-"):
+                  im.thumbnail((2000, 2000), Image.LANCZOS)
+                  im.save(p, "JPEG", quality=80, optimize=True, progressive=True)
+                  print("saved", p)
+                  continue
               w, h = im.size
               tw, th = (w, int(w * 3 / 4)) if w * 3 / 4 <= h else (int(h * 4 / 3), h)
               left, top = (w - tw) // 2, (h - th) // 2
