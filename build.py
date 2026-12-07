@@ -470,10 +470,10 @@ def dust_shop_html():
     if L.get("booth"):
         rows.append(f'<a class="row" href="{esc(L["booth"])}" target="_blank" rel="noopener"><span class="row-key">BOOTH</span>'
                     '<span class="row-main"><strong>Duststudio の BOOTH ショップ</strong><span class="muted">Webアプリやデジタル商品を、買い切りで販売しています。</span></span>'
-                    '<span class="row-side">booth.pm</span></a>')
+                    '<span class="row-side">duststudio.booth.pm</span></a>')
     if L.get("kindle"):
         rows.append(f'<a class="row" href="{esc(L["kindle"])}" target="_blank" rel="noopener"><span class="row-key">Kindle</span>'
-                    '<span class="row-main"><strong>ぬり絵の本</strong><span class="muted">Amazon Kindle で出している、大人も子どもも楽しめるぬり絵の本です。</span></span>'
+                    '<span class="row-main"><strong>Big Cleaning Trucks（ぬり絵の本）</strong><span class="muted">Dust Studio の名前で Amazon で販売しているぬり絵の本です。</span></span>'
                     '<span class="row-side">Amazon</span></a>')
     if L.get("bet_lab"):
         rows.append(f'<a class="row" href="{esc(L["bet_lab"])}" target="_blank" rel="noopener"><span class="row-key">YouTube</span>'
