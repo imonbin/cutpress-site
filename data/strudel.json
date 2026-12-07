@@ -14,10 +14,9 @@
   "title": "SATELLITE SOUL",
   "slug": "satellite-soul",
   "bpm": "124 BPM",
-  "note": "vocal deep house ／ A minor ／ 128小節（約4分）。ボーカルも Strudel だけで（フォルマントの歌声・ボイスチョップ）",
+  "note": "vocal deep house ／ A minor ／ 128小節（約4分）。AIで作った歌を2小節ずつに切って、Strudel のパターンで並べたボーカル入り",
   "date": "2026-12-07",
   "code": "strudel/satellite-soul.js",
-  "seconds": 248,
-  "audio": "satellite-soul.mp3"
+  "seconds": 248
  }
 ]
