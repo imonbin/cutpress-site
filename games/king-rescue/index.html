@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>王様レスキュー</title>
+<style>
+:root{
+  --card:#fbf3df; --ink:#2a1d12; --sub:#6d5a44; --gold:#e8a41a; --green:#2fae5a; --red:#d8402e;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2a2118;--ink:#f6ead2;--sub:#c2ad8c;color-scheme:dark}}
+:root[data-theme="dark"]{--card:#2a2118;--ink:#f6ead2;--sub:#c2ad8c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#1e130d}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;pointer-events:none;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.7)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#hlv{font-weight:900;font-size:15px;line-height:1.3}
+#hlv small{display:block;font-size:12px;font-weight:700;opacity:.9}
+#htime{font-weight:900;font-size:30px;line-height:1;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#tbar{margin-top:6px;height:9px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:#4fd36a;transition:background .3s}
+#hgoal{margin-top:6px;font-size:13px;font-weight:800;text-align:center}
+#danger{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(220,20,10,.55));opacity:0}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,5,0,.5);padding:20px}
+.ov[hidden]{display:none}
+.card{background:var(--card);border-radius:20px;padding:22px 20px 18px;width:min(92vw,360px);text-align:center;border:4px solid var(--gold);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.card .lv{font-weight:900;color:var(--gold);font-size:15px}
+.card h1{margin:2px 0 4px;font-size:30px;font-weight:900;line-height:1.25}
+.card h2{margin:0 0 6px;font-size:38px;font-weight:900}
+.card p{margin:6px 0 16px;color:var(--sub);font-weight:700;font-size:14px;line-height:1.65}
+button{font:inherit;border:none;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{width:100%;background:var(--green);color:#fff;font-weight:900;font-size:22px;padding:14px;border-radius:14px;box-shadow:0 5px 0 #1d7a3c}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #1d7a3c}
+.sub{margin-top:10px;background:none;color:var(--sub);font-weight:800;font-size:14px;padding:6px}
+#hammer{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);background:#f2e2bc;color:#3a2410;border:3px solid #e8a41a;border-radius:16px;padding:8px 14px;font-weight:900;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#hammer.armed{background:#e8a41a;color:#fff;animation:pulse .6s infinite alternate}
+#hammer:disabled{opacity:.4}
+@keyframes pulse{to{transform:scale(1.08)}}
+#err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;padding:30px;text-align:center}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="danger"></div>
+<div id="hud">
+  <div class="hrow"><div id="hlv">レベル 1<small></small></div><div id="htime">60</div></div>
+  <div id="tbar"><i></i></div>
+  <div id="hgoal"></div>
+</div>
+<button id="hammer" hidden>🔨 ハンマー <b>3</b></button>
+<div class="ov" id="intro">
+  <div class="card">
+    <div class="lv" id="ilv">レベル 1</div>
+    <h1 id="ititle"></h1>
+    <p id="igoal"></p>
+    <button class="go" id="istart">スタート</button>
+  </div>
+</div>
+<div class="ov" id="end" hidden>
+  <div class="card">
+    <h2 id="etitle"></h2>
+    <p id="etext"></p>
+    <button class="go" id="enext"></button>
+    <button class="sub" id="eretry">もう一度遊ぶ</button>
+  </div>
+</div>
+
+<script src="../lib/three.min.js"></script>
+<script>
+if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div id="err">3Dエンジンを読み込めませんでした。通信状態を確認して再読み込みしてください。</div>')}
+else{
+const $=s=>document.querySelector(s);
+const W=8,H=11,TICK=.055;
+const SAVE='king_rescue_v1';
+let LEVEL=1;try{const v=+localStorage.getItem(SAVE);if(v>0)LEVEL=v}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE,String(LEVEL))}catch(e){}};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ---------- renderer ----------
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+$('#view').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,1,.1,200);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x403020,.75));
+const key=new THREE.DirectionalLight(0xffffff,.8);key.position.set(-4,8,10);scene.add(key);
+const rim=new THREE.PointLight(0xffe0a0,.5,40);rim.position.set(5,4,8);scene.add(rim);
+const LOOKY=.55;
+function resize(){
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+  const ext=[W+2.2,H+5.2],tf=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+  const d=Math.max((ext[1]/2)/tf,(ext[0]/2)/(tf*cam.aspect))*1.04;
+  cam.position.set(0,LOOKY+1.4,d);cam.lookAt(0,LOOKY,0);cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize);
+
+// ---------- shared assets ----------
+const phong=(c,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:80,specular:0x555555},o));
+function exShape(draw){const s=new THREE.Shape();draw(s);const g=new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:3,curveSegments:10});g.center();return g}
+const GEMS=[
+  {geo:exShape(s=>{s.moveTo(0,-.36);s.bezierCurveTo(-.1,-.26,-.4,-.06,-.4,.12);s.bezierCurveTo(-.4,.32,-.2,.4,-.09,.33);s.bezierCurveTo(-.03,.3,0,.25,0,.21);s.bezierCurveTo(0,.25,.03,.3,.09,.33);s.bezierCurveTo(.2,.4,.4,.32,.4,.12);s.bezierCurveTo(.4,-.06,.1,-.26,0,-.36)}),mat:phong(0xff3550),pc:0xff5a6a},
+  {geo:exShape(s=>{s.moveTo(-.33,.34);s.lineTo(.33,.34);s.lineTo(.33,0);s.quadraticCurveTo(.3,-.28,0,-.4);s.quadraticCurveTo(-.3,-.28,-.33,0);s.closePath()}),mat:phong(0x2f86ff),pc:0x6aaaff},
+  {geo:exShape(s=>{s.moveTo(-.38,-.28);s.lineTo(.38,-.28);s.lineTo(.43,.26);s.lineTo(.2,.06);s.lineTo(0,.36);s.lineTo(-.2,.06);s.lineTo(-.43,.26);s.closePath()}),mat:phong(0xffc014,{shininess:110,specular:0xffffff}),pc:0xffd84a},
+  {geo:(()=>{const g=new THREE.CylinderGeometry(.36,.36,.3,6);g.rotateX(Math.PI/2);return g})(),mat:phong(0x26c95e),pc:0x5ae08a},
+  {geo:(()=>{const g=new THREE.OctahedronGeometry(.4);g.scale(1,1,.6);return g})(),mat:phong(0xa557ff,{shininess:120}),pc:0xc08aff}
+];
+const rockGeo=new THREE.DodecahedronGeometry(.2,0),rockMats=[0x8d8d8d,0x777777,0x9c9c9c].map(c=>new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:8}));
+const skin=phong(0xf2c49b),gold=phong(0xffc22a,{shininess:120,specular:0xffffff}),white=phong(0xffffff),black=phong(0x111111,{shininess:120});
+const partGeo=new THREE.BoxGeometry(.12,.12,.12),partMats={};
+const pmat=c=>partMats[c]||(partMats[c]=new THREE.MeshBasicMaterial({color:c,transparent:true}));
+
+function gemMesh(c){const m=new THREE.Mesh(GEMS[c].geo,GEMS[c].mat);m.scale.setScalar(.95);return m}
+function rockMesh(){const g=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(rockGeo,rockMats[i]);m.position.set((Math.random()-.5)*.38,(Math.random()-.5)*.38,(Math.random()-.5)*.2);m.rotation.set(Math.random()*3,Math.random()*3,0);m.scale.setScalar(.9+Math.random()*.5);g.add(m)}return g}
+function specialMesh(sp){
+  const g=new THREE.Group();
+  if(sp==='b'){
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(.32,20,14),black));
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.16,8),phong(0x8a5a2a));f.position.y=.36;g.add(f);
+    const sk=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),new THREE.MeshBasicMaterial({color:0xffd23a}));sk.position.y=.46;g.add(sk);g.userData.spark=sk;
+  }else{
+    const r=new THREE.Group();
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.46,14),phong(0xf04030));r.add(b);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.2,14),white);tip.position.y=.33;r.add(tip);
+    const fin=new THREE.Mesh(new THREE.BoxGeometry(.36,.12,.05),phong(0x2f86ff));fin.position.y=-.18;r.add(fin);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(.09,.18,10),new THREE.MeshBasicMaterial({color:0xffb020}));fl.rotation.z=Math.PI;fl.position.y=-.33;r.add(fl);
+    if(sp==='h')r.rotation.z=-Math.PI/2;g.add(r);
+  }
+  return g;
+}
+function kingMesh(){
+  const g=new THREE.Group(),add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+  const robe=phong(0x1f8f80);
+  add(new THREE.CylinderGeometry(.17,.31,.5,18),robe,0,-.2,0);
+  const trim=add(new THREE.TorusGeometry(.3,.055,8,22),white,0,-.44,0);trim.rotation.x=Math.PI/2;
+  add(new THREE.CylinderGeometry(.205,.205,.06,16),gold,0,-.06,0);
+  add(new THREE.SphereGeometry(.19,18,14),skin,0,.2,0);
+  const beard=add(new THREE.ConeGeometry(.16,.3,14),white,0,.02,.07);beard.rotation.x=Math.PI;
+  add(new THREE.SphereGeometry(.045,10,8),phong(0xe8a07a),0,.2,.185);
+  for(const s of[-1,1])add(new THREE.SphereGeometry(.03,8,6),black,s*.07,.27,.16);
+  add(new THREE.CylinderGeometry(.155,.13,.12,12,1,true),gold,0,.4,0);
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const c=add(new THREE.ConeGeometry(.035,.1,6),gold,Math.cos(a)*.14,.5,Math.sin(a)*.14)}
+  add(new THREE.SphereGeometry(.035,8,6),phong(0xff3550),0,.43,.15);
+  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.2,.0,0);
+    const sl=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.28,10),robe);sl.position.y=.14;a.add(sl);
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),skin);h.position.y=.3;a.add(h);a.rotation.z=-s*.6;g.add(a);arms.push(a)}
+  g.userData.arms=arms;g.scale.setScalar(.95);return g;
+}
+
+// ---------- level state ----------
+const THEMES=[
+  {n:'地下牢',brick:'#9a5a32',mortar:'#4a2a18',bg:0x1e130d,panel:'#2b1a10',frame:0xb07a3a},
+  {n:'古城',brick:'#8c8f98',mortar:'#4a4d55',bg:0x16181e,panel:'#24272f',frame:0xc9a24a},
+  {n:'氷の洞窟',brick:'#9fd4ec',mortar:'#4f8fb0',bg:0x0d2233,panel:'#16364a',frame:0xd8eefa},
+  {n:'砂漠の遺跡',brick:'#d9b26a',mortar:'#8a6a34',bg:0x2a1e0e,panel:'#3a2a14',frame:0x8a5a2a},
+  {n:'密林の神殿',brick:'#6f8a4a',mortar:'#34452a',bg:0x0f1a0c,panel:'#1c2a16',frame:0x9a7a3a},
+  {n:'魔女の塔',brick:'#7a5a9a',mortar:'#3a2850',bg:0x140c20,panel:'#22163a',frame:0xd0a040}
+];
+const TITLES={fall:{snake:'大蛇が迫る！',fire:'ドラゴンの炎が迫る！',spikes:'吊り天井が落ちてくる！',tentacle:'触手の罠！'},
+  bury:{snake:'大蛇を穴に封じろ！',flood:'洪水をせき止めろ！',lava:'溶岩をせき止めろ！'}};
+const GOALS={fall:'宝石を3つ以上そろえて消し、王様を一番下のクッションまで落とそう',bury:'下の宝石を消して岩を落とし、赤い穴を岩で埋めよう'};
+
+let S,grid,wall,pit,king,kingStatic,boardG,hz,state='intro',phase='idle',tickT=0,tickId=0,waitT=0,after=null,swapCells=[],timeLeft=60,limit=60,hazP=0,endT=0;
+let dying=[],parts=[],fx=[],texs=[],goalMark=null,pitCount=0,idleT=0,hint=null,lastWon=false,phaseBefore='idle',hammers=3,armed=false;
+const cellPos=(x,y)=>new THREE.Vector3(x-(W-1)/2,(H-1)/2-y,0);
+const TOP=H/2,BOT=-H/2;
+
+function shadeCss(hex,a){const n=parseInt(hex.slice(1),16);const f=v=>clamp(v+a,0,255);return`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`}
+function brickTex(th,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=th.mortar;g.fillRect(0,0,256,256);
+  for(let r=0;r<8;r++){const off=r%2?32:0;for(let x=-64;x<320;x+=64){g.fillStyle=shadeCss(th.brick,Math.round((Math.random()-.5)*36));g.fillRect(x+off+3,r*32+3,58,26)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);texs.push(t);return t}
+function panelTex(th){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  g.fillStyle=th.panel;g.fillRect(0,0,64,64);g.fillStyle=shadeCss(th.panel,12);g.fillRect(0,0,32,32);g.fillRect(32,32,32,32);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(W/2,H/2);t.magFilter=THREE.NearestFilter;texs.push(t);return t}
+
+function genScenario(lv){
+  const r=rng(lv*7919+101);
+  const goal=lv===1?'fall':lv===2?'bury':(r()<.5?'fall':'bury');
+  const list=Object.keys(TITLES[goal]);
+  const hzType=lv===1?'snake':lv===2?'flood':list[Math.floor(r()*list.length)];
+  const theme=lv<=2?THEMES[lv-1]:THEMES[Math.floor(r()*THEMES.length)];
+  return{lv,goal,hz:hzType,theme,r};
+}
+let PID=0;
+function makePiece(k,c,sp,x,y,fromY){
+  const p={k,c,sp,x,y,id:PID++};
+  p.mesh=k==='king'?kingMesh():k==='rock'?rockMesh():sp?specialMesh(sp):gemMesh(c);
+  p.mesh.position.copy(cellPos(x,fromY===undefined?y:fromY));boardG.add(p.mesh);return p;
+}
+const isColor=p=>p&&p.k==='gem'&&!p.sp;
+const free=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&!wall[y][x]&&!grid[y][x];
+const freeP=(p,x,y)=>free(x,y)&&!(pit[y][x]&&p.k!=='rock');
+
+function buildLevel(){
+  if(boardG){scene.remove(boardG)}texs.forEach(t=>t.dispose());texs=[];
+  boardG=new THREE.Group();scene.add(boardG);
+  S=genScenario(LEVEL);const r=S.r,th=S.theme;
+  scene.background=new THREE.Color(th.bg);
+  grid=[...Array(H)].map(()=>Array(W).fill(null));wall=[...Array(H)].map(()=>Array(W).fill(false));pit=[...Array(H)].map(()=>Array(W).fill(false));
+  dying=[];parts=[];fx=[];king=null;kingStatic=null;hazP=0;phase='idle';swapCells=[];hammers=3;armed=false;updHammer();
+  // backdrop
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshLambertMaterial({map:brickTex(th,10,20),color:0x9a9a9a}));back.position.z=-1.2;boardG.add(back);
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:panelTex(th)}));panel.position.z=-.5;boardG.add(panel);
+  const frameMat=phong(th.frame,{shininess:60});
+  const fb=(w,h,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.9),frameMat);m.position.set(x,y,0);boardG.add(m)};
+  fb(.35,H+.7,-W/2-.175,0);fb(.35,H+.7,W/2+.175,0);fb(W+.7,.35,0,TOP+.175);
+  const wallMat=new THREE.MeshPhongMaterial({map:brickTex(th,.5,.5),shininess:5});
+  let kx=0;
+  if(S.goal==='fall'){
+    kx=1+Math.floor(r()*(W-2));const ky=2;
+    const nW=Math.min(4,1+Math.floor(LEVEL/3));
+    for(let i=0;i<nW;i++){const y=3+Math.floor(r()*(H-5)),len=2+Math.floor(r()*2),x0=Math.floor(r()*(W-len+1));for(let x=x0;x<x0+len;x++)if(x!==kx)wall[y][x]=true}
+    const nB=Math.min(5,1+Math.floor(LEVEL/2));
+    for(let b=0;b<nB;b++){const cy=ky+2+Math.floor(r()*(H-ky-3)),cx=b===0&&LEVEL>1?kx:Math.floor(r()*W),rad=r()<.4?2:1;
+      for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++){if(Math.abs(x-cx)+Math.abs(y-cy)>rad||x<0||x>=W||y<=ky||y>=H||wall[y][x])continue;grid[y][x]=makePiece('rock',0,null,x,y)}}
+    king=makePiece('king',0,null,kx,ky);grid[ky][kx]=king;
+    // bottom frame with gap + cushion
+    fb(kx+.35,.35,-W/2-.35+(kx+.35)/2,BOT-.175);const rw=W-kx-1+.35;fb(rw,.35,W/2+.35-rw/2,BOT-.175);
+    const cu=new THREE.Group();const pad=new THREE.Mesh(new THREE.BoxGeometry(1.3,.32,1),phong(0xd8303a,{shininess:40}));cu.add(pad);
+    for(const sx of[-1,1])for(const sz of[-1,1]){const t=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),gold);t.position.set(sx*.62,-.05,sz*.45);cu.add(t)}
+    cu.position.set(cellPos(kx,0).x,BOT-.75,0);boardG.add(cu);
+    goalMark=new THREE.Mesh(new THREE.PlaneGeometry(.92,.92),new THREE.MeshBasicMaterial({color:0x4fff7a,transparent:true,opacity:.4}));goalMark.position.copy(cellPos(kx,H-1));goalMark.position.z=-.45;boardG.add(goalMark);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,3),new THREE.MeshBasicMaterial({color:0x4fff7a}));arrow.rotation.z=Math.PI;arrow.position.set(cellPos(kx,0).x,BOT-1.35,.2);boardG.add(arrow);goalMark.userData.arrow=arrow;
+  }else{
+    fb(W+.7,.35,0,BOT-.175);
+    const pw=LEVEL<4?3:4,px=Math.floor(r()*(W-pw+1));pitCount=0;
+    for(const y of[H-2,H-1])for(let x=0;x<W;x++){if(x<px||x>=px+pw)wall[y][x]=true;else{pit[y][x]=true;pitCount++}}
+    const nL=Math.min(3,Math.floor(LEVEL/3));
+    for(let i=0;i<nL;i++){const y=2+Math.floor(r()*3),x0=Math.floor(r()*(W-1));if(x0+1<px-1||x0>px+pw)wall[y][x0]=wall[y][x0+1]=true}
+    let need=Math.ceil(pitCount*2.2);
+    for(let y=H-4;y>=1&&need>0;y--)for(let x=px-1;x<=px+pw&&need>0;x++){if(x<0||x>=W||wall[y][x])continue;grid[y][x]=makePiece('rock',0,null,x,y);need--}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(pit[y][x]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.96,.96),new THREE.MeshBasicMaterial({color:0xff3020,transparent:true,opacity:.35}));m.position.copy(cellPos(x,y));m.position.z=-.45;boardG.add(m)}
+    // king on parapet
+    const ledge=new THREE.Mesh(new THREE.BoxGeometry(1.8,.3,1),frameMat);ledge.position.set(0,TOP+.5,0);boardG.add(ledge);
+    kingStatic=kingMesh();kingStatic.position.set(0,TOP+1.15,0);boardG.add(kingStatic);
+    S.pitX=cellPos(px,0).x+(pw-1)/2;S.px=px;S.pw=pw;
+  }
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(wall[y][x]){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,.8),wallMat);m.position.copy(cellPos(x,y));m.position.z=-.05;boardG.add(m)}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(wall[y][x]||grid[y][x]||pit[y][x])continue;let c,t=0;
+    do{c=Math.floor(Math.random()*5);t++}while(t<20&&((x>=2&&isColor(grid[y][x-1])&&grid[y][x-1].c===c&&isColor(grid[y][x-2])&&grid[y][x-2].c===c)||(y>=2&&isColor(grid[y-1][x])&&grid[y-1][x].c===c&&isColor(grid[y-2][x])&&grid[y-2][x].c===c)));
+    grid[y][x]=makePiece('gem',c,null,x,y)}
+  if(!hasMove())shuffle();
+  hz=buildHazard(S.hz);
+  limit=S.goal==='fall'?Math.max(70,120-LEVEL*2):Math.max(80,130-LEVEL*2);timeLeft=limit;
+  $('#hlv').innerHTML=`レベル ${LEVEL}<small>${th.n}：${TITLES[S.goal][S.hz]}</small>`;
+  $('#ilv').textContent='レベル '+LEVEL+'　'+th.n;$('#ititle').textContent=TITLES[S.goal][S.hz];
+  $('#igoal').textContent=GOALS[S.goal]+'。制限時間は'+limit+'秒。ロケットや爆弾はタップで発動し、岩も壊せます。困ったらハンマーで好きな1マスを壊せます（3回）。';
+  resize();
+}
+
+// ---------- hazards ----------
+const sph=new THREE.SphereGeometry(1,14,10);
+function buildHazard(type){
+  const g=new THREE.Group();boardG.add(g);const h={type,g};
+  const kingPos=()=>(S.goal==='fall'?(king.mesh.position):kingStatic.position);
+  if(type==='snake'||type==='fire'||type==='tentacle'){
+    const N=22,col={snake:0x3fae3a,fire:0xff7a1a,tentacle:0x9a3ab8}[type];
+    const mat=type==='fire'?new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}):phong(col,{shininess:50});
+    const belly=type==='snake'?phong(0xd8e070):type==='tentacle'?phong(0xe8a0d8):null;
+    const segs=[];for(let i=0;i<N;i++){const m=new THREE.Mesh(sph,i%3===0&&belly?belly:mat);g.add(m);segs.push(m)}
+    const head=segs[N-1];
+    if(type==='snake'){for(const s of[-1,1]){const e=new THREE.Mesh(sph,white);e.scale.setScalar(.28);e.position.set(s*.42,.32,.62);head.add(e);const p=new THREE.Mesh(sph,black);p.scale.setScalar(.14);p.position.set(s*.42,.32,.82);head.add(p)}
+      const tg=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.05),phong(0xff2a40));tg.position.set(0,-.2,.95);tg.rotation.x=.8;head.add(tg);h.tongue=tg}
+    const light=type==='fire'?new THREE.PointLight(0xff8020,1.2,8):null;if(light)g.add(light);
+    let start;
+    if(S.goal==='fall')start=type==='snake'?new THREE.Vector3(-W/2-.9,TOP+1,1):type==='fire'?new THREE.Vector3(W/2+.9,TOP+1,1):new THREE.Vector3(-W/2-.9,BOT+1,1);
+    else start=new THREE.Vector3(S.pitX,BOT-.4,1);
+    if(type==='fire'){const d=new THREE.Group();const hd=new THREE.Mesh(new THREE.BoxGeometry(1,.7,.8),phong(0x2a7a4a));d.add(hd);const jaw=new THREE.Mesh(new THREE.BoxGeometry(.8,.25,.7),phong(0x2a7a4a));jaw.position.set(-.3,-.45,0);d.add(jaw);
+      for(const s of[-1,1]){const e=new THREE.Mesh(sph,phong(0xffe040));e.scale.setScalar(.1);e.position.set(-.2,.2,s*.3);d.add(e)}d.position.copy(start).add(new THREE.Vector3(.3,.2,-.6));boardG.add(d)}
+    h.update=(p,t)=>{
+      const P=Math.pow(p,1.4),tgt=kingPos().clone();tgt.z=1;
+      const hd=start.clone().lerp(tgt,P),dir=hd.clone().sub(start),len=dir.length(),perp=new THREE.Vector3(-dir.y,dir.x,0).normalize();
+      if(len<.01)perp.set(1,0,0);
+      for(let i=0;i<N;i++){const f=i/(N-1);const m=segs[i];
+        m.position.copy(start).lerp(hd,f).addScaledVector(perp,Math.sin(f*9-t*5)*.32*Math.min(1,len/3+.2)*(1-f*.4));
+        if(len<1.5){m.position.x+=Math.cos(f*12+t)*.4*(1-f);m.position.y+=Math.sin(f*12+t)*.4*(1-f)}
+        let s=type==='tentacle'?.36-.2*f:.2+.14*f;if(i===N-1)s=type==='tentacle'?.18:.42;
+        if(type==='fire')s*=.8+Math.random()*.5;m.scale.setScalar(s)}
+      if(type==='snake'){head.lookAt(hd.clone().add(dir.lengthSq()>.01?dir.clone().normalize():new THREE.Vector3(1,0,0)));h.tongue.visible=Math.sin(t*10)>0}
+      if(light)light.position.copy(hd);
+    };
+  }else if(type==='spikes'){
+    const bar=new THREE.Group();const plank=new THREE.Mesh(new THREE.BoxGeometry(W+.6,.4,.9),phong(0x5a4a3a));bar.add(plank);
+    const cone=new THREE.ConeGeometry(.2,.6,8);const met=phong(0xc8ccd4,{shininess:120,specular:0xffffff});
+    for(let i=0;i<W*2;i++){const c=new THREE.Mesh(cone,met);c.rotation.z=Math.PI;c.position.set(-W/2+.25+i*.5,-.5,.2);bar.add(c)}
+    g.add(bar);
+    h.update=(p)=>{const P=Math.pow(p,1.4);const ky=kingPos().y;bar.position.set(0,THREE.MathUtils.lerp(TOP+1.4,ky+.95,P),.7)};
+  }else{
+    const lava=type==='lava';
+    const mat=new THREE.MeshPhongMaterial({color:lava?0xff5a10:0x2a8cff,emissive:lava?0xc02a00:0x002050,transparent:true,opacity:lava?.72:.5,shininess:100,depthWrite:false});
+    const box=new THREE.Mesh(new THREE.BoxGeometry(W+.2,1,1.2),mat);g.add(box);
+    const surf=new THREE.Mesh(new THREE.BoxGeometry(W+.2,.08,1.2),new THREE.MeshBasicMaterial({color:lava?0xffd040:0xbfe6ff,transparent:true,opacity:.8}));g.add(surf);
+    h.update=(p,t)=>{const P=Math.pow(p,1.4);const top=THREE.MathUtils.lerp(BOT+.2,kingPos().y+.3,P);const hh=Math.max(.05,top-(BOT-.2));
+      box.scale.y=hh;box.position.set(0,BOT-.2+hh/2,.2);surf.position.set(0,top+Math.sin(t*3)*.05,.2)};
+  }
+  return h;
+}
+
+// ---------- mechanics ----------
+function burst(pos,color,n){for(let i=0;i<n&&parts.length<260;i++){const m=new THREE.Mesh(partGeo,pmat(color));m.position.copy(pos);m.position.z+=.3;
+  boardG.add(m);parts.push({m,v:new THREE.Vector3((Math.random()-.5)*5,Math.random()*5+1,Math.random()*2),life:.6})}}
+function kill(p){dying.push({m:p.mesh,t:.15});burst(p.mesh.position,p.k==='rock'?0x9a9a9a:p.sp?0xffd040:GEMS[p.c].pc,p.k==='rock'?4:6)}
+function destroyCell(x,y){if(x<0||x>=W||y<0||y>=H)return;const p=grid[y][x];if(!p||p.k==='king'||(pit[y][x]&&p.k==='rock'))return;grid[y][x]=null;if(p.sp)activate(p,true);else kill(p)}
+function activate(p,removed){
+  if(p.done)return;p.done=true;if(!removed&&grid[p.y][p.x]===p)grid[p.y][p.x]=null;kill(p);
+  const c=cellPos(p.x,p.y);
+  if(p.sp==='b'){
+    const fl=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,opacity:.8}));fl.position.copy(c);fl.position.z=.5;boardG.add(fl);fx.push({m:fl,t:.3,grow:2.6});
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2)destroyCell(p.x+dx,p.y+dy);
+  }else{
+    const hor=p.sp==='h';const bm=new THREE.Mesh(new THREE.BoxGeometry(hor?W:.35,hor?.35:H,.1),new THREE.MeshBasicMaterial({color:0xfff07a,transparent:true,opacity:.9}));
+    bm.position.set(hor?0:c.x,hor?c.y:0,.6);boardG.add(bm);fx.push({m:bm,t:.3});
+    if(hor)for(let x=0;x<W;x++)destroyCell(x,p.y);else for(let y=0;y<H;y++)destroyCell(p.x,y);
+  }
+}
+function movePiece(p,x,y){grid[p.y][p.x]=null;grid[y][x]=p;p.x=x;p.y=y;p.tk=tickId}
+function gravityTick(){
+  let moved=false;const ltr=tickId%2===0;
+  for(let y=H-2;y>=0;y--)for(let i=0;i<W;i++){const x=ltr?i:W-1-i;const p=grid[y][x];if(!p||p.tk===tickId)continue;
+    if(freeP(p,x,y+1)){movePiece(p,x,y+1);moved=true}
+    else if(p.k==='rock'){const ds=Math.random()<.5?[-1,1]:[1,-1];for(const d of ds)if((freeP(p,x+d,y)||(p.k==='rock'&&pit[y+1][x+d]))&&freeP(p,x+d,y+1)){movePiece(p,x+d,y+1);moved=true;break}}}
+  let needRock=false;if(S.goal==='bury'){let rc=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x]&&grid[y][x].k==='rock')rc++;needRock=rc<pitCount+2}
+  for(let x=0;x<W;x++)if(free(x,0)){const rk=needRock&&x>=S.px&&x<S.px+S.pw&&Math.random()<.5;grid[0][x]=rk?makePiece('rock',0,null,x,0,-1):makePiece('gem',Math.floor(Math.random()*5),null,x,0,-1);moved=true}
+  return moved;
+}
+function resolveMatches(){
+  const runs=[];
+  for(let y=0;y<H;y++){let x=0;while(x<W){const p=grid[y][x];if(isColor(p)){let e=x+1;while(e<W&&isColor(grid[y][e])&&grid[y][e].c===p.c)e++;if(e-x>=3){const cs=[];for(let i=x;i<e;i++)cs.push([i,y]);runs.push({d:'h',cs})}x=e}else x++}}
+  for(let x=0;x<W;x++){let y=0;while(y<H){const p=grid[y][x];if(isColor(p)){let e=y+1;while(e<H&&isColor(grid[e][x])&&grid[e][x].c===p.c)e++;if(e-y>=3){const cs=[];for(let i=y;i<e;i++)cs.push([x,i]);runs.push({d:'v',cs})}y=e}else y++}}
+  if(!runs.length)return false;
+  const cnt=new Map(),K=c=>c[0]+','+c[1];
+  runs.forEach(r=>r.cs.forEach(c=>cnt.set(K(c),(cnt.get(K(c))||0)+1)));
+  const makes=[],usedInter=new Set();
+  for(const r of runs){
+    const inter=r.cs.find(c=>cnt.get(K(c))>1);
+    let sp=r.cs.length>=5?'b':r.cs.length===4?(r.d==='h'?'v':'h'):null;
+    if(inter){if(usedInter.has(K(inter)))continue;usedInter.add(K(inter));sp='b'}
+    if(!sp)continue;
+    const pos=swapCells.find(s=>r.cs.some(c=>c[0]===s[0]&&c[1]===s[1]))||inter||r.cs[Math.floor(r.cs.length/2)];
+    if(!makes.some(m=>m.x===pos[0]&&m.y===pos[1]))makes.push({x:pos[0],y:pos[1],sp});
+  }
+  for(const k of cnt.keys()){const [x,y]=k.split(',').map(Number);const p=grid[y][x];if(p){grid[y][x]=null;kill(p)}}
+  if(S.goal==='fall')for(const k of cnt.keys()){const [x,y]=k.split(',').map(Number);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=grid[y+dy]&&grid[y+dy][x+dx];if(q&&q.k==='rock'){grid[y+dy][x+dx]=null;kill(q)}}}
+  for(const m of makes)if(!grid[m.y][m.x])grid[m.y][m.x]=makePiece('gem',-1,m.sp,m.x,m.y);
+  swapCells=[];return true;
+}
+function lineAt(x,y){const p=grid[y][x];if(!isColor(p))return false;const same=(i,j)=>{const q=grid[j]&&grid[j][i];return isColor(q)&&q.c===p.c};
+  let h=1;for(let i=x-1;same(i,y);i--)h++;for(let i=x+1;same(i,y);i++)h++;if(h>=3)return true;
+  let v=1;for(let j=y-1;same(x,j);j--)v++;for(let j=y+1;same(x,j);j++)v++;return v>=3}
+function hasMove(){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=grid[y][x];if(p&&p.sp)return true}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(const[dx,dy]of[[1,0],[0,1]]){const p=grid[y][x],q=grid[y+dy]&&grid[y+dy][x+dx];
+    if(isColor(p)&&isColor(q)&&p.c!==q.c){grid[y][x]=q;grid[y+dy][x+dx]=p;const ok=lineAt(x,y)||lineAt(x+dx,y+dy);grid[y][x]=p;grid[y+dy][x+dx]=q;if(ok)return true}}
+  return false;
+}
+function findMove(){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=grid[y][x];if(p&&p.sp)return[p]}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(const[dx,dy]of[[1,0],[0,1]]){const p=grid[y][x],q=grid[y+dy]&&grid[y+dy][x+dx];
+    if(isColor(p)&&isColor(q)&&p.c!==q.c){grid[y][x]=q;grid[y+dy][x+dx]=p;const ok=lineAt(x,y)||lineAt(x+dx,y+dy);grid[y][x]=p;grid[y+dy][x+dx]=q;if(ok)return[p,q]}}
+  return null;
+}
+function shuffle(){
+  const gs=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(isColor(grid[y][x]))gs.push(grid[y][x]);
+  for(let t=0;t<40;t++){gs.forEach(p=>p.c=Math.floor(Math.random()*5));let bad=false;for(const p of gs)if(lineAt(p.x,p.y)){bad=true;break}if(!bad&&hasMove())break}
+  gs.forEach(p=>{const pos=p.mesh.position.clone();boardG.remove(p.mesh);p.mesh=gemMesh(p.c);p.mesh.position.copy(pos);boardG.add(p.mesh)});
+}
+const swappable=p=>p&&p.k==='gem';
+function startSettle(){phase='settle';tickT=.05}
+function trySwap(ax,ay,bx,by){
+  if(bx<0||bx>=W||by<0||by>=H)return;const a=grid[ay][ax],b=grid[by][bx];if(!swappable(a)||!swappable(b))return;
+  const sw=()=>{grid[ay][ax]=b;grid[by][bx]=a;a.x=bx;a.y=by;b.x=ax;b.y=ay};
+  const unsw=()=>{grid[ay][ax]=a;grid[by][bx]=b;a.x=ax;a.y=ay;b.x=bx;b.y=by};
+  sw();phase='wait';waitT=.17;
+  if(a.sp||b.sp){after=()=>{if(a.sp)activate(a);if(b.sp)activate(b);startSettle()};return}
+  swapCells=[[bx,by],[ax,ay]];
+  after=()=>{if(resolveMatches())startSettle();else{unsw();swapCells=[];phase='wait';waitT=.17;after=()=>{phase='idle'}}};
+}
+function checkWin(){
+  if(state!=='play')return false;
+  if(S.goal==='fall'&&king.y===H-1){win();return true}
+  if(S.goal==='bury'&&pitFilled()>=pitCount){win();return true}
+  return false;
+}
+function pitFilled(){let n=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(pit[y][x]&&grid[y][x]&&grid[y][x].k==='rock')n++;return n}
+function settleTick(){tickId++;const moved=gravityTick();if(checkWin())return;if(moved)return;
+  if(resolveMatches()){tickT=.16;return}
+  phase='idle';if(!hasMove())shuffle();}
+function win(){state='won';phase='none';endT=2;
+  if(S.goal==='fall'){grid[king.y][king.x]=null;king.free=true;burst(king.mesh.position,0xffd040,24)}
+  else burst(kingStatic.position,0xffd040,24);
+  setTimeout(()=>{if(state==='won')for(let i=0;i<4;i++)burst(new THREE.Vector3((Math.random()-.5)*W,Math.random()*H/2,0),[0xff3550,0x2f86ff,0xffc014,0x26c95e][i],16)},400)}
+function lose(){phaseBefore=phase;state='lost';phase='none';endT=1.8}
+function showEnd(won){
+  if(won){LEVEL++;save()}
+  $('#etitle').textContent=won?'救出成功！':'失敗…';$('#etitle').style.color=won?'var(--green)':'var(--red)';
+  $('#etext').textContent=won?'王様を助け出しました。次はどんな罠が待っているでしょう。':(S.cont?'時間切れで王様がピンチに。最初からもう一度挑戦しよう。':'時間切れで王様がピンチに。20秒追加して、今の盤面から続けられます。');
+  $('#enext').textContent=won?'次のレベルへ':'最初からやり直す';$('#eretry').textContent=won?'もう一度遊ぶ':'＋20秒で続ける';$('#eretry').hidden=!won&&S.cont;lastWon=won;
+  $('#eretry').className=won?'sub':'go';$('#eretry').style.marginTop='10px';
+  $('#end').hidden=false;state='end';
+}
+$('#enext').onclick=()=>{$('#end').hidden=true;openIntro()};
+$('#eretry').onclick=()=>{$('#end').hidden=true;if(lastWon){LEVEL=Math.max(1,LEVEL-1);save();openIntro()}else{S.cont=true;timeLeft=20;limit=20;state='play';phase=phaseBefore==='none'?'idle':phaseBefore}};
+function openIntro(){buildLevel();state='intro';$('#intro').hidden=false;updHud()}
+$('#istart').onclick=()=>{$('#intro').hidden=true;state='play';phase='idle'};
+
+// ---------- input ----------
+const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),v2=new THREE.Vector2(),hit=new THREE.Vector3();
+function boardPt(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);if(!ray.ray.intersectPlane(plane,hit))return null;
+  return{fx:hit.x+(W-1)/2,fy:(H-1)/2-hit.y}}
+let drag=null;
+function updHammer(){const b=$('#hammer');b.querySelector('b').textContent=hammers;b.disabled=hammers<=0;b.classList.toggle('armed',armed)}
+$('#hammer').onclick=()=>{if(state!=='play'||hammers<=0)return;armed=!armed;updHammer()};
+addEventListener('pointerdown',e=>{if(state!=='play'||phase!=='idle'||e.target.closest('button'))return;const p=boardPt(e);if(!p)return;const x=Math.round(p.fx),y=Math.round(p.fy);
+  if(x<0||x>=W||y<0||y>=H)return;drag={x,y,fx:p.fx,fy:p.fy,moved:false}});
+addEventListener('pointermove',e=>{if(!drag||drag.moved||phase!=='idle'||armed)return;const p=boardPt(e);if(!p)return;const dx=p.fx-drag.fx,dy=p.fy-drag.fy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>.4){drag.moved=true;const sx=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0,sy=sx?0:Math.sign(dy);trySwap(drag.x,drag.y,drag.x+sx,drag.y+sy)}});
+addEventListener('pointerup',()=>{if(drag&&!drag.moved&&state==='play'&&phase==='idle'){const p=grid[drag.y][drag.x];if(armed){if(p&&p.k!=='king'&&!pit[drag.y][drag.x]){destroyCell(drag.x,drag.y);hammers--;armed=false;updHammer();startSettle()}}else if(p&&p.sp){activate(p);startSettle()}}drag=null});
+addEventListener('pointercancel',()=>drag=null);
+
+// ---------- loop ----------
+function updHud(){
+  $('#htime').textContent=Math.ceil(timeLeft);
+  const f=timeLeft/limit;const b=$('#tbar i');b.style.width=(f*100)+'%';b.style.background=f<.25?'#ff4a3a':f<.5?'#ffc014':'#4fd36a';
+  $('#hgoal').textContent=S.goal==='fall'?'王様を一番下まで落とそう':'穴を岩で埋めよう　'+pitFilled()+' / '+pitCount;
+  $('#hammer').hidden=state!=='play';
+  $('#danger').style.opacity=state==='play'||state==='lost'?clamp((hazP-.6)/.4,0,1)*(.6+.4*Math.sin(performance.now()/120)):0;
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;const t=now/1000;
+  if(state==='play'){
+    timeLeft-=dt;if(timeLeft<=0){timeLeft=0;lose()}
+    if(phase==='wait'){waitT-=dt;if(waitT<=0){const f=after;after=null;f&&f()}}
+    else if(phase==='settle'){tickT-=dt;while(tickT<=0&&phase==='settle'){tickT+=TICK;settleTick()}}
+    hazP+=((1-timeLeft/limit)-hazP)*Math.min(1,dt*4);
+  }else if(state==='won'){hazP=Math.max(0,hazP-dt*.9);endT-=dt;if(endT<=0)showEnd(true)}
+  else if(state==='lost'){hazP=Math.min(1,hazP+dt*.8);endT-=dt;if(endT<=0)showEnd(false)}
+  // pieces
+  const k=1-Math.exp(-dt*20);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=grid[y][x];if(!p)continue;const tp=cellPos(x,y);p.mesh.position.lerp(tp,k);
+    if(p.k==='gem'&&!p.sp)p.mesh.rotation.y=Math.sin(t*1.6+p.id)*.28;
+    if(p.sp==='b'&&p.mesh.userData.spark)p.mesh.userData.spark.scale.setScalar(.8+Math.random()*.6);}
+  const km=S.goal==='fall'?king.mesh:kingStatic;
+  if(S.goal==='fall'&&king.free){const tp=new THREE.Vector3(cellPos(king.x,0).x,BOT-.15,0);km.position.lerp(tp,1-Math.exp(-dt*6))}
+  const arms=km.userData.arms;
+  if(state==='won'){km.rotation.z=0;const j=Math.abs(Math.sin(t*9))*.12;arms[0].rotation.z=2.6+Math.sin(t*12)*.3;arms[1].rotation.z=-2.6-Math.sin(t*12)*.3;km.scale.setScalar(.95+j*.3)}
+  else{const sh=state==='lost'?.25:.05+hazP*.15;km.rotation.z=Math.sin(t*(8+hazP*10))*sh;arms[0].rotation.z=.9+Math.sin(t*10)*.4*(.3+hazP);arms[1].rotation.z=-.9-Math.sin(t*10+1)*.4*(.3+hazP)}
+  if(state==='play'&&phase==='idle'){idleT+=dt;if(idleT>4){if(!hint)hint=findMove();if(hint)hint.forEach(p=>p.mesh.scale.setScalar((p.sp?1:.95)*(1+.18*Math.abs(Math.sin(t*6)))))}}
+  else{if(hint)hint.forEach(p=>p.mesh.scale.setScalar(p.sp?1:.95));hint=null;idleT=0}
+  if(goalMark){goalMark.material.opacity=.25+.2*Math.sin(t*4);goalMark.userData.arrow.position.y=BOT-1.35+Math.sin(t*5)*.1}
+  if(hz&&hz.update)hz.update(hazP,t);
+  for(const d of dying){d.t-=dt;d.m.scale.multiplyScalar(.8);if(d.t<=0)boardG.remove(d.m)}dying=dying.filter(d=>d.t>0);
+  for(const p of parts){p.life-=dt;p.v.y-=14*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=dt*8;p.m.material.opacity=1;p.m.scale.setScalar(Math.max(.01,p.life/.6));if(p.life<=0)boardG.remove(p.m)}parts=parts.filter(p=>p.life>0);
+  for(const f of fx){f.t-=dt;f.m.material.opacity=Math.max(0,f.t/.3);if(f.grow)f.m.scale.setScalar(f.grow*(1-f.t/.3)+.2);if(f.t<=0){boardG.remove(f.m);f.m.material.dispose()}}fx=fx.filter(f=>f.t>0);
+  if(state!=='intro'&&state!=='end')updHud();
+  renderer.render(scene,cam);requestAnimationFrame(frame);
+}
+openIntro();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

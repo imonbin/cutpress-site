@@ -235,8 +235,8 @@ def blog_index_html(arts, prefix=""):
             + journal_cards(arts[1:], prefix))
 
 
-def games_html(prefix=""):
-    gs = sorted(_load("games.json"), key=lambda g: g.get("date", ""), reverse=True)
+def games_html(prefix="", kind="game"):
+    gs = [g for g in _load("games.json") if g.get("kind", "game") == kind]
     if not gs:
         return '<p class="muted">準備中です。</p>'
     cards = "".join(
@@ -249,15 +249,18 @@ def games_html(prefix=""):
 
 def game_page(g):
     slug = esc(g["slug"])
-    body = (f'<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../games.html">ゲーム</a>　/　{esc(g.get("genre", ""))}</p>'
+    video = g.get("kind") == "video"
+    back = ("../animations.html#theater", "ショート動画") if video else ("../games.html", "ゲーム")
+    body = (f'<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="{back[0]}">{back[1]}</a>　/　{esc(g.get("genre", ""))}</p>'
             f'<h1>{esc(g["title"])}</h1><p class="lead">{esc(g.get("summary", ""))}</p></div></section>'
             f'<section class="section"><div class="wrap">'
-            f'<div class="game-frame"><iframe id="game" src="{slug}/index.html" title="{esc(g["title"])}" allow="fullscreen; autoplay; gamepad"></iframe></div>'
-            f'<div class="actions"><a class="btn btn-primary" href="{slug}/index.html" target="_blank" rel="noopener">全画面で遊ぶ</a>'
-            f'<a href="../games.html">ほかのゲーム</a></div>'
+            f'<div class="game-frame{" game-frame-tall" if video else ""}"><iframe id="game" src="{slug}/index.html" title="{esc(g["title"])}" allow="fullscreen; autoplay; gamepad"></iframe></div>'
+            f'<div class="actions"><a class="btn btn-primary" href="{slug}/index.html" target="_blank" rel="noopener">{"全画面で見る" if video else "全画面で遊ぶ"}</a>'
+            f'<a href="{back[0]}">{"ほかの動画" if video else "ほかのゲーム"}</a></div>'
             + (f'<div class="prose">{md_to_html(g["about"], "../")}</div>' if g.get("about") else "")
-            + '<p class="muted small">Duststudio が AI（Claude）と一緒に作った、ブラウザで遊べるゲームです。スマホでも遊べます。音が出るものがあります。</p>'
-            '</div></section>')
+            + ('<p class="muted small">Duststudio が AI（Claude）と一緒に作った、ブラウザで見られるショート動画です。音が出ます。</p>' if video else
+               '<p class="muted small">Duststudio が AI（Claude）と一緒に作った、ブラウザで遊べるゲームです。スマホでも遊べます。音が出るものがあります。</p>')
+            + '</div></section>')
     return page(g["title"], g.get("summary", ""), body, prefix="../")
 
 
@@ -743,6 +746,8 @@ def fill_tokens(text, arts):
         text = text.replace("<!--DUST_SHOP-->", dust_shop_html())
     if "<!--GAMES-->" in text:
         text = text.replace("<!--GAMES-->", games_html())
+    if "<!--THEATER-->" in text:
+        text = text.replace("<!--THEATER-->", games_html(kind="video"))
     if "<!--GALLERY-->" in text:
         text = text.replace("<!--GALLERY-->", gallery_html())
     if "<!--ANIMS-->" in text:

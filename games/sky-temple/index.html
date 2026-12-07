@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>天空神殿 ─ Sky Temple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#fff8ea; --sub:#e6d8ff; --panel:rgba(40,20,80,.7); --line:#e8c46a; --gold:#ffd36a;
+  --cardbg:#fffaf0; --cardink:#2a1a4a; --cardsub:#6a5a8a;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--panel:rgba(50,26,96,.72)}}
+:root[data-theme="light"]{--panel:rgba(50,26,96,.72)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
+  background:linear-gradient(180deg,#5a8ae8 0%,#b8a0f0 38%,#f4c8e8 60%,#7a4ab0 100%);background-attachment:fixed}
+body.fs{background:linear-gradient(180deg,#1a0a40 0%,#4a1a7a 45%,#b0408a 75%,#2a0a4a 100%);background-attachment:fixed}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky .cl{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(14px);animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.sky svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,180vw);opacity:.35}
+body.fs .sky .cl{background:rgba(180,120,255,.3)}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.app{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:8px 10px 16px;display:grid;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-family:"Cinzel",serif;font-weight:900;font-size:24px;line-height:.95;letter-spacing:.04em;background:linear-gradient(180deg,#fff9e0,#ffd36a 45%,#c08020 55%,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2080) drop-shadow(0 4px 6px rgba(40,0,80,.5))}
+.logo small{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:11px;letter-spacing:0;-webkit-text-fill-color:#fff;color:#fff;filter:none;text-shadow:0 1px 3px #4a2080;margin-top:3px}
+.bal{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:4px 10px;text-align:right}
+.bal small{display:block;font-size:10px;color:var(--sub);font-weight:700}
+.bal b{font-size:18px;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:1fr 132px;gap:8px;align-items:end}
+.feat{display:grid;gap:6px;align-self:center}
+.fbtn{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 8px;text-align:left;font-weight:800;font-size:13px;line-height:1.3;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.fbtn small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.fbtn.buy{background:linear-gradient(180deg,#ffcf5a,#e08a10);color:#3a1a00;border-color:#fff}
+.fbtn.buy small{color:#5a2a00}
+.tog{width:40px;height:22px;border-radius:999px;background:rgba(255,255,255,.25);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.fbtn.on .tog{background:#3ad07a}.fbtn.on .tog::after{left:21px}
+.fsbox{background:linear-gradient(90deg,#6a2aff,#d0408e);border:2px solid #fff;border-radius:14px;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.fsbox[hidden]{display:none}
+.fsbox small{display:block;font-size:10px;opacity:.85}
+.fsbox b{font-size:20px;font-variant-numeric:tabular-nums}
+.god{position:relative;height:170px;margin-bottom:-34px;z-index:4;pointer-events:none}
+.god svg{position:absolute;bottom:0;right:-6px;height:100%;width:auto;filter:drop-shadow(0 6px 10px rgba(30,0,60,.5));transform-origin:70% 100%}
+.god.cast svg{animation:cast .6s ease-out}
+@keyframes cast{30%{transform:translateY(-8px) rotate(-3deg) scale(1.04)}100%{transform:none}}
+.god .glow{position:absolute;right:10px;top:4px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fff,#9ad8ff 40%,transparent 70%);opacity:0;transition:opacity .2s}
+.god.cast .glow{opacity:1}
+.frame{position:relative;padding:8px;border-radius:18px;background:linear-gradient(135deg,#fff1c0,#d4a43a 25%,#fff4d0 50%,#b07a20 75%,#fff1c0);box-shadow:0 10px 30px rgba(40,0,80,.45)}
+.frame::before,.frame::after{content:"";position:absolute;top:-6px;width:22px;height:calc(100% + 12px);border-radius:8px;background:linear-gradient(90deg,#e8e0f0,#fff,#c8bce0);box-shadow:inset 0 0 0 2px #d4a43a}
+.frame::before{left:-8px}.frame::after{right:-8px}
+#board{position:relative;width:100%;aspect-ratio:6/5;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#3a1a6a,#5a2a8a 60%,#3a1a5a)}
+body.fs #board{background:linear-gradient(180deg,#1a0a3a,#3a1260 60%,#1a0a30)}
+.cellbg{position:absolute;border-radius:10px;background:rgba(255,255,255,.05)}
+.sym{position:absolute;left:0;top:0;will-change:transform;z-index:2}
+.sym svg{width:100%;height:100%;display:block;padding:6%}
+.sym.win svg{animation:pulse .35s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #fff6b0) brightness(1.15)}
+.sym.gone svg{animation:burst .3s ease-in forwards}
+.sym.sc svg{animation:pulse .3s infinite alternate;filter:drop-shadow(0 0 12px #9ad8ff)}
+.sym.mu .mv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;font-weight:900;color:#fff;-webkit-text-stroke:1.5px rgba(40,0,40,.8);paint-order:stroke;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none}
+.sym.hit svg{animation:hit .5s ease-out}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.13)}}
+@keyframes burst{0%{transform:scale(1.2);filter:brightness(2.5)}100%{transform:scale(0) rotate(40deg);opacity:0}}
+@keyframes hit{0%{transform:scale(1.6);filter:brightness(3)}100%{transform:scale(1)}}
+.pop{position:absolute;z-index:7;transform:translate(-50%,-50%);font-weight:800;color:#fff;font-size:18px;white-space:nowrap;-webkit-text-stroke:1.5px #5a1a8a;paint-order:stroke;text-shadow:0 2px 0 #3a0a5a;animation:popin 1s ease-out forwards;pointer-events:none;text-align:center;line-height:1.1}
+.pop small{font-size:12px;color:#ffe066}
+@keyframes popin{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+.fx{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
+.spark{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff3a0}
+.flash{position:fixed;inset:0;z-index:39;background:#fff;pointer-events:none;animation:fl .35s ease-out forwards}
+@keyframes fl{from{opacity:.75}to{opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+.winbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px 12px;min-height:50px}
+.winbar span{font-size:11px;color:var(--sub);font-weight:700}
+.winbar b{font-size:21px;font-variant-numeric:tabular-nums}
+#msg{font-size:12px;color:var(--sub);font-weight:700;text-align:right}
+#mulTot{font-family:"Cinzel",serif;font-weight:900;font-size:22px;color:#ffd36a;text-align:right;min-height:0}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.betbox{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:space-between}
+.betbox div{text-align:center}
+.betbox small{display:block;font-size:10px;color:var(--sub);font-weight:700}
+.betbox b{font-size:16px;font-variant-numeric:tabular-nums}
+.rb{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#a07aff,#5a2ac0);color:#fff;font-weight:800;font-size:20px;line-height:1;border:2px solid #fff}
+.spin{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc23a 45%,#b0700a);border:4px solid #fff;box-shadow:0 6px 0 rgba(60,20,0,.4),0 0 24px rgba(255,210,100,.6);display:flex;align-items:center;justify-content:center}
+.spin svg{width:42px;height:42px}
+.spin:active:not(:disabled){transform:translateY(3px)}
+.spin.busy svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.side{display:flex;gap:6px;justify-content:flex-end}
+.sbtn{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 7px;font-weight:800;font-size:12px;min-width:50px;line-height:1.2}
+.sbtn small{display:block;font-size:10px;color:var(--sub)}
+.sbtn.on{background:#7a3aff}
+.note{font-size:11px;color:#fff;text-align:center;line-height:1.6;margin:0;text-shadow:0 1px 3px rgba(40,0,80,.8)}
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,6,40,.6);padding:16px}
+.ov[hidden]{display:none}
+.card{background:var(--cardbg);color:var(--cardink);border-radius:20px;border:4px solid #e8c46a;padding:20px 18px;width:min(94vw,440px);max-height:88vh;overflow:auto;text-align:center}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:6px 0 14px;font-weight:700;color:var(--cardsub);line-height:1.6;font-size:14px}
+.cbtn{background:linear-gradient(180deg,#ffcf5a,#e08a10);color:#3a1a00;font-weight:800;font-size:18px;padding:12px 20px;border-radius:14px;width:100%;box-shadow:0 4px 0 #8a4a00;margin-top:6px}
+.cbtn.alt{background:#efe8f4;color:var(--cardsub);box-shadow:none}
+.cine{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#6a3aff,#1a0640 75%)}
+.cine[hidden]{display:none}
+.cine .godbig{height:42vh;max-height:340px;animation:rise .7s both}
+.cine .godbig svg{height:100%;width:auto}
+.cine .ttl{font-family:"Cinzel",serif;font-weight:900;font-size:clamp(34px,11vw,62px);line-height:1;background:linear-gradient(180deg,#fff9e0,#ffd36a 50%,#c08020);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1080);animation:zoomIn .6s .3s both cubic-bezier(.3,1.6,.5,1)}
+.cine .num{font-family:"Cinzel",serif;font-weight:900;font-size:clamp(60px,22vw,120px);color:#fff;text-shadow:0 0 30px #9ad8ff,0 4px 0 #3a1080;line-height:1;animation:zoomIn .5s .6s both cubic-bezier(.3,1.6,.5,1)}
+.cine .sub{font-size:15px;font-weight:800;margin-top:10px;text-shadow:0 2px 6px #000;animation:zoomIn .4s .9s both}
+.cine .tap{margin-top:16px;font-size:13px;opacity:.8;animation:tw 1s infinite alternate}
+.cine .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0 8deg,transparent 8deg 20deg);animation:spinr 20s linear infinite;pointer-events:none}
+@keyframes spinr{to{transform:rotate(360deg)}}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+@keyframes zoomIn{from{transform:scale(.3);opacity:0}}
+@keyframes tw{to{opacity:.3}}
+.big{text-align:center;color:#fff;animation:zoomIn .4s ease-out}
+.big .t{font-family:"Cinzel",serif;font-size:clamp(32px,10vw,58px);font-weight:900;line-height:1.05;background:linear-gradient(180deg,#fff9e0,#ffd36a 50%,#c08020);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1080)}
+.big .a{font-size:clamp(30px,9vw,46px);font-weight:800;-webkit-text-stroke:2px #3a1080;paint-order:stroke;margin-top:8px}
+.big .h{font-size:13px;opacity:.8;margin-top:14px}
+.pt{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.pt td{padding:3px 2px;border-bottom:1px solid #eee0f4;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.pt td svg{width:36px;height:36px;display:block}
+.pt th{font-size:11px;color:var(--cardsub);padding:4px 2px}
+.rules{text-align:left;font-size:13px;line-height:1.7;color:#3a2a5a;padding-left:18px;margin:0 0 12px}
+.autolist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.autolist button{background:#f1e8fa;border-radius:12px;padding:12px 0;font-weight:800;font-size:18px;color:var(--cardink)}
+@media (prefers-reduced-motion:reduce){.sym.win svg,.sym.sc svg,.sky .cl{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#f2c040"/><stop offset=".55" stop-color="#c88a10"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
+  <linearGradient id="goldD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#a06a00"/></linearGradient>
+  <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9aa0"/><stop offset=".5" stop-color="#e81a3a"/><stop offset="1" stop-color="#7a0018"/></linearGradient>
+  <linearGradient id="gPur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b0ff"/><stop offset=".5" stop-color="#9a3aff"/><stop offset="1" stop-color="#4a0a9a"/></linearGradient>
+  <linearGradient id="gYel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffc800"/><stop offset="1" stop-color="#b07000"/></linearGradient>
+  <linearGradient id="gGrn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0ffd0"/><stop offset=".5" stop-color="#20c060"/><stop offset="1" stop-color="#0a6a30"/></linearGradient>
+  <linearGradient id="gBlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0f0ff"/><stop offset=".5" stop-color="#20a0ff"/><stop offset="1" stop-color="#0a4ab0"/></linearGradient>
+  <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a040"/></linearGradient>
+  <radialGradient id="gOrb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b8ecff"/><stop offset="1" stop-color="#3a6aff"/></radialGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8d6"/><stop offset="1" stop-color="#f0c0a0"/></linearGradient>
+  <linearGradient id="hairS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf4ff"/><stop offset="1" stop-color="#8ab4ff"/></linearGradient>
+  <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8d8ff"/></linearGradient>
+  <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a6aff"/><stop offset="1" stop-color="#2a1a8a"/></linearGradient>
+</defs></svg>
+<div class="sky" id="sky"></div>
+<div class="app" id="app">
+  <header>
+    <div class="logo">SKY TEMPLE<small>天空神殿 ─ 雷神アストラ</small></div>
+    <div class="bal"><small>遊び用コイン</small><b id="bal">0</b></div>
+  </header>
+  <div class="stage">
+    <div class="feat">
+      <button class="fbtn buy" id="buyBtn"><span>フリースピン購入<small id="buyCost"></small></span></button>
+      <button class="fbtn" id="anteBtn"><span>アンテベット<small>当選率2倍・ベット×1.25</small></span><i class="tog"></i></button>
+      <div class="fsbox" id="fsbox" hidden><div><small>フリースピン残り</small><b id="fsLeft">0</b></div><div style="text-align:right"><small>トータル倍率</small><b id="gm">×0</b></div></div>
+    </div>
+    <div class="god" id="god"><div class="glow"></div></div>
+  </div>
+  <div class="frame" id="frame"><div id="board" aria-label="6×5のスロット盤面"></div></div>
+  <div class="winbar"><div><span id="wlab">タンブル勝利</span><br><b id="win">0.00</b></div><div><div id="mulTot"></div><div id="msg">同じシンボル8個以上で当たり</div></div></div>
+  <div class="controls">
+    <div class="betbox"><button class="rb" id="betDn" aria-label="ベットを下げる">−</button><div><small>ベット</small><b id="bet"></b></div><button class="rb" id="betUp" aria-label="ベットを上げる">＋</button></div>
+    <button class="spin" id="spinBtn" aria-label="スピン"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+    <div class="side"><button class="sbtn" id="autoBtn">オート<small id="autoTxt">OFF</small></button><button class="sbtn" id="turboBtn">ターボ<small>OFF</small></button><button class="sbtn" id="infoBtn" aria-label="ルールと配当表">i<small>ルール</small></button></div>
+  </div>
+  <p class="note">遊び用コインのみ・換金不可のゲームです。スペースキーでもスピンできます。</p>
+</div>
+<div class="cine" id="cine" hidden></div>
+<div class="ov" id="ov" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const C=6,R=5,SC=9,MU=10,MAXWIN=5000,BUYX=110,ANTE=1.25;
+const PAY=[[10,25,50],[2.5,10,25],[2,5,15],[1.5,2,12],[1,1.5,10],[0.8,1.2,8],[0.5,1,5],[0.4,0.9,4],[0.25,0.75,2]];
+const SCALE=0.68,SCP={4:3,5:5,6:100};
+const WB=[2,4,5,6,8,9,11,13,15],WF=[2,4,5,6,8,10,12,15,18],SCW=1.1,SCWA=1.33,MUW=0.35,MUWF=0.9;
+const MV=[2,3,4,5,6,8,10,12,15,20,25,50,100,250,500],MWT=[200,150,120,100,80,60,50,40,30,20,15,5,2,0.6,0.25];
+const BETS=[0.2,0.4,0.6,1,2,3,5,10,20,50,100];
+const SNAME=['王冠','砂時計','指輪','聖杯','赤の宝石','紫の宝石','黄の宝石','緑の宝石','青の宝石','雷の宝珠'];
+
+// ---------- art ----------
+const gem=(id,shape,facet)=>`<svg viewBox="0 0 100 100"><path d="${shape}" fill="url(#${id})" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>${facet}</svg>`;
+const SYM=[
+ `<svg viewBox="0 0 100 100"><path d="M14 74 8 30l22 18L50 16l20 32 22-18-6 44z" fill="url(#gold)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="72" width="76" height="14" rx="4" fill="url(#goldD)" stroke="#8a5a00" stroke-width="3"/><circle cx="50" cy="56" r="8" fill="url(#gRed)" stroke="#fff" stroke-width="2"/><circle cx="28" cy="62" r="5" fill="url(#gBlu)"/><circle cx="72" cy="62" r="5" fill="url(#gGrn)"/><circle cx="8" cy="30" r="5" fill="url(#gold)"/><circle cx="50" cy="16" r="6" fill="url(#gold)"/><circle cx="92" cy="30" r="5" fill="url(#gold)"/><path d="M24 40l6 14" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/></svg>`,
+ `<svg viewBox="0 0 100 100"><rect x="20" y="8" width="60" height="10" rx="4" fill="url(#gold)" stroke="#8a5a00" stroke-width="2.5"/><rect x="20" y="82" width="60" height="10" rx="4" fill="url(#gold)" stroke="#8a5a00" stroke-width="2.5"/><path d="M28 18h44c0 18-14 24-16 32 2 8 16 14 16 32H28c0-18 14-24 16-32-2-8-16-14-16-32z" fill="rgba(200,230,255,.45)" stroke="#fff" stroke-width="2.5"/><path d="M34 26h32c-2 8-12 14-16 22-4-8-14-14-16-22z" fill="url(#gSand)"/><path d="M50 50v18M36 80c4-8 10-12 14-12s10 4 14 12z" stroke="#e0a040" stroke-width="2" fill="url(#gSand)"/><rect x="22" y="18" width="5" height="64" fill="url(#gold)"/><rect x="73" y="18" width="5" height="64" fill="url(#gold)"/></svg>`,
+ `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="28" ry="26" fill="none" stroke="url(#gold)" stroke-width="10"/><ellipse cx="50" cy="62" rx="28" ry="26" fill="none" stroke="#8a5a00" stroke-width="1.5"/><path d="M50 10l18 16-18 22-18-22z" fill="url(#gRed)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/><path d="M50 10v38M32 26h36" stroke="#fff" stroke-width="2" opacity=".6"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M18 14h64c0 26-12 40-28 44v14h12c4 0 8 4 8 10H26c0-6 4-10 8-10h12V58C30 54 18 40 18 14z" fill="url(#gold)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="15" rx="32" ry="6" fill="#8a1a3a"/><circle cx="50" cy="36" r="7" fill="url(#gBlu)" stroke="#fff" stroke-width="2"/><path d="M28 22c2 12 8 22 14 26" stroke="#fff" stroke-width="3" opacity=".6" fill="none" stroke-linecap="round"/></svg>`,
+ gem('gRed','M50 8 86 30v40L50 92 14 70V30z','<path d="M50 8v84M14 30l36 22 36-22M14 70l36-18 36 18" stroke="#fff" stroke-width="2" opacity=".45" fill="none"/><path d="M30 26l12-8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+ gem('gPur','M34 10h32l24 24v32L66 90H34L10 66V34z','<path d="M34 30h32l8 20-8 20H34l-8-20z" fill="#fff" opacity=".18"/><path d="M28 22l10-6" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+ gem('gYel','M26 12h48l14 14v48L74 88H26L12 74V26z','<rect x="30" y="30" width="40" height="40" rx="6" fill="#fff" opacity=".2"/><path d="M24 24l12-6" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+ gem('gGrn','M50 8 92 86H8z','<path d="M50 8v78M50 50 8 86M50 50l42 36" stroke="#fff" stroke-width="2" opacity=".4"/><path d="M40 30l6-10" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+ gem('gBlu','M50 6 90 50 50 94 10 50z','<path d="M50 6v88M10 50h80M30 28l40 44M70 28 30 72" stroke="#fff" stroke-width="1.8" opacity=".35"/><path d="M34 32l10-12" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+ `<svg viewBox="0 0 100 100"><path d="M14 50c-12-6-12-22-4-28 4 8 10 12 18 14zM86 50c12-6 12-22 4-28-4 8-10 12-18 14z" fill="#fff" stroke="url(#gold)" stroke-width="2.5"/><circle cx="50" cy="48" r="32" fill="url(#gOrb)" stroke="url(#gold)" stroke-width="5"/><path d="M56 22 38 52h12l-6 24 20-32H52z" fill="#fff9b0" stroke="#e0a000" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="78" width="60" height="16" rx="8" fill="#5a2ac0" stroke="url(#gold)" stroke-width="2.5"/><text x="50" y="90.5" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="11" fill="#fff">SCATTER</text></svg>`
+];
+const ORBC=v=>v>=250?['#fff3a0','#ff9a00','#b04000']:v>=100?['#ffb0b0','#ff2a3a','#7a0010']:v>=20?['#f0c0ff','#b03aff','#4a0a8a']:v>=6?['#c0f0ff','#2aa0ff','#0a3a9a']:['#c8ffd8','#2acf6a','#0a6a2a'];
+const orb=v=>{const[a,b,c]=ORBC(v),id='o'+v;return`<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${a}"/><stop offset=".7" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#${id})" stroke="url(#gold)" stroke-width="5"/><path d="M50 10l6 12M50 90l-6-12M10 50l12 6M90 50l-12-6" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="32" rx="12" ry="6" fill="#fff" opacity=".6" transform="rotate(-30 38 32)"/></svg>`};
+function godSVG(){return`<svg viewBox="0 0 220 300">
+<path d="M40 300c-6-60 10-120 40-150h60c30 30 46 90 40 150z" fill="url(#cape)"/>
+<path d="M58 300c2-54 18-100 52-120 34 20 50 66 52 120z" fill="url(#robe)"/><path d="M110 180c-14 30-20 70-20 120M110 180c14 30 20 70 20 120" stroke="#b8c8f0" stroke-width="3" fill="none"/>
+<path d="M66 200 154 300" stroke="url(#gold)" stroke-width="10"/><path d="M70 196 160 296" stroke="#5a2ac0" stroke-width="3" opacity=".5"/>
+<circle cx="110" cy="196" r="9" fill="url(#gBlu)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M76 176c10-12 22-16 34-16s24 4 34 16l-8 14c-8-6-16-8-26-8s-18 2-26 8z" fill="url(#gold)"/>
+<path d="M44 240c-8-30 4-60 30-70" stroke="url(#robe)" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="44" cy="244" r="11" fill="url(#skin)"/>
+<rect x="100" y="130" width="20" height="36" rx="8" fill="url(#skin)"/>
+<path d="M62 70c-8 40-4 80 10 110l16-20c-6-30-8-60-4-90zM158 70c8 40 4 80-10 110l-16-20c6-30 8-60 4-90z" fill="url(#hairS)"/>
+<path d="M76 84c0 34 16 58 34 60 18-2 34-26 34-60 0-28-14-46-34-46S76 56 76 84z" fill="url(#skin)"/>
+<path d="M88 92q8-5 16 0M116 92q8-5 16 0" stroke="#3a2a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="96" cy="100" rx="6" ry="5" fill="#fff"/><ellipse cx="124" cy="100" rx="6" ry="5" fill="#fff"/><circle cx="97" cy="100" r="3.6" fill="#2a8aff"/><circle cx="125" cy="100" r="3.6" fill="#2a8aff"/><circle cx="98" cy="99" r="1.2" fill="#fff"/><circle cx="126" cy="99" r="1.2" fill="#fff"/>
+<path d="M108 108l-2 10h6" stroke="#d09080" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M100 124q10 6 20 0" stroke="#a05050" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M72 86c-4-34 14-56 38-56s42 22 38 56c-6-14-14-22-22-26 2 8 0 14-4 18-2-10-8-16-12-20-4 6-12 12-22 14 4-6 4-10 2-14-6 6-12 14-18 28z" fill="url(#hairS)"/>
+<path d="M78 60q32-16 64 0" stroke="url(#gold)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M110 46l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1z" fill="#9ad8ff" stroke="url(#gold)" stroke-width="2.5"/>
+<path d="M176 160c6-30 6-60 0-86" stroke="url(#robe)" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="176" cy="74" r="11" fill="url(#skin)"/>
+<path d="M180 290 172 20" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+<path d="M184 6l-22 34h14l-10 30 26-38h-14l10-26z" fill="#fff9b0" stroke="#4ab0ff" stroke-width="3" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #9ad8ff)"/>
+</svg>`}
+function skyBg(){let s='';for(let i=0;i<7;i++)s+=`<div class="cl" style="top:${8+Math.random()*60}%;width:${120+Math.random()*180}px;height:${40+Math.random()*40}px;animation-duration:${40+Math.random()*40}s;animation-delay:-${Math.random()*40}s"></div>`;
+  s+=`<svg viewBox="0 0 900 300"><path d="M0 300V180l450-90 450 90v120z" fill="#fff"/><rect x="60" y="180" width="40" height="120" fill="#fff"/><rect x="180" y="160" width="40" height="140" fill="#fff"/><rect x="300" y="140" width="40" height="160" fill="#fff"/><rect x="560" y="140" width="40" height="160" fill="#fff"/><rect x="680" y="160" width="40" height="140" fill="#fff"/><rect x="800" y="180" width="40" height="120" fill="#fff"/></svg>`;$('#sky').innerHTML=s}
+skyBg();
+
+// ---------- engine ----------
+function pickW(W,scW,muW){const t=W.reduce((a,b)=>a+b,0)+scW+muW;let r=Math.random()*t;for(let i=0;i<9;i++){r-=W[i];if(r<0)return i}r-=scW;return r<0?SC:MU}
+function mval(){const t=MWT.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<MV.length;i++){r-=MWT[i];if(r<0)return MV[i]}return 2}
+let UID=0;
+function cell(W,scW,muW){const s=pickW(W,scW,muW);return s===MU?{s,v:mval(),id:UID++}:{s,id:UID++}}
+function spinEngine(o){const W=o.fs?WF:WB,scW=o.scW,muW=o.fs?MUWF:MUW;
+  const g=[];for(let c=0;c<C;c++){g.push([]);for(let r=0;r<R;r++)g[c].push(cell(W,scW,muW))}
+  if(o.force){let n=0;for(const col of g)for(const x of col)if(x.s===SC)n++;const pos=[];for(let c=0;c<C;c++)for(let r=0;r<R;r++)if(g[c][r].s!==SC)pos.push([c,r]);pos.sort(()=>Math.random()-.5);while(n<o.force&&pos.length){const[c,r]=pos.pop();g[c][r]={s:SC,id:UID++};n++}}
+  const first=g.map(c=>c.slice());const steps=[];let tw=0;
+  for(;;){const cnt=Array(9).fill(0);for(const col of g)for(const x of col)if(x.s<9)cnt[x.s]++;
+    const wins=[];for(let s=0;s<9;s++)if(cnt[s]>=8){const t=cnt[s]>=12?2:cnt[s]>=10?1:0;wins.push({s,n:cnt[s],w:PAY[s][t]*SCALE})}
+    if(!wins.length)break;const w=wins.reduce((a,b)=>a+b.w,0);tw+=w;
+    const ws=new Set(wins.map(x=>x.s));
+    for(let c=0;c<C;c++){const keep=g[c].filter(x=>!ws.has(x.s));const add=R-keep.length;const nw=[];for(let i=0;i<add;i++)nw.push(cell(W,scW,muW));g[c]=nw.concat(keep)}
+    steps.push({wins,w,after:g.map(c=>c.slice())})}
+  let sc=0,ms=0;for(const col of g)for(const x of col){if(x.s===SC)sc++;if(x.s===MU)ms+=x.v}
+  return{first,steps,tw,sc,ms,final:g};
+}
+
+// ---------- state ----------
+const KEY='sky_temple_v1';
+let G={bal:10000,betI:3,ante:false};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d.bal==='number')G=Object.assign(G,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+let busy=false,turbo=false,autoLeft=0,inFS=false;
+const bet=()=>BETS[G.betI],cost=()=>r2(bet()*(G.ante?ANTE:1));
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>n.toLocaleString('ja-JP',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*(turbo?.45:1)));
+const T=ms=>ms*(turbo?.5:1);
+
+// ---------- board ----------
+const board=$('#board');let cw=0;const els=[...Array(C)].map(()=>Array(R).fill(null));const bgs=[];
+for(let i=0;i<C*R;i++){const d=document.createElement('div');d.className='cellbg';board.appendChild(d);bgs.push(d)}
+function layout(){cw=board.clientWidth/C;bgs.forEach((d,i)=>{const c=i%C,r=Math.floor(i/C);Object.assign(d.style,{left:(c*cw+2)+'px',top:(r*cw+2)+'px',width:(cw-4)+'px',height:(cw-4)+'px'})});
+  for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e){e.style.width=e.style.height=cw+'px';const mv=e.querySelector('.mv');if(mv)mv.style.fontSize=Math.round(cw*.3)+'px';setPos(e,c,r,0)}}}
+new ResizeObserver(layout).observe(board);
+function mk(x,c,r){const d=document.createElement('div');d.className='sym'+(x.s===MU?' mu':'');d.dataset.s=x.s;
+  d.innerHTML=x.s===MU?orb(x.v)+`<span class="mv" style="font-size:${Math.round(cw*.3)}px">x${x.v}</span>`:SYM[x.s];
+  d.style.width=d.style.height=cw+'px';setPos(d,c,r,0);board.appendChild(d);return d}
+function setPos(d,c,r,dur,delay=0){d.style.transition=dur?`transform ${T(dur)}ms cubic-bezier(.35,0,.45,1.15) ${T(delay)}ms`:'none';d.style.transform=`translate(${c*cw}px,${r*cw}px)`}
+async function dropOut(){const all=[];for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e){all.push(e);setPos(e,c,r+R+1,340,c*45)}els[c][r]=null}await sleep(all.length?380+C*45:0);all.forEach(e=>e.remove())}
+async function dropIn(g){for(let c=0;c<C;c++)for(let r=0;r<R;r++)els[c][r]=mk(g[c][r],c,r-R-1);board.offsetWidth;
+  for(let c=0;c<C;c++)for(let r=0;r<R;r++)setPos(els[c][r],c,r,400,c*70+(R-r)*12);await sleep(400+C*70+60)}
+const cellXY=(c,r)=>{const b=board.getBoundingClientRect();return{x:b.left+(c+.5)*cw,y:b.top+(r+.5)*cw}};
+function sparks(c,r,color,n=7){const p=cellXY(c,r);for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx spark';s.style.background=color;s.style.boxShadow=`0 0 10px ${color}`;document.body.appendChild(s);
+  const a=Math.random()*6.28,d=cw*(.5+Math.random()*.7);const an=s.animate([{transform:`translate(${p.x-3}px,${p.y-3}px)`,opacity:1},{transform:`translate(${p.x-3+Math.cos(a)*d}px,${p.y-3+Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:T(520),easing:'ease-out'});an.onfinish=()=>s.remove()}}
+function popAt(c,r,html){const p=document.createElement('div');p.className='pop';p.innerHTML=html;p.style.left=((c+.5)*cw)+'px';p.style.top=((r+.5)*cw)+'px';board.appendChild(p);setTimeout(()=>p.remove(),1000)}
+function godTip(){const s=$('#god svg');if(!s)return{x:innerWidth-40,y:60};const b=s.getBoundingClientRect();return{x:b.left+b.width*.83,y:b.top+b.height*.04}}
+function lightning(from,to,big){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','fx');s.setAttribute('width',innerWidth);s.setAttribute('height',innerHeight);
+  let d=`M${from.x} ${from.y}`;const n=8;for(let i=1;i<=n;i++){const t=i/n;d+=` L${from.x+(to.x-from.x)*t+(i<n?(Math.random()-.5)*28:0)} ${from.y+(to.y-from.y)*t+(i<n?(Math.random()-.5)*14:0)}`}
+  s.innerHTML=`<path d="${d}" stroke="#9ad8ff" stroke-width="${big?14:9}" fill="none" opacity=".45" stroke-linejoin="round"/><path d="${d}" stroke="#fff" stroke-width="${big?5:3}" fill="none" stroke-linejoin="round"/>`;document.body.appendChild(s);
+  s.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:T(380)}).onfinish=()=>s.remove()}
+function flash(){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),400);const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+async function godCast(){const g=$('#god');g.classList.remove('cast');void g.offsetWidth;g.classList.add('cast');await sleep(160)}
+async function strikeMults(list){if(!list.length)return;await godCast();
+  for(const[c,r,v]of list){const e=els[c][r];lightning(godTip(),cellXY(c,r),v>=50);if(v>=100)flash();if(e){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}sparks(c,r,'#9ad8ff',8);await sleep(160)}
+  await sleep(200)}
+function multsIn(g,onlyIds){const l=[];for(let c=0;c<C;c++)for(let r=0;r<R;r++){const x=g[c][r];if(x.s===MU&&(!onlyIds||onlyIds.has(x.id)))l.push([c,r,x.v])}return l}
+async function tumble(after){
+  board.offsetWidth;const newIds=new Set();
+  for(let c=0;c<C;c++){const surv=els[c].filter(Boolean);const add=R-surv.length;
+    for(let r=0;r<R;r++)els[c][r]=null;surv.forEach((e,i)=>els[c][add+i]=e);
+    for(let i=0;i<add;i++){els[c][i]=mk(after[c][i],c,i-add);newIds.add(after[c][i].id)}}
+  board.offsetWidth;for(let c=0;c<C;c++)for(let r=0;r<R;r++)setPos(els[c][r],c,r,330,c*30);
+  await sleep(330+C*30+60);return newIds}
+
+// ---------- play ----------
+let gmult=0;
+async function playSpin(res,b,carry){
+  $('#mulTot').textContent='';
+  await dropOut();await dropIn(res.first);
+  await strikeMults(multsIn(res.first));
+  let tw=0;
+  for(const st of res.steps){
+    const ws=new Set(st.wins.map(w=>w.s));
+    for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e&&ws.has(+e.dataset.s))e.classList.add('win')}
+    for(const w of st.wins){let pos=null;for(let c=C-1;c>=0&&!pos;c--)for(let r=R-1;r>=0;r--){const e=els[c][r];if(e&&+e.dataset.s===w.s){pos=[c,r];break}}
+      popAt(pos[0],pos[1],`${fmt(w.w*b)}<br><small>${w.n}個</small>`)}
+    tw+=st.w;$('#wlab').textContent='タンブル勝利';$('#win').textContent=fmt((carry+tw)*b);
+    $('#msg').textContent=st.wins.map(w=>`${SNAME[w.s]}×${w.n}`).join('・');
+    await sleep(820);
+    for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e&&ws.has(+e.dataset.s)){e.classList.remove('win');e.classList.add('gone');if(Math.random()<.6)sparks(c,r,'#fff3a0',5)}}
+    await sleep(300);
+    for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e&&ws.has(+e.dataset.s)){e.remove();els[c][r]=null}}
+    const ids=await tumble(st.after);
+    await strikeMults(multsIn(st.after,ids));
+  }
+  let w=tw;
+  if(tw>0&&res.ms>0){
+    const ml=multsIn(res.final);
+    if(inFS){gmult+=res.ms;}
+    const target=$('#mulTot').getBoundingClientRect();
+    for(const[c,r,v]of ml){const e=els[c][r];if(e)e.classList.add('win');const p=cellXY(c,r);
+      const f=document.createElement('div');f.className='fx';f.innerHTML=`<div style="font-family:Cinzel,serif;font-weight:900;font-size:22px;color:#ffd36a;-webkit-text-stroke:1.5px #3a1080;paint-order:stroke">x${v}</div>`;document.body.appendChild(f);
+      f.animate([{transform:`translate(${p.x-20}px,${p.y-14}px) scale(1.2)`},{transform:`translate(${target.left+target.width-40}px,${target.top}px) scale(.8)`}],{duration:T(520),easing:'ease-in'}).onfinish=()=>f.remove();await sleep(130)}
+    await sleep(450);
+    const m=inFS?gmult:res.ms;$('#mulTot').textContent='×'+m;if(inFS)$('#gm').textContent='×'+gmult;
+    flash();w=tw*m;$('#wlab').textContent='勝利';$('#win').textContent=fmt((carry+w)*b);$('#msg').textContent=`${fmt(tw*b)} × ${m}`;await sleep(900);
+  }else if(inFS&&tw>0&&gmult>0){w=tw*gmult;$('#mulTot').textContent='×'+gmult;$('#win').textContent=fmt((carry+w)*b);$('#msg').textContent=`${fmt(tw*b)} × ${gmult}（トータル倍率）`;await sleep(700)}
+  if(res.sc>=(inFS?3:4)){for(let c=0;c<C;c++)for(let r=0;r<R;r++){const e=els[c][r];if(e&&+e.dataset.s===SC)e.classList.add('sc')}
+    if(res.sc>=4){const sp=SCP[Math.min(6,res.sc)]*SCALE;w+=sp;$('#msg').textContent=`雷の宝珠×${res.sc}　+${fmt(sp*b)}`;$('#win').textContent=fmt((carry+w)*b)}
+    await sleep(1200);for(let c=0;c<C;c++)for(let r=0;r<R;r++)els[c][r]&&els[c][r].classList.remove('sc')}
+  return w;
+}
+async function doRound(mode){
+  if(busy)return;const b=bet();const price=mode==='buy'?r2(b*BUYX):cost();
+  if(G.bal<price){autoLeft=0;updUI();if(G.bal<100){const r=await modal(`<h2>コインが足りません</h2><p>遊び用コインを10,000枚補充しますか？</p><button class="cbtn" data-r="y">補充する</button><button class="cbtn alt" data-r="n">やめる</button>`);if(r==='y'){G.bal=10000;save();updUI()}}else $('#msg').textContent='コインが足りません';return}
+  busy=true;G.bal=r2(G.bal-price);save();updUI();$('#spinBtn').classList.add('busy');
+  $('#win').textContent=fmt(0);$('#msg').textContent=mode==='buy'?'フリースピンを購入しました':'';
+  const scW=G.ante?SCWA:SCW;let force=0;if(mode==='buy'){const x=Math.random();force=x<.9?4:x<.98?5:6}
+  const res=spinEngine({scW,force});let total=await playSpin(res,b,0);
+  if(res.sc>=4&&total<MAXWIN)total=await freeSpins(b,total,scW);
+  total=Math.min(total,MAXWIN);const amount=r2(total*b);G.bal=r2(G.bal+amount);save();
+  $('#wlab').textContent='勝利';$('#win').textContent=fmt(amount);$('#msg').textContent=total>0?`ベットの${total.toFixed(2)}倍`:'';
+  if(total>=10)await bigWin(total,amount);
+  busy=false;$('#spinBtn').classList.remove('busy');updUI();
+  if(autoLeft>0){autoLeft--;updUI();if(autoLeft>0){await sleep(300);doRound('spin')}}
+}
+function cine(html,auto){return new Promise(res=>{const c=$('#cine');c.hidden=false;c.innerHTML=`<div class="rays"></div>`+html;let done=false;
+  const close=()=>{if(done)return;done=true;c.hidden=true;c.innerHTML='';res()};setTimeout(()=>c.onclick=close,T(900));if(auto)setTimeout(close,T(auto))})}
+async function freeSpins(b,carry,scW){
+  autoLeft=0;updUI();flash();await sleep(200);flash();
+  await cine(`<div class="godbig">${godSVG()}</div><div class="ttl">FREE SPINS</div><div class="num">15</div><div class="sub">雷神アストラの力で、倍率がどんどん貯まる</div><div class="tap">タップでスタート</div>`,4500);
+  inFS=true;gmult=0;document.body.classList.add('fs');$('#fsbox').hidden=false;$('#gm').textContent='×0';
+  let left=15,total=carry,played=0;
+  while(left>0&&total<MAXWIN){left--;played++;$('#fsLeft').textContent=left;
+    const res=spinEngine({fs:true,scW});total+=await playSpin(res,b,total);
+    if(res.sc>=3){left+=5;$('#fsLeft').textContent=left;flash();await cine(`<div class="ttl">+5</div><div class="sub">フリースピン追加！</div>`,1800)}
+    await sleep(250)}
+  const capped=total>=MAXWIN;total=Math.min(total,MAXWIN);
+  await cine(`<div class="godbig" style="height:30vh">${godSVG()}</div><div class="ttl">TOTAL WIN</div><div class="num" style="font-size:clamp(40px,14vw,80px)">${fmt((total-carry)*b)}</div><div class="sub">${played}回プレイ・トータル倍率 ×${gmult}${capped?`<br>最大勝利（${MAXWIN}倍）到達！`:''}</div><div class="tap">タップで戻る</div>`,0);
+  inFS=false;document.body.classList.remove('fs');$('#fsbox').hidden=true;$('#mulTot').textContent='';
+  return total;
+}
+function bigWin(x,amount){const t=x>=200?'LEGENDARY':x>=100?'EPIC WIN':x>=40?'MEGA WIN':'BIG WIN';
+  return new Promise(res=>{const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="big"><div class="t">${t}</div><div class="a" id="bwA">0.00</div><div class="h">タップで閉じる</div></div>`;
+    const t0=performance.now(),dur=turbo?900:2200;let done=false;
+    const step=n=>{const k=Math.min(1,(n-t0)/dur);const a=$('#bwA');if(a)a.textContent=fmt(amount*(1-Math.pow(1-k,3)));if(k<1&&!done)requestAnimationFrame(step)};requestAnimationFrame(step);
+    const close=()=>{if(done)return;done=true;ov.hidden=true;ov.innerHTML='';ov.onclick=null;res()};ov.onclick=close;setTimeout(close,dur+(autoLeft>0?800:2600))})}
+function modal(html){return new Promise(res=>{const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="card">${html}</div>`;
+  ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ov.hidden=true;ov.innerHTML='';res(b.dataset.r)})})}
+
+// ---------- UI ----------
+function updUI(){$('#bal').textContent=fmt(G.bal);$('#bet').textContent=fmt(cost());$('#buyCost').textContent=fmt(r2(bet()*BUYX))+'（'+BUYX+'倍）';
+  $('#anteBtn').classList.toggle('on',G.ante);$('#buyBtn').disabled=busy||G.ante;$('#anteBtn').disabled=busy;
+  $('#betDn').disabled=$('#betUp').disabled=busy||autoLeft>0;$('#spinBtn').disabled=(busy&&autoLeft===0)||inFS;
+  $('#autoTxt').textContent=autoLeft>0?'残り'+autoLeft:'OFF';$('#autoBtn').classList.toggle('on',autoLeft>0)}
+$('#betDn').onclick=()=>{G.betI=Math.max(0,G.betI-1);save();updUI()};
+$('#betUp').onclick=()=>{G.betI=Math.min(BETS.length-1,G.betI+1);save();updUI()};
+$('#anteBtn').onclick=()=>{if(busy)return;G.ante=!G.ante;save();updUI()};
+$('#turboBtn').onclick=()=>{turbo=!turbo;const b=$('#turboBtn');b.classList.toggle('on',turbo);b.querySelector('small').textContent=turbo?'ON':'OFF'};
+$('#spinBtn').onclick=()=>{if(busy){if(autoLeft>0){autoLeft=0;updUI()}return}doRound('spin')};
+addEventListener('keydown',e=>{if(e.code==='Space'&&$('#ov').hidden&&$('#cine').hidden){e.preventDefault();$('#spinBtn').click()}});
+$('#buyBtn').onclick=async()=>{if(busy||G.ante)return;const c=r2(bet()*BUYX);
+  const r=await modal(`<h2>フリースピン購入</h2><p>${fmt(c)} コイン（ベットの${BUYX}倍）で、雷の宝珠4個以上が確定したスピンを回します。</p><button class="cbtn" data-r="y">購入する</button><button class="cbtn alt" data-r="n">やめる</button>`);
+  if(r==='y')doRound('buy')};
+$('#autoBtn').onclick=async()=>{if(autoLeft>0){autoLeft=0;updUI();return}if(busy)return;
+  const r=await modal(`<h2>オートスピン</h2><p>フリースピンに当選すると自動で止まります。</p><div class="autolist">${[10,25,50,100,250,500].map(n=>`<button data-r="${n}">${n}</button>`).join('')}</div><button class="cbtn alt" data-r="0">やめる</button>`);
+  const n=+r;if(n>0){autoLeft=n;updUI();doRound('spin')}};
+$('#infoBtn').onclick=()=>{
+  const rows=PAY.map((p,i)=>`<tr><td>${SYM[i]}</td>${p.map(v=>`<td>${fmt(v*SCALE*bet())}</td>`).join('')}</tr>`).join('');
+  modal(`<h2>ルールと配当</h2><ul class="rules">
+  <li>6×5の盤面のどこにあっても、同じシンボルが<b>8個以上</b>あれば当たり（ペイエニウェア）。</li>
+  <li>当たったシンボルは消え、上から新しいシンボルが落ちる<b>タンブル</b>で連鎖します。</li>
+  <li><b>倍率オーブ</b>（×2〜×500）は落ちてくると雷神が雷を落として盤面に残ります。連鎖が終わった時点で勝利があれば、盤面のオーブの合計倍率を勝利に掛けます。</li>
+  <li>雷の宝珠（スキャッター）4/5/6個で、ベットの${(3*SCALE).toFixed(2)}／${(5*SCALE).toFixed(2)}／${(100*SCALE).toFixed(0)}倍＋フリースピン15回。</li>
+  <li>フリースピン中は、勝利があったスピンのオーブがトータル倍率に加算され続け、以降の勝利すべてに掛かります。宝珠3個以上で+5回。</li>
+  <li>アンテベット：ベット×1.25でフリースピン当選率が約2倍（ON中は購入不可）。フリースピン購入はベットの${BUYX}倍。</li>
+  <li>最大勝利はベットの${MAXWIN}倍。還元率は約95〜96%（シミュレーション値）。</li></ul>
+  <b>配当表（現在のベット ${fmt(bet())}）</b>
+  <div style="overflow-x:auto"><table class="pt"><tr><th></th><th>8〜9個</th><th>10〜11個</th><th>12個以上</th></tr>${rows}</table></div>
+  <button class="cbtn" data-r="1">閉じる</button>`)};
+
+layout();
+(function init(){$('#god').insertAdjacentHTML('beforeend',godSVG());const g=[];for(let c=0;c<C;c++){g.push([]);for(let r=0;r<R;r++)g[c].push(cell(WB,0,0))}for(let c=0;c<C;c++)for(let r=0;r<R;r++)els[c][r]=mk(g[c][r],c,r);updUI()})();
+</script>
+</body>
+</html>

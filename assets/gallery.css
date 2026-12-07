@@ -87,3 +87,5 @@
 .game-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media (max-width:760px){.game-frame{aspect-ratio:9/14}}
 .aff-raw{display:block;text-align:center}.aff-raw img{width:auto;height:auto;max-width:100%;background:none}
+.game-frame-tall{aspect-ratio:9/16;max-height:88vh;max-width:min(100%,calc(88vh*9/16));margin-left:auto;margin-right:auto}
+@media (max-width:760px){.game-frame-tall{aspect-ratio:9/16}}
