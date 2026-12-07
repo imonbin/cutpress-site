@@ -533,6 +533,9 @@ def _load(name):
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
+DESIGN_MOODS = ["幾何", "シュール", "実験"]
+
+
 def design_feature(d, heading="h2"):
     return (f'<article class="feature"><a class="feature-media" href="assets/img/{esc(d["image"])}" data-lb>'
             f'<img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}のデザイン案（AI生成）"></a>'
@@ -544,7 +547,7 @@ def design_feature(d, heading="h2"):
 
 
 def designs_html(limit=0):
-    ds = sorted(_load("designs.json"), key=lambda d: d["no"], reverse=True)
+    ds = sorted([d for d in _load("designs.json") if not d.get("archived")], key=lambda d: d["no"], reverse=True)
     if not ds:
         return ""
     if limit:  # トップページ：最新1点を大きく、ほかは小さな画像だけ
@@ -561,8 +564,7 @@ def designs_html(limit=0):
     return (design_feature(ds[0]) + f'<h2 class="gallery-title">これまでのデザイン案 <span class="muted small">{len(ds) - 1}点</span></h2>'
             '<div class="filters" data-filters=".design-card" role="group" aria-label="雰囲気で絞り込む">'
             '<button type="button" data-value="all" aria-pressed="true">すべて</button>'
-            '<button type="button" data-value="かわいい" aria-pressed="false">かわいい</button>'
-            '<button type="button" data-value="かっこいい" aria-pressed="false">かっこいい</button></div>'
+            + "".join(f'<button type="button" data-value="{m}" aria-pressed="false">{m}</button>' for m in DESIGN_MOODS) + '</div>'
             f'<div class="gallery">{"".join(tiles)}</div>')
 
 
@@ -624,7 +626,7 @@ def updates_html():
     log = {}
     def add(d, text):
         log.setdefault(d, []).append(text)
-    for d in _load("designs.json"):
+    for d in [x for x in _load("designs.json") if not x.get("archived")]:
         add(d["date"], f'Tシャツ案 No.{d["no"]:03d}「{esc(d["title"])}」')
     for a in _load("animations.json"):
         if (ROOT / "assets" / "anim" / a["video"]).exists():
@@ -674,7 +676,7 @@ def dust_shop_html():
 
 def gallery_html():
     """デザイン案・アニメーション・AIアートをまとめたギャラリー"""
-    ds = sorted(_load("designs.json"), key=lambda d: d["no"], reverse=True)
+    ds = sorted([d for d in _load("designs.json") if not d.get("archived")], key=lambda d: d["no"], reverse=True)
     al = sorted([a for a in _load("animations.json") if (ROOT / "assets" / "anim" / a["video"]).exists()],
                 key=lambda a: a["no"], reverse=True)
     ar = sorted([a for a in _load("art.json") if (ROOT / "assets" / "img" / a["image"]).exists()],
