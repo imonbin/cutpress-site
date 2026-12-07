@@ -464,6 +464,10 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "journal").mkdir(parents=True)
     shutil.copytree(ROOT / "assets", DIST / "assets")
+    for name in ("favicon.ico", "site.webmanifest"):
+        src = ROOT / "assets" / "brand" / name if name == "favicon.ico" else ROOT / name
+        if src.exists():
+            shutil.copy(src, DIST / name)
     # 注文ページが読むデータ
     (DIST / "data").mkdir()
     for name in ("pricing.json", "printify_variants.json"):
@@ -477,6 +481,11 @@ def build():
     top = top.replace("<!--EVENTS-->", events_html(4))
     top = top.replace("<!--JOURNAL-->", journal_cards(arts[:3]))
     top = top.replace("<!--DESIGNS3-->", designs_html(3))
+    bf = ROOT / "data" / "banners.json"
+    banners = [b for b in (json.loads(bf.read_text(encoding="utf-8")) if bf.exists() else []) if (ROOT / "assets" / "img" / b["image"]).exists()]
+    banners.sort(key=lambda b: b["no"], reverse=True)
+    top = top.replace("<!--BANNER_FIRST-->", banners[0]["image"] if banners else "hero.jpg")
+    top = top.replace("<!--BANNERS_JSON-->", json.dumps([{"image": b["image"]} for b in banners]))
     top = top.replace("<!--UPDATED-->", f"{TODAY:%Y.%m.%d} 更新")
     (DIST / "index.html").write_text(top, encoding="utf-8")
 

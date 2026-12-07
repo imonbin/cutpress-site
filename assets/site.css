@@ -14,7 +14,7 @@ img{max-width:100%}
 /* header */
 .site-header{border-bottom:1px solid #D9D5CA}
 .header-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-top:16px;padding-bottom:16px}
-.logo{text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.logo{text-decoration:none;display:flex;align-items:center;gap:10px}.logo-img{height:30px;width:auto;display:block}.footer-logo img{height:36px;width:auto;display:block}
 .logo-en{font-size:22px;font-weight:700;letter-spacing:.02em}
 .logo-ja{font-size:13px;color:#55524B}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;font-size:14px}
