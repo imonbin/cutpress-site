@@ -505,6 +505,28 @@ def fill_tokens(text, arts):
     return text
 
 
+SITE = "https://cutpress.net"
+
+
+def seo_files():
+    """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る"""
+    urls = []
+    for f in sorted(list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html"))):
+        rel = f.relative_to(DIST).as_posix()
+        html = f.read_text(encoding="utf-8")
+        if 'http-equiv="refresh"' in html or 'name="robots" content="noindex' in html:
+            continue
+        loc = SITE + "/" + ("" if rel == "index.html" else rel)
+        if 'rel="canonical"' not in html:
+            html = html.replace("</head>", f'<link rel="canonical" href="{loc}">\n<meta property="og:url" content="{loc}">\n</head>', 1)
+            f.write_text(html, encoding="utf-8")
+        pri = "1.0" if rel == "index.html" else "0.8" if "/" not in rel else "0.6"
+        urls.append(f"<url><loc>{loc}</loc><lastmod>{TODAY:%Y-%m-%d}</lastmod><priority>{pri}</priority></url>")
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + "\n".join(urls) + "\n</urlset>\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -575,6 +597,7 @@ def build():
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=journal/index.html">'
         '<a href="journal/index.html">読みもの一覧へ</a>', encoding="utf-8")
 
+    seo_files()
     print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")
 
 

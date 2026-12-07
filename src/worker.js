@@ -33,6 +33,10 @@ export default {
     if (url.pathname === "/api/order-status") return handleStatus(request, env, url);
     if (url.pathname.startsWith("/img/")) return handleImage(request, env, url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env, url);
+    // http で来たら https へ
+    if (url.protocol === "http:" && /cutpress\.net$/.test(url.hostname)) {
+      return Response.redirect("https://" + url.hostname.replace(/^www\./, "").replace("cuttpress", "cutpress") + url.pathname + url.search, 301);
+    }
     // 打ち間違いで買ったドメイン（cuttpress.net）からは正しいドメインへ
     if (/(^|\.)cuttpress\.net$/.test(url.hostname)) {
       return Response.redirect("https://cutpress.net" + url.pathname + url.search, 301);
