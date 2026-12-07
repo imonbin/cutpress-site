@@ -108,3 +108,8 @@
 
 .play-btn{display:inline-block;background:#C2553A;color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;white-space:nowrap}
 .strudel-row:hover .play-btn{background:#A8432B}
+
+.strudel-track{flex-wrap:wrap}
+.st-player{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.st-player audio{flex:1 1 260px;min-width:0;height:44px}
+.st-player .play-btn{background:transparent;border:1px solid #C2553A;color:#F2EFE8;font-size:13px;padding:9px 16px;text-decoration:none}

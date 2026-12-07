@@ -837,13 +837,17 @@ def strudel_html():
     def row(t):
         inner = (f'<span class="row-key">{esc(t.get("bpm", ""))}</span><span class="row-main"><strong>{esc(t["title"])}</strong>'
                  f'<span class="muted">{esc(t.get("note", ""))}</span></span>')
+        if t.get("audio") and (ROOT / "assets" / "audio" / t["audio"]).exists():
+            link = (f'<a class="play-btn" href="{esc(t["url"])}" target="_blank" rel="noopener">Strudel でコードを見る</a>' if t.get("url") else "")
+            return (f'<div class="row strudel-track">{inner}<div class="st-player">'
+                    f'<audio controls preload="none" src="assets/audio/{esc(t["audio"])}"></audio>{link}</div></div>')
         if t.get("url"):
             return (f'<a class="row strudel-row" href="{esc(t["url"])}" target="_blank" rel="noopener">{inner}'
                     '<span class="row-side"><span class="play-btn">▶ 聴く</span></span></a>')
         return f'<div class="row">{inner}<span class="row-side">まもなく公開</span></div>'
     rows = "".join(row(t) for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
     return ('<h3 id="strudel">Strudel で作った曲</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
-            '「▶ 聴く」を押すと Strudel が開きます。開いた画面の右上の ▶（play）を押すと、その場で鳴ります。iPhone でも聴けます（音が出ないときはマナーモードを切ってください）。</p>'
+            '▶ を押すと、このページでそのまま聴けます。「Strudel でコードを見る」を押すと、曲のコードを Strudel で開けます。</p>'
             f'<div class="rows">{rows}</div>')
 
 
