@@ -54,13 +54,58 @@ def inline(s, prefix=""):
         text, url = m.group(1), m.group(2)
         if not re.match(r"^(https?:|mailto:|#|/)", url):
             url = prefix + url
+        if url.startswith("http"):
+            return f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
         return f'<a href="{url}">{text}</a>'
 
     return re.sub(r"\[(.+?)\]\(([^)\s]+)\)", link, s)
 
 
+def _src(url, prefix):
+    """画像の場所。ファイル名だけなら assets/img/ の中とみなす"""
+    if re.match(r"^(https?:|/)", url):
+        return url
+    return prefix + ("assets/img/" + url if "/" not in url else url)
+
+
+def embed_html(kind, arg, prefix):
+    """[[youtube:ID]] [[game:slug]] [[affiliate:名前|URL|説明|画像]] [[gallery]]"""
+    parts = [x.strip() for x in arg.split("|")]
+    if kind == "youtube":
+        vid = re.sub(r"^.*(?:v=|youtu\.be/|shorts/)", "", parts[0]).split("&")[0]
+        return (f'<figure class="embed"><div class="embed-16x9"><iframe src="https://www.youtube-nocookie.com/embed/{esc(vid)}" '
+                f'title="YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+                + (f'<figcaption>{inline(parts[1], prefix)}</figcaption>' if len(parts) > 1 else "") + '</figure>')
+    if kind == "game":
+        g = next((x for x in _load("games.json") if x["slug"] == parts[0]), None)
+        if not g:
+            return ""
+        return (f'<a class="game-card" href="{prefix}games/{esc(g["slug"])}.html">'
+                f'<img src="{prefix}games/{esc(g["slug"])}/{esc(g.get("thumb", "thumb.jpg"))}" alt="" loading="lazy">'
+                f'<span><small>ブラウザで遊べるゲーム</small><strong>{esc(g["title"])}</strong><span class="muted">{esc(g.get("summary", ""))}</span>'
+                f'<span class="game-play">▶ 遊ぶ</span></span></a>')
+    if kind == "affiliate":
+        name, url = parts[0], parts[1] if len(parts) > 1 else ""
+        note = parts[2] if len(parts) > 2 else ""
+        img = parts[3] if len(parts) > 3 else ""
+        if not url.startswith("http"):
+            return ""
+        return (f'<aside class="aff"><span class="aff-pr">PR</span>'
+                + (f'<img src="{esc(_src(img, prefix))}" alt="" loading="lazy">' if img else "")
+                + f'<span class="aff-body"><strong>{esc(name)}</strong>'
+                + (f'<span class="muted">{inline(note, prefix)}</span>' if note else "")
+                + f'<a class="btn btn-primary btn-sm" href="{esc(url)}" target="_blank" rel="sponsored noopener">詳しく見る</a></span></aside>')
+    if kind == "gallery":
+        n = int(parts[0]) if parts[0].isdigit() else 6
+        items = []
+        for a in sorted(_load("art.json"), key=lambda a: a["no"], reverse=True)[:n]:
+            items.append(f'<a href="{prefix}gallery.html"><img src="{prefix}assets/img/{esc(a["image"])}" alt="{esc(a["title"])}" loading="lazy"></a>')
+        return f'<div class="post-strip">{"".join(items)}</div>'
+    return ""
+
+
 def md_to_html(md, prefix=""):
-    out, para, items = [], [], []
+    out, para, items, quote = [], [], [], []
 
     def flush():
         if para:
@@ -69,11 +114,40 @@ def md_to_html(md, prefix=""):
         if items:
             out.append("<ul>" + "".join(f"<li>{inline(i, prefix)}</li>" for i in items) + "</ul>")
             items.clear()
+        if quote:
+            out.append(f"<blockquote><p>{inline(' '.join(quote), prefix)}</p></blockquote>")
+            quote.clear()
 
+    raw = None
     for line in md.splitlines():
         t = line.strip()
+        if raw is not None:  # [[ad]] 〜 [[/ad]] の間は、ASPの広告コードをそのまま貼る
+            if t == "[[/ad]]":
+                out.append('<aside class="aff aff-raw"><span class="aff-pr">PR</span><div>' + "\n".join(raw) + "</div></aside>")
+                raw = None
+            else:
+                raw.append(line)
+            continue
+        if t == "[[ad]]":
+            flush(); raw = []
+            continue
+        m_img = re.match(r"^!\[(.*?)\]\(([^)\s]+)\)$", t)
+        m_emb = re.match(r"^\[\[(youtube|game|affiliate|gallery)(?::(.*))?\]\]$", t)
         if not t:
             flush()
+        elif m_img:
+            flush()
+            alt = m_img.group(1)
+            out.append(f'<figure><img src="{esc(_src(m_img.group(2), prefix))}" alt="{esc(alt)}" loading="lazy">'
+                       + (f"<figcaption>{inline(alt, prefix)}</figcaption>" if alt else "") + "</figure>")
+        elif m_emb:
+            flush(); out.append(embed_html(m_emb.group(1), m_emb.group(2) or "", prefix))
+        elif t == "---":
+            flush(); out.append("<hr>")
+        elif t.startswith("> "):
+            if para or items:
+                flush()
+            quote.append(t[2:])
         elif t.startswith("### "):
             flush(); out.append(f"<h3>{inline(t[4:], prefix)}</h3>")
         elif t.startswith("## "):
@@ -83,7 +157,7 @@ def md_to_html(md, prefix=""):
                 out.append(f"<p>{inline(' '.join(para), prefix)}</p>"); para.clear()
             items.append(t[2:])
         else:
-            if items:
+            if items or quote:
                 flush()
             para.append(t)
     flush()
@@ -108,6 +182,7 @@ def load_articles():
         if meta.get("draft", "").lower() == "true":
             continue
         meta["slug"], meta["body"] = p.stem, body.strip()
+        meta["pr"] = meta.get("pr", "").lower() == "true" or "[[affiliate:" in body or "[[ad]]" in body
         arts.append(meta)
     arts.sort(key=lambda a: (a.get("date", ""), a["slug"]), reverse=True)
     return arts
@@ -120,20 +195,70 @@ def article_href(a, prefix=""):
     return f"{prefix}journal/{a['slug']}.html"
 
 
-def journal_cards(arts, prefix=""):
+BLOG_CATS = ["Tシャツ", "音楽", "アート", "ゲーム", "プリント", "AI", "ウェア"]
+
+
+def reading_min(a):
+    n = len(re.sub(r"\s|[#>*\-\[\]()!|]", "", a.get("body", "")))
+    return max(1, round(n / 500))
+
+
+def journal_cards(arts, prefix="", filt=False):
     cards = []
     for a in arts:
         date = a.get("date", "").replace("-", ".")
+        pr = '<span class="chip-pr">PR</span>' if a.get("pr") else ""
         cards.append(
-            f'<a href="{esc(article_href(a, prefix))}" style="text-decoration: none; display: block">\n'
-            f'<img src="{prefix}assets/img/{esc(a.get("image") or "note-print.jpg")}" alt="" '
-            f'style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; margin: 0 0 20px">\n'
-            f'<span style="display: block; font-size: 13px; color: {GRAY}; margin: 0 0 12px">{esc(a.get("category"))}　{esc(date)}</span>\n'
-            f'<span style="display: block; font-size: 19px; font-weight: 700; line-height: 1.6; margin: 0 0 8px">{esc(a.get("title"))}</span>\n'
-            f'<span style="display: block; color: {GRAY}">{esc(a.get("summary"))}</span>\n</a>'
-        )
-    return ('<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px 48px">\n'
-            + "\n".join(cards) + "\n</div>")
+            f'<a class="post-card" data-kind="{esc(a.get("category", ""))}" href="{esc(article_href(a, prefix))}">'
+            f'<span class="post-thumb"><img src="{_src("assets/img/" + (a.get("image") or "note-print.jpg"), prefix) if not (a.get("image") or "").startswith(("http", "/")) else esc(a["image"])}" alt="" loading="lazy"></span>'
+            f'<span class="post-meta"><span class="chip">{esc(a.get("category"))}</span>{pr}{esc(date)}</span>'
+            f'<span class="post-title">{esc(a.get("title"))}</span>'
+            f'<span class="post-sum">{esc(a.get("summary"))}</span></a>')
+    return f'<div class="post-grid">{"".join(cards)}</div>'
+
+
+def blog_index_html(arts, prefix=""):
+    if not arts:
+        return ""
+    f = arts[0]
+    img = f.get("image") or "note-print.jpg"
+    feat = (f'<a class="post-feature" href="{esc(article_href(f, prefix))}">'
+            f'<img src="{esc(img if img.startswith(("http", "/")) else prefix + "assets/img/" + img)}" alt="">'
+            f'<span class="post-feature-body"><span class="post-meta"><span class="chip">{esc(f.get("category"))}</span>最新　{esc(f.get("date", "").replace("-", "."))}</span>'
+            f'<span class="post-title">{esc(f.get("title"))}</span><span class="post-sum">{esc(f.get("summary"))}</span>'
+            f'<span class="post-more">読む →</span></span></a>')
+    cats = [c for c in BLOG_CATS if any(a.get("category") == c for a in arts)]
+    others = sorted({a.get("category", "") for a in arts} - set(cats) - {""})
+    btns = '<button type="button" data-value="all" aria-pressed="true">すべて</button>' + "".join(
+        f'<button type="button" data-value="{esc(c)}" aria-pressed="false">{esc(c)}</button>' for c in cats + others)
+    return (feat + f'<div class="filters" data-filters=".post-grid .post-card" role="group" aria-label="カテゴリで絞り込む">{btns}</div>'
+            + journal_cards(arts[1:], prefix))
+
+
+def games_html(prefix=""):
+    gs = sorted(_load("games.json"), key=lambda g: g.get("date", ""), reverse=True)
+    if not gs:
+        return '<p class="muted">準備中です。</p>'
+    cards = "".join(
+        f'<a class="post-card" href="{prefix}games/{esc(g["slug"])}.html"><span class="post-thumb">'
+        f'<img src="{prefix}games/{esc(g["slug"])}/{esc(g.get("thumb", "thumb.jpg"))}" alt="" loading="lazy"></span>'
+        f'<span class="post-meta"><span class="chip">{esc(g.get("genre", "ゲーム"))}</span>{esc(g.get("date", "").replace("-", "."))}</span>'
+        f'<span class="post-title">{esc(g["title"])}</span><span class="post-sum">{esc(g.get("summary", ""))}</span></a>' for g in gs)
+    return f'<div class="post-grid">{cards}</div>'
+
+
+def game_page(g):
+    slug = esc(g["slug"])
+    body = (f'<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../games.html">ゲーム</a>　/　{esc(g.get("genre", ""))}</p>'
+            f'<h1>{esc(g["title"])}</h1><p class="lead">{esc(g.get("summary", ""))}</p></div></section>'
+            f'<section class="section"><div class="wrap">'
+            f'<div class="game-frame"><iframe id="game" src="{slug}/index.html" title="{esc(g["title"])}" allow="fullscreen; autoplay; gamepad"></iframe></div>'
+            f'<div class="actions"><a class="btn btn-primary" href="{slug}/index.html" target="_blank" rel="noopener">全画面で遊ぶ</a>'
+            f'<a href="../games.html">ほかのゲーム</a></div>'
+            + (f'<div class="prose">{md_to_html(g["about"], "../")}</div>' if g.get("about") else "")
+            + '<p class="muted small">Duststudio が AI（Claude）と一緒に作った、ブラウザで遊べるゲームです。スマホでも遊べます。音が出るものがあります。</p>'
+            '</div></section>')
+    return page(g["title"], g.get("summary", ""), body, prefix="../")
 
 
 # ---------- イベント ----------
@@ -470,7 +595,7 @@ SCHEDULE = [  # (名前, 曜日 None=毎日 / 6=日曜, 時, 分, ページ, 説
     ("Tシャツ案", None, 7, 37, "designs.html", "カッティング向けのデザイン案を1つ足します"),
     ("アニメーション", None, 8, 23, "animations.html", "Remotion で作った動画を1本足します"),
     ("AIアート", None, 9, 53, "gallery.html", "AIアートを1枚足します"),
-    ("読みもの", 6, 20, 13, "journal/index.html", "毎週日曜に下書きを作り、確認してから公開します"),
+    ("ブログ", 6, 20, 13, "journal/index.html", "毎週日曜に下書きを作り、確認してから公開します"),
 ]
 
 
@@ -510,7 +635,7 @@ def updates_html():
         add(d, f"トップのバナーを{n}枚追加")
     for a in load_articles():
         if a.get("date") and not a.get("url"):
-            add(a["date"], f'読みもの「{esc(a.get("title", ""))}」')
+            add(a["date"], f'ブログ「{esc(a.get("title", ""))}」')
     days = sorted(log, reverse=True)[:14]
     items = []
     for d in days:
@@ -616,6 +741,8 @@ def fill_tokens(text, arts):
         text = text.replace("<!--UPDATES-->", updates_html())
     if "<!--DUST_SHOP-->" in text:
         text = text.replace("<!--DUST_SHOP-->", dust_shop_html())
+    if "<!--GAMES-->" in text:
+        text = text.replace("<!--GAMES-->", games_html())
     if "<!--GALLERY-->" in text:
         text = text.replace("<!--GALLERY-->", gallery_html())
     if "<!--ANIMS-->" in text:
@@ -693,32 +820,57 @@ def build():
     for w in WEAR:
         (DIST / f"wear-{w['code'].lower()}.html").write_text(wear_page(w), encoding="utf-8")
 
-    # 読みもの
-    for a in arts:
+    # ブログ（読みもの）
+    for i, a in enumerate(arts):
         if a.get("url"):
             continue
         date = a.get("date", "").replace("-", ".")
-        content = (f'<section class="page-hero"><div class="wrap narrow">'
-                   f'<p class="eyebrow"><a href="index.html">読みもの</a>　/　{esc(a.get("category"))}　{esc(date)}</p>'
-                   f'<h1>{esc(a.get("title"))}</h1><p class="lead">{esc(a.get("summary"))}</p></div></section>\n'
-                   f'<section class="section"><div class="wrap"><div class="prose">'
-                   f'<img src="../assets/img/{esc(a.get("image") or "note-print.jpg")}" alt="">\n'
-                   + md_to_html(a["body"], prefix="../")
+        img = a.get("image") or "note-print.jpg"
+        img = img if img.startswith(("http", "/")) else "../assets/img/" + img
+        body_html = md_to_html(a["body"], prefix="../")
+        has_pr = a.get("pr") or 'class="aff"' in body_html or 'rel="sponsored' in body_html
+        related = [r for r in arts if r is not a and r.get("category") == a.get("category") and not r.get("url")][:3]
+        if len(related) < 3:
+            related += [r for r in arts if r is not a and r not in related and not r.get("url")][:3 - len(related)]
+        newer = next((r for r in reversed(arts[:i]) if not r.get("url")), None)
+        older = next((r for r in arts[i + 1:] if not r.get("url")), None)
+        nav = '<nav class="post-nav">' + (
+            f'<a href="{esc(older["slug"])}.html"><small>← 前の記事</small>{esc(older.get("title"))}</a>' if older else "<span></span>") + (
+            f'<a class="next" href="{esc(newer["slug"])}.html"><small>次の記事 →</small>{esc(newer.get("title"))}</a>' if newer else "<span></span>") + '</nav>'
+        content = (f'<article class="post"><header class="post-head"><div class="wrap narrow">'
+                   f'<p class="post-meta"><a href="index.html">ブログ</a>　<span class="chip">{esc(a.get("category"))}</span>'
+                   + ('<span class="chip-pr">PR</span>' if has_pr else "")
+                   + f'{esc(date)}　約{reading_min(a)}分で読めます</p>'
+                   f'<h1>{esc(a.get("title"))}</h1><p class="lead">{esc(a.get("summary"))}</p></div></header>'
+                   f'<div class="wrap"><img class="post-hero" src="{esc(img)}" alt=""></div>'
+                   f'<section class="section"><div class="wrap"><div class="prose post-body">'
+                   + ('<p class="pr-note">この記事には広告（アフィリエイトリンク）が含まれます。リンクから購入されると、カットプレスに紹介料が入ることがあります。</p>' if has_pr else "")
+                   + body_html
                    + '\n<div class="actions"><a class="btn btn-primary" href="../contact.html">制作について相談する</a>'
-                     '<a href="../studio.html">合成スタジオで重ねてみる</a></div></div></div></section>')
+                     '<a href="../gallery.html">ギャラリーを見る</a></div>'
+                   + nav + '</div>'
+                   + ('<h2 class="related-title">関連する記事</h2>' + journal_cards(related, prefix="../") if related else "")
+                   + '</div></section></article>')
         (DIST / "journal" / f"{a['slug']}.html").write_text(
             page(a.get("title"), a.get("summary"), content, prefix="../"), encoding="utf-8")
 
-    listing = ('<section class="page-hero"><div class="wrap"><p class="eyebrow">読みもの</p>'
+    listing = ('<section class="page-hero"><div class="wrap"><p class="eyebrow">ブログ</p>'
                '<h1>もっと知ると、もっと楽しい。</h1>'
-               '<p class="lead">カッティング圧着プリントの基本から、AIやデザイン、音楽の話まで。</p></div></section>\n'
-               '<section class="section"><div class="wrap">' + journal_cards(arts, prefix="../") + '</div></section>')
+               '<p class="lead">Tシャツの楽しみ方、テクノやエレクトロ、IDMとイベントの話、イラストやアート、ゲームまで。CUTPRESS と Duststudio のブログです。</p></div></section>\n'
+               '<section class="section"><div class="wrap">' + blog_index_html(arts, prefix="../") + '</div></section>')
     (DIST / "journal" / "index.html").write_text(
-        page("読みもの", "CUTPRESSの読みもの一覧", listing, prefix="../"), encoding="utf-8")
+        page("ブログ", "CUTPRESSのブログ。Tシャツ、音楽、アート、ゲームの記事。", listing, prefix="../"), encoding="utf-8")
     # 旧URL（journal.html）からも開けるようにする
     (DIST / "journal.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=journal/index.html">'
-        '<a href="journal/index.html">読みもの一覧へ</a>', encoding="utf-8")
+        '<a href="journal/index.html">ブログへ</a>', encoding="utf-8")
+
+    # ゲーム
+    gdir = ROOT / "games"
+    if gdir.exists():
+        shutil.copytree(gdir, DIST / "games", dirs_exist_ok=True)
+        for g in _load("games.json"):
+            (DIST / "games" / f"{g['slug']}.html").write_text(game_page(g), encoding="utf-8")
 
     seo_files()
     print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")
