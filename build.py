@@ -605,6 +605,7 @@ SCHEDULE = [  # (名前, 曜日 None=毎日 / 6=日曜, 時, 分, ページ, 説
     ("イベント日程", None, 5, 47, "events.html", "fourth floor II の公式日程から書き写します"),
     ("料金の目安", None, 6, 13, "pricing.html", "SUZURI・Printify の価格を読み直します"),
     ("LINEスタンプ", None, 6, 43, "duststudio.html#line", "新しいスタンプを一覧に足します"),
+    ("新着（YouTube・BOOTH・Gumroad・本）", None, 6, 53, "duststudio.html#new", "全チャンネルの新しい動画と、新しく出した商品・本を集めます（夕方18:53にもう一度）"),
     ("トップのバナー", None, 7, 7, "index.html", "新しいバナーを1枚足します"),
     ("Tシャツ案", None, 7, 37, "designs.html", "カッティング向けのデザイン案を1つ足します"),
     ("アニメーション", None, 8, 23, "animations.html", "Remotion で作った動画を1本足します"),
@@ -650,6 +651,12 @@ def updates_html():
     for a in load_articles():
         if a.get("date") and not a.get("url"):
             add(a["date"], f'ブログ「{esc(a.get("title", ""))}」')
+    md = _media()
+    for key, label in (("youtube", "動画"), ("booth", "BOOTH"), ("gumroad", "Gumroad"), ("kindle", "本")):
+        for x in md.get(key, []):
+            d = x.get("date") or x.get("seen")
+            if d:
+                add(d, f'{label}「{esc(x.get("title", ""))}」')
     days = sorted(log, reverse=True)[:14]
     items = []
     for d in days:
@@ -764,6 +771,85 @@ def dust_shop_html():
     return '<div class="rows">' + "".join(rows) + '</div>' if rows else ""
 
 
+def _media():
+    f = ROOT / "data" / "media.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _shop_cards(items, kind, local=True, n=8):
+    out = []
+    for x in items[:n]:
+        t = x.get("thumb", "")
+        src = (f"assets/img/media/{t}" if local else t) if t else ""
+        img = f'<img src="{esc(src)}" alt="{esc(x["title"])}" loading="lazy">' if src else '<span class="mc-noimg">NO IMAGE</span>'
+        price = x.get("price")
+        if isinstance(price, int):
+            price = f"¥{price:,}"
+        side = " ／ ".join(v for v in (x.get("category", ""), price or "") if v)
+        out.append(f'<a class="mc" href="{esc(x["url"])}" target="_blank" rel="noopener"><span class="mc-img">{img}'
+                   f'<span class="mc-kind">{kind}</span></span><span class="mc-t">{esc(x["title"])}</span>'
+                   + (f'<span class="mc-s">{esc(side)}</span>' if side else "") + '</a>')
+    return '<div class="mc-grid">' + "".join(out) + '</div>'
+
+
+def media_youtube_html(n=12):
+    vs = _media().get("youtube", [])
+    if not vs:
+        return '<p class="muted small">新着動画は毎朝6:53に自動で集めます。</p>'
+    chans = []
+    for v in vs:
+        if v["channel"] not in chans:
+            chans.append(v["channel"])
+    chips = ('<div class="filters" data-filters="#yt .mc" role="group" aria-label="チャンネルで絞り込む">'
+             '<button type="button" data-value="all" aria-pressed="true">すべて</button>' + "".join(
+        f'<button type="button" data-value="{esc(c)}" aria-pressed="false">{esc(c)}</button>' for c in chans) + '</div>')
+    cards = []
+    for v in vs[:40]:
+        cards.append(f'<a class="mc yt" data-kind="{esc(v["channel"])}" href="{esc(v["url"])}" target="_blank" rel="noopener">'
+                     f'<span class="mc-img wide"><img src="{esc(v["thumb"])}" alt="{esc(v["title"])}" loading="lazy">'
+                     f'<span class="mc-kind">{"Shorts" if v.get("short") else "YouTube"}</span></span>'
+                     f'<span class="mc-t">{esc(v["title"])}</span><span class="mc-s">{esc(v["channel"])}　{v["date"].replace("-", ".")}</span></a>')
+    return chips + '<div class="mc-grid yt-grid" id="yt">' + "".join(cards) + '</div>'
+
+
+def media_new_html():
+    md = _media()
+    parts = []
+    if md.get("booth"):
+        parts.append('<h3>BOOTH の新作</h3>' + _shop_cards(md["booth"], "BOOTH"))
+    if md.get("kindle"):
+        parts.append('<h3>Kindle・Amazon の本（絵本・ぬり絵）</h3>' + _shop_cards(md["kindle"], "本", local=False))
+    if md.get("updated"):
+        parts.append(f'<p class="muted small">最終更新 {esc(md["updated"])}（毎日 6:53 と 18:53 に自動更新）</p>')
+    return "".join(parts)
+
+
+def strudel_html():
+    """Strudel で作った曲（data/strudel.json）。URLがあるものだけ出す"""
+    tr = [t for t in _load("strudel.json") if t.get("url")]
+    if not tr:
+        return ""
+    rows = "".join(
+        f'<a class="row" href="{esc(t["url"])}" target="_blank" rel="noopener"><span class="row-key">{esc(t.get("bpm", ""))}</span>'
+        f'<span class="row-main"><strong>{esc(t["title"])}</strong><span class="muted">{esc(t.get("note", ""))}</span></span>'
+        '<span class="row-side">▶ Strudelで聴く</span></a>' for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
+    return ('<h3 id="strudel">Strudel で作った曲</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
+            'リンクを開いて ▶（再生）を押すと、その場で鳴ります。iPhone でも聴けます（音が出ないときはマナーモードを切ってください）。</p>'
+            f'<div class="rows">{rows}</div>')
+
+
+def media_gumroad_html():
+    md, L = _media(), json.loads((ROOT / "data" / "owner_links.json").read_text(encoding="utf-8"))
+    url = L.get("gumroad", "")
+    head = ('<h3 id="gumroad">Ableton・Max for Live のインストゥルメント</h3>'
+            '<p class="muted">Shyko-ne の制作から生まれた、Ableton Live 用のインストゥルメントやラック、Max for Live デバイスを Gumroad で販売しています。</p>')
+    if md.get("gumroad"):
+        return head + _shop_cards(md["gumroad"], "Gumroad") + (f'<p><a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Gumroad のショップを見る</a></p>' if url else "")
+    if url:
+        return head + f'<div class="rows"><a class="row" href="{esc(url)}" target="_blank" rel="noopener"><span class="row-key">Gumroad</span><span class="row-main"><strong>Shyko-ne の Ableton / M4L ショップ</strong><span class="muted">インストゥルメント・ラック・Max for Live デバイス</span></span><span class="row-side">Gumroad</span></a></div>'
+    return ""
+
+
 def gallery_html():
     """デザイン案・アニメーション・AIアートをまとめたギャラリー"""
     ds = sorted([d for d in _load("designs.json") if not d.get("archived")], key=lambda d: d["no"], reverse=True)
@@ -856,6 +942,9 @@ def fill_tokens(text, arts):
         text = text.replace("<!--GALLERY-->", gallery_html())
     if "<!--ANIMS-->" in text:
         text = text.replace("<!--ANIMS-->", anims_html())
+    for tok, fn in (("<!--MEDIA_YT-->", media_youtube_html), ("<!--MEDIA_NEW-->", media_new_html), ("<!--MEDIA_GUMROAD-->", media_gumroad_html), ("<!--STRUDEL-->", strudel_html)):
+        if tok in text:
+            text = text.replace(tok, fn())
     if "<!--LINE_STICKERS-->" in text:
         text = text.replace("<!--LINE_STICKERS-->", line_html())
     if "<!--PRICING-->" in text:

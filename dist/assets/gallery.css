@@ -89,3 +89,19 @@
 .aff-raw{display:block;text-align:center}.aff-raw img{width:auto;height:auto;max-width:100%;background:none}
 .game-frame-tall{aspect-ratio:9/16;max-height:88vh;max-width:min(100%,calc(88vh*9/16));margin-left:auto;margin-right:auto}
 @media (max-width:760px){.game-frame-tall{aspect-ratio:9/16}}
+
+/* 新着カード（YouTube・BOOTH・Gumroad・本） */
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:12px 0 24px}
+.yt-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.mc{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.mc[hidden]{display:none}
+.mc-img{position:relative;display:block;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#E9E6DD}
+.mc-img.wide{aspect-ratio:16/9}
+.mc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+.mc:hover .mc-img img{transform:scale(1.04)}
+.mc-noimg{display:grid;place-items:center;height:100%;font-size:11px;letter-spacing:.1em;color:#8A877F}
+.mc-kind{position:absolute;left:6px;top:6px;background:rgba(20,20,20,.78);color:#fff;font-size:10px;letter-spacing:.08em;padding:3px 7px;border-radius:3px}
+.mc-t{font-size:14px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mc-s{font-size:12px;color:#77746C}
+.brand-dark .mc-img{background:#2A2B2D}.brand-dark .mc-s{color:#A9A69E}
+@media(max-width:600px){.mc-grid,.yt-grid{grid-template-columns:1fr 1fr;gap:12px}.mc-t{font-size:13px}}
