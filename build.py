@@ -462,6 +462,41 @@ def anims_html(limit=0):
             + f'<div class="gallery">{tiles}</div>')
 
 
+def gallery_html():
+    """デザイン案・アニメーション・AIアートをまとめたギャラリー"""
+    ds = sorted(_load("designs.json"), key=lambda d: d["no"], reverse=True)
+    al = sorted([a for a in _load("animations.json") if (ROOT / "assets" / "anim" / a["video"]).exists()],
+                key=lambda a: a["no"], reverse=True)
+    ar = sorted([a for a in _load("art.json") if (ROOT / "assets" / "img" / a["image"]).exists()],
+                key=lambda a: a["no"], reverse=True)
+    items = []
+    for d in ds:
+        items.append((d["date"], 0, d["no"],
+            f'<a class="g-tile" data-kind="Tシャツ案" href="assets/img/{esc(d["image"])}" data-lb '
+            f'data-title="Tシャツ案 No.{d["no"]:03d}　{esc(d["title"])}" data-note="{esc(d["note"])}" '
+            f'data-link="contact.html?design={d["no"]:03d}" data-link-text="このデザインで相談する">'
+            f'<img src="assets/img/{esc(d["image"])}" alt="{esc(d["title"])}（AI生成のTシャツ案）" loading="lazy">'
+            f'<span class="g-type">Tシャツ案</span><span class="g-cap">{esc(d["title"])}</span></a>'))
+    for a in al:
+        items.append((a["date"], 1, a["no"],
+            f'<a class="g-tile" data-kind="アニメーション" href="assets/anim/{esc(a["video"])}" data-lb data-video '
+            f'data-title="アニメーション No.{a["no"]:03d}　{esc(a["title"])}" data-note="{esc(a["note"])}">'
+            f'<video src="assets/anim/{esc(a["video"])}" poster="assets/anim/{esc(a["poster"])}" muted loop playsinline preload="none"></video>'
+            f'<span class="g-type">動画</span><span class="g-cap">{esc(a["title"])}</span></a>'))
+    for a in ar:
+        items.append((a["date"], 2, a["no"],
+            f'<a class="g-tile" data-kind="AIアート" href="assets/img/{esc(a["image"])}" data-lb '
+            f'data-title="AIアート No.{a["no"]:03d}　{esc(a["title"])}" data-note="{esc(a["note"])}">'
+            f'<img src="assets/img/{esc(a["image"])}" alt="{esc(a["title"])}（AIアート）" loading="lazy">'
+            f'<span class="g-type">AIアート</span><span class="g-cap">{esc(a["title"])}</span></a>'))
+    items.sort(key=lambda t: (t[0], t[2], -t[1]), reverse=True)
+    counts = {"Tシャツ案": len(ds), "アニメーション": len(al), "AIアート": len(ar)}
+    btns = f'<button type="button" data-value="all" aria-pressed="true">すべて <span class="muted">{len(items)}</span></button>' + "".join(
+        f'<button type="button" data-value="{k}" aria-pressed="false">{k} <span class="muted">{v}</span></button>' for k, v in counts.items())
+    return (f'<div class="filters" data-filters=".gallery-all .g-tile" role="group" aria-label="種類で絞り込む">{btns}</div>'
+            f'<div class="gallery gallery-all">{"".join(t[3] for t in items)}</div>')
+
+
 def line_html():
     f = ROOT / "data" / "line_stickers.json"
     sets = json.loads(f.read_text(encoding="utf-8")).get("sets", []) if f.exists() else []
@@ -495,6 +530,8 @@ def fill_tokens(text, arts):
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
     text = text.replace("<!--DESIGNS-->", designs_html())
+    if "<!--GALLERY-->" in text:
+        text = text.replace("<!--GALLERY-->", gallery_html())
     if "<!--ANIMS-->" in text:
         text = text.replace("<!--ANIMS-->", anims_html())
     if "<!--LINE_STICKERS-->" in text:
