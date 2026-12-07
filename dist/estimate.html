@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>概算の試算ツール｜CUTPRESS カットプレス</title>
-<meta name="description" content="Tシャツ制作の原価と目標の粗利率から、参考の販売価格を試算できます。実際の見積価格ではありません。">
-<meta property="og:title" content="概算の試算ツール｜CUTPRESS カットプレス">
-<meta property="og:description" content="Tシャツ制作の原価と目標の粗利率から、参考の販売価格を試算できます。実際の見積価格ではありません。">
+<title>かんたん見積もり｜CUTPRESS カットプレス</title>
+<meta name="description" content="枚数・アイテム・色数・大きさを選ぶだけで、カットプレスのカッティング圧着、SUZURI、Printify の3つの作り方の概算料金と届くまでの目安をすぐに比べられます。">
+<meta property="og:title" content="かんたん見積もり｜CUTPRESS カットプレス">
+<meta property="og:description" content="枚数・アイテム・色数・大きさを選ぶだけで、カットプレスのカッティング圧着、SUZURI、Printify の3つの作り方の概算料金と届くまでの目安をすぐに比べられます。">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="assets/site.css?v=20261207172154">
-<link rel="stylesheet" href="assets/gallery.css?v=20261207172154">
+<link rel="stylesheet" href="assets/site.css?v=20261207172511">
+<link rel="stylesheet" href="assets/gallery.css?v=20261207172511">
 <link rel="canonical" href="https://cutpress.net/estimate.html">
 <meta property="og:url" content="https://cutpress.net/estimate.html">
 </head>
@@ -41,35 +41,56 @@
 </header>
 <main>
 <section class="page-hero"><div class="wrap">
-<p class="eyebrow">概算の試算</p>
-<h1>料金の考え方を、見える化。</h1>
-<p class="lead">仮の原価を使って、販売価格の目安を計算するツールです。カットプレスの確定価格や料金表ではありません。数字はご自身の条件に書き換えて使ってください。</p>
+<p class="eyebrow">かんたん見積もり</p>
+<h1>選ぶだけで、すぐに概算。</h1>
+<p class="lead">枚数とアイテム、色の数と大きさを選ぶと、3つの作り方の概算をその場で比べられます。カットプレスが手作業で作るカッティング圧着と、SUZURI・Printify にカットプレスから発注する場合です。</p>
 </div></section>
-<section class="section"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start" data-estimate>
-<div class="form" style="flex:1 1 360px">
-<div class="field"><label for="e-qty">枚数</label><input id="e-qty" type="number" name="qty" value="10" min="1"></div>
-<div class="field"><label for="e-body">ウェアの原価　1枚あたり（円）</label><input id="e-body" type="number" name="bodyCost" value="800"></div>
-<div class="field"><label for="e-sheet">シートの材料費　1枚あたり（円）</label><input id="e-sheet" type="number" name="sheetCost" value="240"></div>
-<div class="field"><label for="e-labor">カットと圧着の作業費　1枚あたり（円）</label><input id="e-labor" type="number" name="laborCost" value="350"></div>
-<div class="field"><label for="e-setup">はじめの準備費（円）</label><input id="e-setup" type="number" name="setupCost" value="1600"></div>
-<div class="field"><label for="e-ship">梱包・送料など（円）</label><input id="e-ship" type="number" name="shipCost" value="800"></div>
-<div class="field"><label for="e-margin">目標の粗利率（%）</label><input id="e-margin" type="number" name="margin" value="35"></div>
-<div class="field"><label for="e-tax">消費税（%・参考）</label><input id="e-tax" type="number" name="tax" value="10"></div>
-<p class="muted small">最初に入っている数字は説明用の架空の値です。</p>
+<section class="section"><div class="wrap" data-quick-estimate>
+<div class="qe-form">
+<div class="field"><label for="q-qty">枚数</label><input id="q-qty" type="number" name="qty" value="10" min="1" max="999" inputmode="numeric"></div>
+<div class="field"><label for="q-wear">アイテム（カットプレスで作る場合）</label><select id="q-wear" name="wear"></select></div>
+<div class="field"><label for="q-colors">シートの色の数</label><select id="q-colors" name="colors"><option value="1">1色</option><option value="2">2色</option><option value="3">3色</option></select></div>
+<div class="field"><label for="q-size">大きさ</label><select id="q-size" name="size"></select></div>
+<div class="field"><label for="q-place">プリントする場所</label><select id="q-place" name="place"><option value="1">前だけ（または後ろだけ）</option><option value="2">前と後ろ</option></select></div>
+<div class="field"><label for="q-big">XXL以上のサイズの枚数</label><input id="q-big" type="number" name="big" value="0" min="0" inputmode="numeric"></div>
+<label class="check"><input type="checkbox" name="special"> ラメ・ホログラム・蓄光などの特殊シートを使う</label>
 </div>
-<div style="flex:1 1 320px;position:sticky;top:16px">
-<h2 style="font-size:22px;margin:0 0 16px">試算の結果</h2>
-<div class="result">
-<div><span>販売単価の目安（税抜）</span><strong data-out="unit">—</strong></div>
-<div><span>総額（税抜）</span><strong data-out="total">—</strong></div>
-<div><span>合計の原価</span><span data-out="cost">—</span></div>
-<div><span>粗利益の目安</span><span data-out="profit">—</span></div>
-<div><span>税込の総額（参考）</span><span data-out="withTax">—</span></div>
+<div class="qe-result">
+<div class="qe-cards">
+<article class="qe-card qe-main">
+<p class="qe-label">カットプレス</p><h2>カッティング圧着</h2>
+<p class="qe-price"><span data-o="cp-unit">—</span><small>1枚あたり（税込）</small></p>
+<p class="qe-total">合計 <strong data-o="cp-total">—</strong></p>
+<dl><dt>届くまで</dt><dd data-o="cp-days">—</dd><dt>向いているもの</dt><dd>1〜3色のはっきりしたデザイン。同じデザインを何枚も。</dd></dl>
+<div class="qe-owner"><p>原価 <b data-o="cp-cost">—</b>　利益 <b data-o="cp-profit">—</b>　粗利率 <b data-o="cp-rate">—</b></p><p class="small" data-o="cp-break"></p></div>
+<a class="btn btn-primary" data-o-href="cp-contact" href="contact.html">この内容で相談する</a>
+</article>
+<article class="qe-card">
+<p class="qe-label">SUZURI に発注</p><h2><select name="suzuri" aria-label="SUZURIのアイテム"></select></h2>
+<p class="qe-price"><span data-o="sz-unit">—</span><small>1枚あたり（税込）</small></p>
+<p class="qe-total">合計 <strong data-o="sz-total">—</strong> <span class="small muted">送料込み</span></p>
+<dl><dt>届くまで</dt><dd data-o="sz-days">—</dd><dt>向いているもの</dt><dd>写真やグラデーションなど色の多いデザイン。1枚から。プリントは1か所。</dd></dl>
+<div class="qe-owner"><p>仕入れ <b data-o="sz-cost">—</b>　利益 <b data-o="sz-profit">—</b>　粗利率 <b data-o="sz-rate">—</b></p></div>
+<a class="btn btn-line" href="buy.html">オンライン注文へ</a>
+</article>
+<article class="qe-card">
+<p class="qe-label">Printify に発注</p><h2><select name="printify" aria-label="Printifyのアイテム"></select></h2>
+<p class="qe-price"><span data-o="pf-unit">—</span><small>1枚あたり（税込）</small></p>
+<p class="qe-total">合計 <strong data-o="pf-total">—</strong> <span class="small muted">送料込み・概算</span></p>
+<dl><dt>届くまで</dt><dd data-o="pf-days">—</dd><dt>向いているもの</dt><dd>海外ブランドのボディで作りたいとき。1枚から。海外から届きます。</dd></dl>
+<div class="qe-owner"><p>仕入れ <b data-o="pf-cost">—</b>　利益 <b data-o="pf-profit">—</b>　粗利率 <b data-o="pf-rate">—</b></p></div>
+<a class="btn btn-line" href="buy.html">オンライン注文へ</a>
+</article>
 </div>
-<p class="muted small">実際の価格は、設備や失敗時のロスなども含めて決まります。</p>
-<div class="actions" style="margin-top:16px"><button type="button" class="btn btn-line" data-copy-estimate>この試算をコピー</button><a href="contact.html">制作の相談文を作る</a></div>
+<p class="muted small" data-o="note">表示はすべて概算です。デザインの細かさや色、ボディの色・サイズによって変わります。正式な金額は、デザインを見てからお知らせします。</p>
+<div class="actions"><button type="button" class="btn btn-line" data-qe-copy>この見積もりをコピー</button><a href="pricing.html">料金と納期の目安（一覧）</a></div>
+<details class="qe-owner-box"><summary>オーナー用：原価と利益を表示する</summary>
+<div class="field"><label for="q-markup">上乗せする利益（原価の %）</label><input id="q-markup" type="number" name="markup" min="0" max="300" step="5" inputmode="numeric"></div>
+<p class="small muted">開くと各カードに原価・利益・粗利率が出ます。ここで変えた割合は、この画面の計算だけに使います（サイトの価格表は data/estimate_config.json と pricing_config.json で決まります）。</p>
+</details>
 </div>
 </div></section>
+<script src="assets/estimate.js?v=20261207172511"></script>
 
 </main>
 <footer class="site-footer">
@@ -84,7 +105,7 @@
 <a href="wear.html">Printstarウェア</a>
 <a href="colors.html">123プレミアム色見本</a>
 <a href="studio.html">合成スタジオ</a>
-<a href="estimate.html">概算見積</a>
+<a href="estimate.html">かんたん見積もり</a>
 <a href="designs.html">今日のデザイン案</a>
 <a href="animations.html">アニメーション</a>
 <a href="gallery.html">ギャラリー</a>
@@ -124,7 +145,7 @@
 </div>
 </div>
 </footer>
-<script src="assets/site.js?v=20261207172154"></script>
-<script src="assets/gallery.js?v=20261207172154"></script>
+<script src="assets/site.js?v=20261207172511"></script>
+<script src="assets/gallery.js?v=20261207172511"></script>
 </body>
 </html>

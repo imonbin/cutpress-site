@@ -57,33 +57,6 @@
     });
   }
 
-  // ---------- 概算見積 ----------
-  var est = $('[data-estimate]');
-  if (est) {
-    var yen = function (n) { return isFinite(n) ? Math.round(n).toLocaleString('ja-JP') + '円' : '—'; };
-    var val = function (name) { var el = est.querySelector('[name="' + name + '"]'); var n = parseFloat(el && el.value); return isFinite(n) ? n : 0; };
-    var calc = function () {
-      var qty = Math.max(1, val('qty'));
-      var cost = (val('bodyCost') + val('sheetCost') + val('laborCost')) * qty + val('setupCost') + val('shipCost');
-      var m = Math.min(95, Math.max(0, val('margin'))) / 100;
-      var total = cost / (1 - m);
-      var r = {
-        unit: yen(total / qty), total: yen(total), cost: yen(cost), profit: yen(total - cost),
-        withTax: yen(total * (1 + val('tax') / 100))
-      };
-      Object.keys(r).forEach(function (k) { var el = $('[data-out="' + k + '"]'); if (el) el.textContent = r[k]; });
-      return r;
-    };
-    $$('input', est).forEach(function (i) { i.addEventListener('input', calc); });
-    calc();
-    var cbtn = $('[data-copy-estimate]');
-    if (cbtn) cbtn.addEventListener('click', function () {
-      var r = calc();
-      copyText('【CUTPRESS 概算の試算（参考）】\n枚数：' + val('qty') + '枚\n想定販売単価（税抜）：' + r.unit + '\n総額（税抜）：' + r.total +
-        '\n合計原価：' + r.cost + '\n想定粗利益：' + r.profit + '\n税込総額（参考）：' + r.withTax + '\n※仮の数値による試算です。');
-    });
-  }
-
   // ---------- 相談文 ----------
   var form = $('[data-inquiry]');
   if (form) {

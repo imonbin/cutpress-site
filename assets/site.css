@@ -185,3 +185,28 @@ a.row:hover .row-main strong{text-decoration:underline}
 .brand-dark a{color:#F5F3ED}
 .brand-dark .row{border-color:#3a3c3f}
 .brand-dark .row-side{color:#A9A59C}
+/* かんたん見積もり */
+[data-quick-estimate]{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:900px){[data-quick-estimate]{grid-template-columns:1fr}}
+.qe-form{position:sticky;top:16px}
+.qe-form .check{display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0}
+.qe-form .check input{width:auto;min-height:auto}
+.qe-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.qe-card{border:1px solid #D9D5CA;border-radius:8px;padding:20px;background:#FBFAF6;display:flex;flex-direction:column;gap:6px}
+.qe-card h2{font-size:17px;margin:0 0 4px;line-height:1.5}
+.qe-card h2 select{font-size:14px;font-weight:700;width:100%}
+.qe-main{background:#171819;color:#F5F3ED;border-color:#171819}
+.qe-main .muted,.qe-main dt{color:#A9A59C}
+.qe-label{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;color:#B4472A}
+.qe-price{margin:6px 0 0;font-size:34px;font-weight:700;line-height:1.2}
+.qe-price small{display:block;font-size:12px;font-weight:400;opacity:.7}
+.qe-total{margin:0 0 8px;font-size:15px}
+.qe-card dl{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0 16px;font-size:13px;line-height:1.6}
+.qe-card dd{margin:0}
+.qe-card .btn{margin-top:auto;align-self:flex-start}
+.qe-owner{display:none;border-top:1px dashed #B4472A;padding-top:8px;font-size:13px}
+.qe-owner p{margin:0 0 4px}
+.show-owner .qe-owner{display:block}
+.qe-owner-box{margin-top:32px;border-top:1px solid #D9D5CA;padding-top:16px}
+.qe-owner-box summary{cursor:pointer;font-size:14px;color:#6B675E}
+.qe-card dt{font-size:11px;font-weight:700;color:#6B675E;margin-top:8px}.qe-card .btn{white-space:nowrap}

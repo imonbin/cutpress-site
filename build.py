@@ -420,7 +420,7 @@ def wear_page(w):
 <p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　{esc(w.get('brand', 'Printstar'))} {esc(code)}</p>
 <h1>{esc(w['name'])}</h1>
 <p class="lead">{esc(w['copy'])}</p>
-<div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
+<div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="estimate.html?wear={esc(code)}">このウェアで見積もる</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
 </div>
 <img src="assets/img/{esc(img)}" alt="{esc(w.get('alt', ''))}">
 </div></section>
@@ -788,7 +788,7 @@ def build():
             shutil.copy(src, DIST / name)
     # 注文ページが読むデータ
     (DIST / "data").mkdir()
-    for name in ("pricing.json", "printify_variants.json"):
+    for name in ("pricing.json", "printify_variants.json", "estimate_config.json", "wear.json"):
         if (ROOT / "data" / name).exists():
             shutil.copy(ROOT / "data" / name, DIST / "data" / name)
 
