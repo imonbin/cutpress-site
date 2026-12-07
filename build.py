@@ -462,6 +462,26 @@ def anims_html(limit=0):
             + f'<div class="gallery">{tiles}</div>')
 
 
+def dust_shop_html():
+    """Duststudio の販売先。URLが入っているものだけ出す（data/owner_links.json）"""
+    f = ROOT / "data" / "owner_links.json"
+    L = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    rows = []
+    if L.get("booth"):
+        rows.append(f'<a class="row" href="{esc(L["booth"])}" target="_blank" rel="noopener"><span class="row-key">BOOTH</span>'
+                    '<span class="row-main"><strong>Duststudio の BOOTH ショップ</strong><span class="muted">Webアプリやデジタル商品を、買い切りで販売しています。</span></span>'
+                    '<span class="row-side">booth.pm</span></a>')
+    if L.get("kindle"):
+        rows.append(f'<a class="row" href="{esc(L["kindle"])}" target="_blank" rel="noopener"><span class="row-key">Kindle</span>'
+                    '<span class="row-main"><strong>ぬり絵の本</strong><span class="muted">Amazon Kindle で出している、大人も子どもも楽しめるぬり絵の本です。</span></span>'
+                    '<span class="row-side">Amazon</span></a>')
+    if L.get("bet_lab"):
+        rows.append(f'<a class="row" href="{esc(L["bet_lab"])}" target="_blank" rel="noopener"><span class="row-key">YouTube</span>'
+                    '<span class="row-main"><strong>ベット法検証ラボ</strong><span class="muted">いろいろなベット法（賭け方）を、データとシミュレーションで検証するチャンネルです。</span></span>'
+                    '<span class="row-side">@ベット法検証ラボ</span></a>')
+    return '<div class="rows">' + "".join(rows) + '</div>' if rows else ""
+
+
 def gallery_html():
     """デザイン案・アニメーション・AIアートをまとめたギャラリー"""
     ds = sorted(_load("designs.json"), key=lambda d: d["no"], reverse=True)
@@ -530,6 +550,8 @@ def fill_tokens(text, arts):
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
     text = text.replace("<!--DESIGNS-->", designs_html())
+    if "<!--DUST_SHOP-->" in text:
+        text = text.replace("<!--DUST_SHOP-->", dust_shop_html())
     if "<!--GALLERY-->" in text:
         text = text.replace("<!--GALLERY-->", gallery_html())
     if "<!--ANIMS-->" in text:

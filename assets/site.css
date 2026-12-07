@@ -174,3 +174,14 @@ a.row:hover .row-main strong{text-decoration:underline}
 .line-all summary{cursor:pointer;font-weight:700;margin:20px 0 12px}
 .line-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px}
 .line-grid img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
+/* Duststudio ページの枠 */
+.brand-panel{border:1px solid #D9D5CA;border-radius:8px;padding:clamp(24px,4vw,48px);background:#FBFAF6}
+.brand-panel h3{font-size:18px;margin:36px 0 12px}
+.brand-head{margin-bottom:24px}
+.brand-head h2{margin:4px 0 10px}
+.brand-label{margin:0;font-size:12px;font-weight:700;letter-spacing:.18em;color:#B4472A}
+.brand-dark{background:#171819;color:#F5F3ED;border-color:#171819}
+.brand-dark .muted{color:#A9A59C}
+.brand-dark a{color:#F5F3ED}
+.brand-dark .row{border-color:#3a3c3f}
+.brand-dark .row-side{color:#A9A59C}
