@@ -126,9 +126,9 @@ def booth():
     for i in ids[: CONF.get("max_items", 12)]:
         try:
             j = json.loads(get(f"https://booth.pm/ja/items/{i}.json"))
-            img = (j.get("images") or [{}])[0].get("resized") or (j.get("images") or [{}])[0].get("original") or ""
+            img = (j.get("images") or [{}])[0].get("original") or (j.get("images") or [{}])[0].get("resized") or ""
             items.append({
-                "id": i, "title": j.get("name", ""), "price": j.get("price", ""),
+                "id": i, "title": (j.get("name") or "").strip(), "price": j.get("price", ""),
                 "url": f"{shop}/items/{i}", "date": (j.get("published_at") or "")[:10],
                 "category": (j.get("category") or {}).get("name", ""),
                 "thumb": save_thumb(img, f"booth-{i}", referer="https://booth.pm/") if img else "",
