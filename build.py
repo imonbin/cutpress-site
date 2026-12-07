@@ -423,7 +423,7 @@ def wear_page(w):
 <p class="eyebrow"><a href="wear.html">ウェア一覧</a>　/　{esc(w.get('brand', 'Printstar'))} {esc(code)}</p>
 <h1>{esc(w['name'])}</h1>
 <p class="lead">{esc(w['copy'])}</p>
-<p class="wear-price">ウェア代 <b>{yen(body_price(w))}〜</b>（税込・目安）　＋　プリント代 <a href="catalog.html#prices">1枚 {yen(min(min(r) for r in print_prices()))}〜</a></p>
+<p class="wear-price">ウェア代 <b>{jyen(body_price(w))}〜</b>（税込・目安）　＋　プリント代 <a href="catalog.html#prices">1枚 {jyen(min(min(r) for r in print_prices()))}〜</a></p>
 <div class="actions"><a class="btn btn-primary" href="contact.html?wear={esc(code)}">このウェアで相談する</a><a href="estimate.html?wear={esc(code)}">このウェアで見積もる</a><a href="studio.html?wear={esc(code)}">合成スタジオで重ねてみる</a></div>
 </div>
 <img src="assets/img/{esc(img)}" alt="{esc(w.get('alt', ''))}">
@@ -455,16 +455,24 @@ def wear_page(w):
 
 
 def wear_list_html():
-    rows = []
+    PL = _price_list()
+    cards = []
     for w in WEAR:
         img = w.get("image") or "step-body.jpg"
-        rows.append(
-            f'<a class="row wear-row" data-kind="{esc(w["kind"])} {esc(w.get("brand", "Printstar"))}" href="wear-{esc(w["code"].lower())}.html" style="align-items:center">'
-            f'<img src="assets/img/{esc(img)}" alt="" style="flex:0 0 160px;width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:4px">'
-            f'<span class="row-key" style="flex:0 0 96px;font-weight:400" >{esc(w["tag"])}</span>'
-            f'<span class="row-main"><strong>{esc(w["name"])}</strong><span class="muted">{esc(w["copy"])}</span></span>'
-            f'<span class="row-side">{esc(w["code"])}　{esc(w["oz"])}</span></a>')
-    return '<div class="rows">\n' + "\n".join(rows) + "\n</div>"
+        brand = w.get("brand", "Printstar")
+        chips = [w.get("oz", "")]
+        if w.get("color_count"):
+            chips.append(f'{w["color_count"]}色')
+        cards.append(
+            f'<a class="wear-row wear-card" data-kind="{esc(w["kind"])} {esc(brand)}" href="wear-{esc(w["code"].lower())}.html">'
+            f'<span class="wc-img"><img src="assets/img/{esc(img)}" alt="{esc(w["name"])}" loading="lazy">'
+            f'<span class="wc-tag">{esc(w["tag"])}</span></span>'
+            f'<span class="wc-body"><span class="wc-code">{esc(brand)}　{esc(w["code"])}</span>'
+            f'<span class="wc-name">{esc(w["name"])}</span>'
+            f'<span class="wc-copy">{esc(w["copy"])}</span>'
+            f'<span class="wc-chips">{"".join(f"<i>{esc(c)}</i>" for c in chips if c)}<i>{esc(w["kind"])}</i></span>'
+            f'<span class="wc-price">ウェア代 <b>{jyen(body_price(w, PL))}</b>〜</span></span></a>')
+    return '<div class="wear-grid">\n' + "\n".join(cards) + "\n</div>"
 
 
 def wear_options():
@@ -659,7 +667,7 @@ def _price_list():
     return json.loads((ROOT / "data" / "price_list.json").read_text(encoding="utf-8"))
 
 
-def yen(n):
+def jyen(n):
     return f"{int(n):,}円"
 
 
@@ -698,15 +706,15 @@ def print_price_html():
     PP = print_prices(PL)
     rows = "".join(
         f"<tr><th><b>{esc(z['label'])}</b><small>{esc(z['area'])}<br>{esc(z['use'])}</small></th>"
-        + "".join(f"<td>{yen(p)}</td>" for p in PP[i]) + "</tr>" for i, z in enumerate(PL["sizes"]))
+        + "".join(f"<td>{jyen(p)}</td>" for p in PP[i]) + "</tr>" for i, z in enumerate(PL["sizes"]))
     ask = "".join(f"<li>{esc(a)}</li>" for a in PL["ask"])
-    ship = "、".join(("それ以上はお見積もり" if x.get("ask") else f"{x['max']}枚まで {yen(x['yen'])}") for x in PL["shipping"])
+    ship = "、".join(("それ以上はお見積もり" if x.get("ask") else f"{x['max']}枚まで {jyen(x['yen'])}") for x in PL["shipping"])
     return (f'<div class="table-wrap"><table class="price-table"><caption>プリント代（1色・1か所・1枚あたり・税込の目安）</caption>'
             f'<thead><tr><th>大きさ</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
             f'<ul class="price-notes"><li>同じデザインをまとめて作るほど、1枚あたりが安くなります。</li>'
             f'<li>2色目からは、1色ごとに上の金額の{int(PL["extra_color_rate"] * 100)}%を足します。</li>'
             f'<li>ラメ・ホログラム・蓄光などの特殊シートは、プリント代が{int(PL["special_rate"] * 100)}%増しになります。</li>'
-            f'<li>ウェア代は別です（カタログをご覧ください）。XXL以上は1枚 {yen(PL["big_size_add"])} 増しです。</li>'
+            f'<li>ウェア代は別です（カタログをご覧ください）。XXL以上は1枚 {jyen(PL["big_size_add"])} 増しです。</li>'
             f'<li>送料：{ship}。</li><li>{esc(PL["days"])}。</li></ul>'
             f'<div class="ask-box"><p><span class="ask-tag">ASK</span>次のものはデザインを見てからお見積もりします。</p><ul>{ask}</ul></div>')
 
@@ -731,7 +739,7 @@ def catalog_html():
                 f'<span class="cat-code">{esc(w["brand"])}　{esc(w["code"])}</span>'
                 f'<span class="cat-name">{esc(w["name"])}</span>'
                 f'<span class="cat-meta">{esc(w.get("sizes", ""))}　{w.get("color_count") or ""}{"色" if w.get("color_count") else ""}</span>'
-                f'<span class="cat-price">ウェア代 {yen(body_price(w, PL))}〜</span></a>')
+                f'<span class="cat-price">ウェア代 {jyen(body_price(w, PL))}〜</span></a>')
         out.append(f'<section class="cat-group"><h2>{esc(k)}</h2><div class="cat-grid">{"".join(cards)}</div></section>')
     return "".join(out)
 
