@@ -462,6 +462,68 @@ def anims_html(limit=0):
             + f'<div class="gallery">{tiles}</div>')
 
 
+SCHEDULE = [  # (名前, 曜日 None=毎日 / 6=日曜, 時, 分, ページ, 説明)
+    ("イベント日程", None, 5, 47, "events.html", "fourth floor II の公式日程から書き写します"),
+    ("料金の目安", None, 6, 13, "pricing.html", "SUZURI・Printify の価格を読み直します"),
+    ("LINEスタンプ", None, 6, 43, "duststudio.html#line", "新しいスタンプを一覧に足します"),
+    ("トップのバナー", None, 7, 7, "index.html", "新しいバナーを1枚足します"),
+    ("Tシャツ案", None, 7, 37, "designs.html", "カッティング向けのデザイン案を1つ足します"),
+    ("アニメーション", None, 8, 23, "animations.html", "Remotion で作った動画を1本足します"),
+    ("AIアート", None, 9, 53, "gallery.html", "AIアートを1枚足します"),
+    ("読みもの", 6, 20, 13, "journal/index.html", "毎週日曜に下書きを作り、確認してから公開します"),
+]
+
+
+def next_run(day, h, m, now):
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    while t <= now or (day is not None and t.weekday() != day):
+        t += timedelta(days=1)
+    return t
+
+
+def updates_html():
+    """お知らせページ：更新の予定と、自動更新の記録"""
+    now = datetime.now(JST)
+    wd = "月火水木金土日"
+    rows = []
+    for name, day, h, m, href, note in SCHEDULE:
+        nx = next_run(day, h, m, now)
+        when = ("毎週日曜" if day == 6 else "毎日") + f" {h}:{m:02d}"
+        rows.append(f'<a class="row sched" href="{href}" data-day="{"" if day is None else day}" data-h="{h}" data-m="{m}">'
+                    f'<span class="row-key">{when}</span><span class="row-main"><strong>{name}</strong><span class="muted">{note}</span></span>'
+                    f'<span class="row-side">次回 <b class="next">{nx.month}/{nx.day}（{wd[nx.weekday()]}）{h}:{m:02d}</b></span></a>')
+    # 自動更新の記録（日付ごと）
+    log = {}
+    def add(d, text):
+        log.setdefault(d, []).append(text)
+    for d in _load("designs.json"):
+        add(d["date"], f'Tシャツ案 No.{d["no"]:03d}「{esc(d["title"])}」')
+    for a in _load("animations.json"):
+        if (ROOT / "assets" / "anim" / a["video"]).exists():
+            add(a["date"], f'アニメーション No.{a["no"]:03d}「{esc(a["title"])}」')
+    for a in _load("art.json"):
+        if (ROOT / "assets" / "img" / a["image"]).exists():
+            add(a["date"], f'AIアート No.{a["no"]:03d}「{esc(a["title"])}」')
+    bn = [b for b in _load("banners.json") if (ROOT / "assets" / "img" / b["image"]).exists()]
+    for d in sorted({b["date"] for b in bn}):
+        n = sum(1 for b in bn if b["date"] == d)
+        add(d, f"トップのバナーを{n}枚追加")
+    for a in load_articles():
+        if a.get("date") and not a.get("url"):
+            add(a["date"], f'読みもの「{esc(a.get("title", ""))}」')
+    days = sorted(log, reverse=True)[:14]
+    items = []
+    for d in days:
+        es = log[d]
+        shown = "、".join(es[:6]) + (f" ほか{len(es) - 6}件" if len(es) > 6 else "")
+        items.append(f'<div class="row"><span class="row-key">{d.replace("-", ".")}</span>'
+                     f'<span class="row-main"><strong>{len(es)}件を追加</strong><span class="muted">{shown}</span></span></div>')
+    return ('<h2>次の更新</h2><p class="muted">サイトの一部は、決まった時間に自動で更新しています（日本時間）。</p>'
+            f'<div class="rows">{"".join(rows)}</div>'
+            '<h2 style="margin-top:56px">自動更新の記録</h2><p class="muted">直近14日分です。作品はすべて <a href="gallery.html">ギャラリー</a> で見られます。</p>'
+            f'<div class="rows">{"".join(items)}</div>')
+
+
 def dust_shop_html():
     """Duststudio の販売先。URLが入っているものだけ出す（data/owner_links.json）"""
     f = ROOT / "data" / "owner_links.json"
@@ -550,6 +612,8 @@ def fill_tokens(text, arts):
     text = text.replace("<!--WEAR_LIST-->", wear_list_html())
     text = text.replace("<!--WEAR_OPTIONS-->", wear_options())
     text = text.replace("<!--DESIGNS-->", designs_html())
+    if "<!--UPDATES-->" in text:
+        text = text.replace("<!--UPDATES-->", updates_html())
     if "<!--DUST_SHOP-->" in text:
         text = text.replace("<!--DUST_SHOP-->", dust_shop_html())
     if "<!--GALLERY-->" in text:

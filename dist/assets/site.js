@@ -249,3 +249,19 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
   }
 })();
+// お知らせ：次回の更新時刻を、見ている時点で計算し直す
+(function () {
+  var rows = document.querySelectorAll('.sched');
+  if (!rows.length) return;
+  var wd = '日月火水木金土';
+  var now = new Date(Date.now() + 9 * 3600 * 1000); // 日本時間をUTCの値として扱う
+  rows.forEach(function (r) {
+    var day = r.getAttribute('data-day'), h = +r.getAttribute('data-h'), m = +r.getAttribute('data-m');
+    var t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h, m));
+    // build.py の曜日は 月=0 … 日=6。JS は 日=0
+    var jsDay = day === '' ? null : (+day + 1) % 7;
+    while (t <= now || (jsDay !== null && t.getUTCDay() !== jsDay)) t = new Date(t.getTime() + 86400000);
+    var el = r.querySelector('.next');
+    if (el) el.textContent = (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + '（' + wd[t.getUTCDay()] + '）' + h + ':' + (m < 10 ? '0' : '') + m;
+  });
+})();
