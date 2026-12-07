@@ -826,13 +826,16 @@ def media_new_html():
 
 def strudel_html():
     """Strudel で作った曲（data/strudel.json）。URLがあるものだけ出す"""
-    tr = [t for t in _load("strudel.json") if t.get("url")]
+    tr = _load("strudel.json")
     if not tr:
         return ""
-    rows = "".join(
-        f'<a class="row" href="{esc(t["url"])}" target="_blank" rel="noopener"><span class="row-key">{esc(t.get("bpm", ""))}</span>'
-        f'<span class="row-main"><strong>{esc(t["title"])}</strong><span class="muted">{esc(t.get("note", ""))}</span></span>'
-        '<span class="row-side">▶ Strudelで聴く</span></a>' for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
+    def row(t):
+        inner = (f'<span class="row-key">{esc(t.get("bpm", ""))}</span><span class="row-main"><strong>{esc(t["title"])}</strong>'
+                 f'<span class="muted">{esc(t.get("note", ""))}</span></span>')
+        if t.get("url"):
+            return f'<a class="row" href="{esc(t["url"])}" target="_blank" rel="noopener">{inner}<span class="row-side">▶ Strudelで聴く</span></a>'
+        return f'<div class="row">{inner}<span class="row-side">まもなく公開</span></div>'
+    rows = "".join(row(t) for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
     return ('<h3 id="strudel">Strudel で作った曲</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
             'リンクを開いて ▶（再生）を押すと、その場で鳴ります。iPhone でも聴けます（音が出ないときはマナーモードを切ってください）。</p>'
             f'<div class="rows">{rows}</div>')
