@@ -19,5 +19,14 @@
   "code": "strudel/satellite-soul.js",
   "seconds": 248,
   "audio": "satellite-soul.mp3"
+ },
+ {
+  "title": "GLOW",
+  "slug": "glow",
+  "bpm": "126 BPM",
+  "note": "K-pop house ／ E minor ／ 128小節（約4分）。ガールズグループのサビと掛け声を、Strudel で切り刻んだボーカル・チョップ・ハウス",
+  "date": "2026-12-08",
+  "code": "strudel/glow.js",
+  "seconds": 244
  }
 ]
