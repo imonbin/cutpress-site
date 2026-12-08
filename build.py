@@ -909,17 +909,19 @@ def line_html():
     for s in sets:
         stickers = "".join(f'<li><img src="assets/img/{esc(p)}" alt="" loading="lazy"></li>' for p in s.get("stickers", []))
         out.append(
-            f'<article class="line-set"><div class="line-head">'
-            f'<img class="line-main" src="assets/img/{esc(s["main"])}" alt="{esc(s["title"])}" loading="lazy">'
-            f'<div class="line-info"><h3>{esc(s["title"])}</h3><p class="muted small">{esc(s.get("description", ""))}</p>'
-            f'<div class="actions"><a class="btn btn-primary" href="{esc(s["line_url"])}" target="_blank" rel="noopener">LINEで買う</a>'
-            f'<a href="{esc(s["store_url"])}" target="_blank" rel="noopener">LINE STOREで見る</a></div></div>'
-            f'<figure class="line-qr"><img src="assets/img/{esc(s["qr"])}" alt="{esc(s["title"])}のQRコード">'
-            f'<figcaption class="small muted">スマホのカメラで読むとLINEで開きます</figcaption></figure></div>'
-            + (f'<details class="line-all"><summary>スタンプを全部見る（{len(s.get("stickers", []))}個）</summary>'
+            f'<article class="line-set">'
+            f'<a class="line-img" href="{esc(s["line_url"])}" target="_blank" rel="noopener">'
+            f'<img class="line-main" src="assets/img/{esc(s["main"])}" alt="{esc(s["title"])}" loading="lazy"></a>'
+            f'<h3>{esc(s["title"])}</h3><p class="line-desc">{esc(s.get("description", ""))}</p>'
+            f'<a class="btn btn-primary line-buy" href="{esc(s["line_url"])}" target="_blank" rel="noopener">LINEで買う</a>'
+            f'<div class="line-sub"><a href="{esc(s["store_url"])}" target="_blank" rel="noopener">STOREで見る</a>'
+            + (f'<details class="line-all"><summary>全部見る（{len(s.get("stickers", []))}）</summary>'
                f'<ul class="line-grid">{stickers}</ul></details>' if stickers else "")
-            + '</article>')
-    return "".join(out)
+            + '</div>'
+            f'<figure class="line-qr"><img src="assets/img/{esc(s["qr"])}" alt="{esc(s["title"])}のQRコード" loading="lazy">'
+            f'<figcaption>スマホで読むとLINEで開きます</figcaption></figure>'
+            '</article>')
+    return '<div class="line-sets">' + "".join(out) + '</div>'
 
 
 def fill_tokens(text, arts):
