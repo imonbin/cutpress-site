@@ -68,5 +68,15 @@
   "video": "anim-007.mp4",
   "poster": "anim-007.jpg",
   "poster_frame": 150
+ },
+ {
+  "no": 8,
+  "date": "2026-12-09",
+  "title": "工房のリズム",
+  "comp": "WorkshopRhythm",
+  "note": "4つの窓で、切る・カス取り・プレス・ヘラでこする作業が順番にくり返します。工房の一日のリズムです。",
+  "video": "anim-008.mp4",
+  "poster": "anim-008.jpg",
+  "poster_frame": 80
  }
 ]
