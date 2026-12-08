@@ -37,10 +37,10 @@ $: s("kpvox").n("<0 1 2 3 4 5 6 7 8 9 10 11>").gain(0).mask("<1!12 0!100>")
 
 // ===== ドラム（土台）=====
 // KICK：909の頭（アタック）＋ピッチが落ちるサイン波（ボディ）を重ねる。表拍の四つ打ち
-$: s("bd*4").bank("RolandTR909").gain(perlin.range(0.93, 0.97).mul(KICKG)).hpf(40)
+$: s("bd*4").bank("RolandTR909").gain(perlin.range(0.68, 0.72).mul(KICKG)).hpf(40)
   .duckorbit("2").duckattack(0.07).duckdepth(DUCK).mask(KICK)
 $: note("e1*4").s("sine").penv(30).pdecay(0.035).decay(0.32).sustain(0)
-  .gain(KICKG.mul(0.95)).mask(KICK)
+  .gain(KICKG.mul(0.5)).mask(KICK)
 // CLAP：2・4拍目（サビで厚く、ヴァースは軽いリム）
 $: s("~ [cp,sd] ~ [cp,sd]").bank("RolandTR909").gain(0.62).room(0.18).size(0.4).mask(FULL)
 $: s("~ rim ~ rim").bank("RolandTR909").gain(0.35).mask(SOFT).mask(KICK)
@@ -52,10 +52,10 @@ $: s("[~ hh]*4").bank("RolandTR909").gain(0.14).hpf(9000).orbit(3).mask(SOFT).ma
 // ===== ベースとコード =====
 // BASS：キックと重ならない裏打ち（低音はキックに任せて、ベースは中低域）
 $: note(ROOT).struct("[~ x]*4").add(note(12))
-  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.25).gain(0.6).orbit(2).mask(BASS)
+  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.25).gain(1.0).orbit(2).mask(BASS)
 // STAB：サビのスーパーソー・コード（オフビートで弾む）
 $: note(PROG).struct("[~ x ~ x] [~ x ~ [~ x]]").s("supersaw").detune(0.18)
-  .decay(0.2).sustain(0).lpf(4000).gain(0.55).room(0.25).orbit(2).mask(FULL)
+  .decay(0.2).sustain(0).lpf(4000).gain(0.9).room(0.25).orbit(2).mask(FULL)
 // PIANO：ヴァースとブリッジ
 $: note(PROG).struct("x ~ [~ x] ~").s("piano").gain(0.42).room(0.45).size(0.7).orbit(2).mask(SOFT)
 // PAD：イントロとブリッジで広がる
@@ -68,11 +68,11 @@ $: note(PROG).s("supersaw").detune(0.2).attack(0.4).release(1.4).lpf(2200)
 $: note(HOOK).s("supersaw").detune(0.25)
   .attack(0.005).decay(0.22).sustain(0.45).release(0.12)
   .lpf("<1200!8 5500!104>").lpenv(2).lpq(4)
-  .gain(LEADVOL.mul(LEADGAIN).mul(0.75))
+  .gain(LEADVOL.mul(LEADGAIN).mul(1.3))
   .delay(0.25).delaytime(0.357).delayfeedback(0.3).room(0.3).size(0.6).orbit(4)
 $: note(HOOK).add(note(-12)).s("square")
   .attack(0.005).decay(0.2).sustain(0.3).release(0.1).lpf(1800)
-  .gain(LEADVOL.mul(LEADGAIN).mul(0.35)).orbit(4)
+  .gain(LEADVOL.mul(LEADGAIN).mul(0.6)).orbit(4)
 
 // ===== ボーカル =====
 // 歌をそのまま小節に並べる（2小節ずつ）。0-3 ソロ / 4-5 プレサビ / 6-9 グループのサビ / 10-11 掛け声
