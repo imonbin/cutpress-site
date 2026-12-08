@@ -52,7 +52,7 @@ $: s("[~ hh]*4").bank("RolandTR909").gain(0.14).hpf(9000).orbit(3).mask(SOFT).ma
 // ===== ベースとコード =====
 // BASS：キックと重ならない裏打ち（低音はキックに任せて、ベースは中低域）
 $: note(ROOT).struct("[~ x]*4").add(note(12))
-  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.25).gain(1.0).orbit(2).mask(BASS)
+  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.25).gain(1.4).orbit(2).mask(BASS)
 // STAB：サビのスーパーソー・コード（オフビートで弾む）
 $: note(PROG).struct("[~ x ~ x] [~ x ~ [~ x]]").s("supersaw").detune(0.18)
   .decay(0.2).sustain(0).lpf(4000).gain(0.9).room(0.25).orbit(2).mask(FULL)
