@@ -7,10 +7,32 @@
 <meta name="description" content="カッティングシート圧着プリントのオリジナルTシャツ工房。デザインが決まっていなくても、枚数と用途だけで制作の相談ができます。">
 <meta property="og:title" content="CUTPRESS カットプレス">
 <meta property="og:description" content="デザインがなくても、枚数と用途だけで相談できるオリジナルTシャツ工房。">
-<meta property="og:image" content="assets/img/hero.jpg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:url" content="https://cutpress.net/">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://cutpress.net/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cutpress.net/#website","url":"https://cutpress.net/","name":"CUTPRESS カットプレス","alternateName":["カットプレス","CUTPRESS"],"inLanguage":"ja"},{"@type":"Organization","@id":"https://cutpress.net/#org","name":"CUTPRESS カットプレス","url":"https://cutpress.net/","logo":"https://cutpress.net/assets/brand/icon-512.png","email":"info@cutpress.net"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
 <style>
+.hero-banner{position:relative;overflow:hidden;background:#171819;color:#F5F3ED;min-height:clamp(520px,72vh,760px);display:flex;align-items:flex-end}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center right}
+.hero-shade{position:absolute;inset:0;background:rgba(23,24,25,.48)}
+.hero-in{position:relative;max-width:1200px;width:100%;margin:0 auto;padding:clamp(40px,7vw,96px) clamp(20px,5vw,64px)}
+.hero-logo{width:min(520px,82vw);height:auto;display:block;margin:0 0 28px}
+.hero-kicker{margin:0 0 12px;font-size:14px;color:#D9D5CA}
+.hero-title{margin:0 0 32px;font-size:clamp(34px,5vw,60px);line-height:1.3;font-weight:700}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
+.hero-cta{text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:0 32px;background:#B4472A;color:#fff;border-radius:4px;font-size:17px;font-weight:700}
+.hero-sub{color:#F5F3ED;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.hero-credit{position:absolute;right:clamp(12px,3vw,32px);bottom:12px;margin:0;font-size:12px;color:#D9D5CA}
 .badge-ai{display:inline-block;padding:2px 8px;border-radius:3px;background:#B4472A;color:#F5F3ED;font-size:12px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
 .design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px 28px}
 .design-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block;margin:0 0 12px}
@@ -22,23 +44,25 @@ h1,h2{text-wrap:balance}
 a{color:#171819;text-underline-offset:4px}
 a:hover{color:#55524B}
 </style>
+<link rel="stylesheet" href="assets/gallery.css?v={{V}}">
 </head>
 <body>
 <div style="font-family: 'Noto Sans JP', sans-serif; color: #171819; background: #F5F3ED; font-size: 16px; line-height: 1.8; min-height: 100vh">
 
 <header style="border-bottom: 1px solid #D9D5CA">
 <div style="max-width: 1200px; margin: 0 auto; padding: 16px clamp(20px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px">
-<a href="index.html" style="text-decoration: none; display: flex; align-items: baseline; gap: 10px">
-<span style="font-size: 22px; font-weight: 700; letter-spacing: 0.02em">CUTPRESS</span>
+<a href="index.html" aria-label="CUTPRESS カットプレス トップへ" style="text-decoration: none; display: flex; align-items: center; gap: 10px">
+<img src="assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34" style="height: 30px; width: auto; display: block">
 <span style="font-size: 13px; color: #55524B">カットプレス</span>
 </a>
 <nav aria-label="メインメニュー" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px">
 <a href="wear.html" style="text-decoration: none">ウェア</a>
 <a href="colors.html" style="text-decoration: none">色見本</a>
 <a href="studio.html" style="text-decoration: none">合成スタジオ</a>
+<a href="gallery.html" style="text-decoration: none">ギャラリー</a>
 <a href="order.html" style="text-decoration: none">作り方</a>
 <a href="music.html" style="text-decoration: none">音楽</a>
-<a href="journal/index.html" style="text-decoration: none">読みもの</a>
+<a href="journal/index.html" style="text-decoration: none">ブログ</a>
 <a href="contact.html" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid #171819; border-radius: 4px; font-weight: 500">制作を相談する</a>
 </nav>
 </div>
@@ -46,21 +70,35 @@ a:hover{color:#55524B}
 
 <main>
 
-<section aria-labelledby="hero-title" style="max-width: 1200px; margin: 0 auto; padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 64px) clamp(56px, 7vw, 96px); display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px">
-<div style="flex: 1 1 460px; min-width: 0">
-<p style="margin: 0 0 20px; font-size: 14px; color: #55524B">カッティングシート圧着プリントのオリジナルTシャツ工房</p>
-<h1 id="hero-title" style="margin: 0 0 28px; font-size: clamp(36px, 5.2vw, 64px); line-height: 1.3; font-weight: 700; letter-spacing: 0.01em">着ることを、<br>もっと遊ぼう。</h1>
-<p style="margin: 0 0 12px; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.7; font-weight: 700">デザインが決まっていなくても大丈夫。<br>枚数と用途だけで、制作の相談ができます。</p>
-<p style="margin: 0 0 40px; color: #55524B; max-width: 34em">好きな音楽、仲間との時間、ふと浮かんだアイデア。カットプレスは、それを着られる形にする小さな工房です。</p>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
-<a href="contact.html" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 56px; padding: 0 32px; background: #B4472A; color: #FFFFFF; border-radius: 4px; font-size: 17px; font-weight: 700">制作について相談する</a>
-<a href="studio.html" style="font-size: 15px; font-weight: 500; text-decoration: underline">先にモックアップを作ってみる</a>
+<section aria-labelledby="hero-title" class="hero-banner">
+<img id="hero-bg" class="hero-bg" src="assets/img/<!--BANNER_FIRST-->" alt="" fetchpriority="high">
+<div class="hero-shade"></div>
+<div class="hero-in">
+<img class="hero-logo" src="assets/brand/logo-light.svg" alt="CUTPRESS カットプレス" width="520" height="118">
+<p class="hero-kicker">カッティングシート圧着プリントのオリジナルTシャツ工房</p>
+<h1 id="hero-title" class="hero-title">着ることを、<br>もっと遊ぼう。</h1>
+<div class="hero-actions">
+<a href="contact.html" class="hero-cta">制作について相談する</a>
+<a href="designs.html" class="hero-sub">今日のデザイン案を見る</a>
 </div>
 </div>
-<figure style="flex: 1 1 380px; min-width: 0; margin: 0">
-<img src="assets/img/hero.jpg" alt="商店街で、胸にワンポイントのプリントが入った生成りのTシャツを着た人" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px">
-</figure>
+<p class="hero-credit"><span class="badge-ai">AIで生成</span> 今日のバナー</p>
 </section>
+
+<section aria-label="カットプレスについて" style="max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(20px, 5vw, 64px)">
+<p style="margin: 0 0 12px; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.7; font-weight: 700">デザインが決まっていなくても大丈夫。<br>枚数と用途だけで、制作の相談ができます。</p>
+<p style="margin: 0 0 24px; color: #55524B; max-width: 34em">好きな音楽、仲間との時間、ふと浮かんだアイデア。カットプレスは、それを着られる形にする小さな工房です。</p>
+<a href="studio.html" style="font-size: 15px; font-weight: 500; text-decoration: underline">先にモックアップを作ってみる</a>
+</section>
+<script>
+(function () {
+  var b = <!--BANNERS_JSON-->;
+  if (!b.length) return;
+  var pick = b[Math.floor(Math.random() * b.length)];
+  var img = document.getElementById("hero-bg");
+  img.src = "assets/img/" + pick.image; img.alt = "";
+})();
+</script>
 
 <section aria-label="できること" style="border-top: 1px solid #D9D5CA; border-bottom: 1px solid #D9D5CA">
 <div style="max-width: 1200px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px">
@@ -175,10 +213,17 @@ a:hover{color:#55524B}
 <h2 id="designs-title" style="margin: 0 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; font-weight: 700">今日のデザイン案 <span class="badge-ai">AIで生成中</span></h2>
 <p style="margin: 0; color: #55524B">文字なし、抜きの少ない、カッティングで作りやすい形を毎日ひとつ。</p>
 </div>
-<a href="designs.html" style="font-size: 15px; font-weight: 500">デザイン案をすべて見る</a>
+<a href="gallery.html" style="font-size: 15px; font-weight: 500">ギャラリーをすべて見る</a>
 </div>
 <!--DESIGNS3-->
-<p style="margin: 32px 0 0; color: #55524B">オーナーの YouTube、音楽、グッズ、LINEスタンプは <a href="duststudio.html">Duststudio・オーナーの活動</a> で紹介しています。</p>
+<div class="anim-band">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin: 0 0 32px">
+<h2 style="margin: 0; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.4; font-weight: 700">今日のアニメーション</h2>
+<a href="animations.html" style="font-size: 15px; font-weight: 500">アニメーションギャラリーへ</a>
+</div>
+<!--ANIM1-->
+</div>
+<p style="margin: 32px 0 0; color: #55524B">Duststudio の商品やLINEスタンプ、Shyko-ne の音楽、オーナーの YouTube は <a href="duststudio.html">Duststudio・Shyko-ne・オーナーの活動</a> で紹介しています。</p>
 </div>
 </section>
 
@@ -186,7 +231,7 @@ a:hover{color:#55524B}
 <div style="max-width: 1200px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) clamp(20px, 5vw, 64px)">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin: 0 0 40px">
 <div>
-<h2 id="notes-title" style="margin: 0 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; font-weight: 700">読みもの</h2>
+<h2 id="notes-title" style="margin: 0 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; font-weight: 700">ブログ</h2>
 <p style="margin: 0; color: #55524B">プリントの基本から、AIやデザインの考え方まで。</p>
 </div>
 <a href="journal/index.html" style="font-size: 15px; font-weight: 500">記事をすべて読む</a>
@@ -202,7 +247,7 @@ a:hover{color:#55524B}
 <p style="margin: 0 0 40px; color: #55524B; max-width: 34em">希望の枚数と用途を入れるだけで、相談の文章ができあがります。1枚からでも、イベント用のまとまった枚数でも、まずは気軽にどうぞ。</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
 <a href="contact.html" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 56px; padding: 0 32px; background: #B4472A; color: #FFFFFF; border-radius: 4px; font-size: 17px; font-weight: 700">制作について相談する</a>
-<a href="estimate.html" style="font-size: 15px; font-weight: 500">先に概算を見積もる</a>
+<a href="estimate.html" style="font-size: 15px; font-weight: 500">かんたん見積もりで、すぐに概算を出す</a>
 </div>
 </div>
 <img src="assets/img/heatpress.jpg" alt="工房で熱プレス機から白いTシャツを取り出し、テラコッタ色のカッティングシートの台紙をはがしている手元。横にカッティングマシンとシートのロール" style="flex: 1 1 420px; min-width: 0; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px">
@@ -215,7 +260,7 @@ a:hover{color:#55524B}
 <div style="max-width: 1200px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 64px) 40px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 40px 48px; margin: 0 0 56px">
 <div>
-<p style="margin: 0 0 4px; font-size: 20px; font-weight: 700; color: #F5F3ED">CUTPRESS</p>
+<p style="margin: 0 0 8px"><img src="assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41" style="height: 36px; width: auto; display: block"></p>
 <p style="margin: 0; color: #BDB8AC">カットプレス</p>
 </div>
 <nav aria-label="つくる" style="display: flex; flex-direction: column; gap: 10px">
@@ -223,7 +268,7 @@ a:hover{color:#55524B}
 <a href="wear.html" style="color: #D9D5CA; text-decoration: none">Printstarウェア</a>
 <a href="colors.html" style="color: #D9D5CA; text-decoration: none">123プレミアム色見本</a>
 <a href="studio.html" style="color: #D9D5CA; text-decoration: none">合成スタジオ</a>
-<a href="estimate.html" style="color: #D9D5CA; text-decoration: none">概算見積</a>
+<a href="estimate.html" style="color: #D9D5CA; text-decoration: none">かんたん見積もり</a>
 <a href="pricing.html" style="color: #D9D5CA; text-decoration: none">料金と納期の目安</a>
 <a href="buy.html" style="color: #D9D5CA; text-decoration: none">オンライン注文</a>
 </nav>
@@ -237,7 +282,7 @@ a:hover{color:#55524B}
 </nav>
 <nav aria-label="カルチャー" style="display: flex; flex-direction: column; gap: 10px">
 <p style="margin: 0 0 4px; font-weight: 700; color: #F5F3ED">カルチャー</p>
-<a href="journal/index.html" style="color: #D9D5CA; text-decoration: none">読みもの</a>
+<a href="journal/index.html" style="color: #D9D5CA; text-decoration: none">ブログ</a>
 <a href="events.html" style="color: #D9D5CA; text-decoration: none">イベント</a>
 <a href="event-ideas.html" style="color: #D9D5CA; text-decoration: none">イベント企画</a>
 <a href="music.html" style="color: #D9D5CA; text-decoration: none">音楽</a>
@@ -246,7 +291,7 @@ a:hover{color:#55524B}
 <nav aria-label="カットプレスについて" style="display: flex; flex-direction: column; gap: 10px">
 <p style="margin: 0 0 4px; font-weight: 700; color: #F5F3ED">カットプレスについて</p>
 <a href="about.html" style="color: #D9D5CA; text-decoration: none">About</a>
-<a href="duststudio.html" style="color: #D9D5CA; text-decoration: none">Duststudio・オーナーの活動</a>
+<a href="duststudio.html" style="color: #D9D5CA; text-decoration: none">Duststudio・Shyko-ne・オーナー</a>
 <a href="designs.html" style="color: #D9D5CA; text-decoration: none">今日のデザイン案</a>
 <a href="news.html" style="color: #D9D5CA; text-decoration: none">お知らせ</a>
 <a href="contact.html" style="color: #D9D5CA; text-decoration: none">お問い合わせ</a>
@@ -265,5 +310,6 @@ a:hover{color:#55524B}
 </footer>
 
 </div>
+<script src="assets/gallery.js?v={{V}}"></script>
 </body>
 </html>

@@ -7,21 +7,32 @@
 <meta name="description" content="{{DESC}}">
 <meta property="og:title" content="{{TITLE}}｜CUTPRESS カットプレス">
 <meta property="og:description" content="{{DESC}}">
+<link rel="icon" href="{{P}}favicon.ico" sizes="48x48">
+<link rel="icon" href="{{P}}assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{P}}assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="{{P}}site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="{{P}}assets/site.css?v={{V}}">
+<link rel="stylesheet" href="{{P}}assets/gallery.css?v={{V}}">
 </head>
 <body>
 <header class="site-header">
 <div class="wrap header-in">
-<a class="logo" href="{{P}}index.html"><span class="logo-en">CUTPRESS</span><span class="logo-ja">カットプレス</span></a>
+<a class="logo" href="{{P}}index.html" aria-label="CUTPRESS カットプレス トップへ"><img class="logo-img" src="{{P}}assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34"><span class="logo-ja">カットプレス</span></a>
 <nav class="nav" aria-label="メインメニュー">
 <a href="{{P}}wear.html">ウェア</a>
 <a href="{{P}}colors.html">色見本</a>
 <a href="{{P}}studio.html">合成スタジオ</a>
+<a href="{{P}}gallery.html">ギャラリー</a>
 <a href="{{P}}order.html">作り方</a>
 <a href="{{P}}music.html">音楽</a>
-<a href="{{P}}journal/index.html">読みもの</a>
+<a href="{{P}}journal/index.html">ブログ</a>
 <a class="btn btn-line btn-sm" href="{{P}}contact.html">制作を相談する</a>
 </nav>
 </div>
@@ -33,7 +44,7 @@
 <div class="wrap">
 <div class="footer-grid">
 <div>
-<p class="footer-logo">CUTPRESS</p>
+<p class="footer-logo"><img src="{{P}}assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41"></p>
 <p class="muted-dark">カットプレス</p>
 </div>
 <nav aria-label="つくる">
@@ -41,8 +52,13 @@
 <a href="{{P}}wear.html">Printstarウェア</a>
 <a href="{{P}}colors.html">123プレミアム色見本</a>
 <a href="{{P}}studio.html">合成スタジオ</a>
-<a href="{{P}}estimate.html">概算見積</a>
+<a href="{{P}}estimate.html">かんたん見積もり</a>
 <a href="{{P}}designs.html">今日のデザイン案</a>
+<a href="{{P}}animations.html">アニメーション</a>
+<a href="{{P}}gallery.html">ギャラリー</a>
+<a href="{{P}}games.html">ゲーム</a>
+<a href="{{P}}shaders.html">シェーダー</a>
+<a href="{{P}}catalog.html">カタログと料金</a>
 <a href="{{P}}pricing.html">料金と納期の目安</a>
 <a href="{{P}}buy.html">オンライン注文</a>
 </nav>
@@ -57,7 +73,7 @@
 </nav>
 <nav aria-label="カルチャー">
 <p class="footer-head">カルチャー</p>
-<a href="{{P}}journal/index.html">読みもの</a>
+<a href="{{P}}journal/index.html">ブログ</a>
 <a href="{{P}}events.html">イベント日程</a>
 <a href="{{P}}event-ideas.html">イベント企画</a>
 <a href="{{P}}music.html">音楽</a>
@@ -67,7 +83,7 @@
 <nav aria-label="カットプレスについて">
 <p class="footer-head">カットプレスについて</p>
 <a href="{{P}}about.html">About</a>
-<a href="{{P}}duststudio.html">Duststudio・オーナーの活動</a>
+<a href="{{P}}duststudio.html">Duststudio・Shyko-ne・オーナー</a>
 <a href="{{P}}news.html">お知らせ</a>
 <a href="{{P}}contact.html">お問い合わせ</a>
 </nav>
@@ -79,5 +95,6 @@
 </div>
 </footer>
 <script src="{{P}}assets/site.js?v={{V}}"></script>
+<script src="{{P}}assets/gallery.js?v={{V}}"></script>
 </body>
 </html>

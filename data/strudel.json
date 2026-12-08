@@ -1,0 +1,33 @@
+[
+ {
+  "title": "IRON TIDE",
+  "bpm": "134 BPM",
+  "note": "hypnotic electro-techno ／ F minor ／ 32小節。アシッドとUKブレイクの骨格",
+  "date": "2026-12-07",
+  "url": "",
+  "code": "strudel/iron-tide.js",
+  "slug": "iron-tide",
+  "seconds": 57,
+  "audio": "iron-tide.mp3"
+ },
+ {
+  "title": "SATELLITE SOUL",
+  "slug": "satellite-soul",
+  "bpm": "124 BPM",
+  "note": "vocal deep house ／ A minor ／ 128小節（約4分）。AIで作った歌を2小節ずつに切って、Strudel のパターンで並べたボーカル入り",
+  "date": "2026-12-07",
+  "code": "strudel/satellite-soul.js",
+  "seconds": 248,
+  "audio": "satellite-soul.mp3"
+ },
+ {
+  "title": "GLOW",
+  "slug": "glow",
+  "bpm": "126 BPM",
+  "note": "K-pop house ／ E minor ／ 112小節（約3分半）。グループのサビ、リードシンセのフック、ここぞのボーカル・チョップ（v2）",
+  "date": "2026-12-08",
+  "code": "strudel/glow.js",
+  "seconds": 213,
+  "audio": "glow.mp3"
+ }
+]

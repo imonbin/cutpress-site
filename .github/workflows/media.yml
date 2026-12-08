@@ -1,0 +1,37 @@
+name: 新着（YouTube・BOOTH・Gumroad・Kindle）を更新
+
+on:
+  schedule:
+    # 毎日 日本時間 6:53（UTC 21:53）と 18:53（UTC 9:53）
+    - cron: "53 21 * * *"
+    - cron: "53 9 * * *"
+  push:
+    paths: ["data/media_config.json", "scripts/update_media.py"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: 新着を集める
+        run: python3 scripts/update_media.py
+      - name: サイトを組み立てる
+        run: python3 build.py
+      - name: 変更があれば保存
+        run: |
+          git config user.name "cutpress-bot"
+          git config user.email "cutpress-bot@users.noreply.github.com"
+          git add data/media.json data/media_config.json assets/img/media dist
+          if git diff --cached --quiet; then echo "変更なし"; else git commit -m "新着を更新（$(TZ=Asia/Tokyo date +%Y-%m-%d)）" && git pull --rebase --autostash && git push; fi

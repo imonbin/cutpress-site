@@ -1,0 +1,41 @@
+name: シェーダーを確かめて載せる
+
+on:
+  push:
+    paths: ["assets/shaders/**", "scripts/shader_check.py", "assets/shader-player.js"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shaders
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: 全部のシェーダーをコンパイルしてサムネイルを作る（失敗したものは載せない）
+        run: python3 scripts/shader_check.py || echo "::warning::コンパイルできないシェーダーがあります（ログを見てください）"
+      - name: 組み立てて保存
+        run: |
+          python3 build.py
+          git config user.name "cutpress-bot"
+          git config user.email "cutpress-bot@users.noreply.github.com"
+          git add data/shaders.json assets/img/shader-*.jpg dist
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "シェーダーを更新"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs || { git checkout --theirs . ; git add -A ; GIT_EDITOR=true git rebase --continue ; }
+            python3 build.py && git add dist && git commit --amend --no-edit || true
+          done
+          exit 1

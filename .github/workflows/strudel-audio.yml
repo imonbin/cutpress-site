@@ -1,0 +1,56 @@
+name: Strudel の曲を音声に書き出す
+
+on:
+  push:
+    paths: ["data/strudel.json", "data/strudel/**", "scripts/render_strudel.py"]
+  workflow_dispatch:
+    inputs:
+      redo:
+        description: "録り直す曲（slug、空なら新しい曲だけ）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strudel-audio
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 準備
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+      - name: 鳴らして録音
+        run: python3 scripts/render_strudel.py ${{ github.event.inputs.redo }}
+      - name: 音量の確認
+        run: for f in assets/audio/*.mp3; do echo "$f"; ffmpeg -hide_banner -i "$f" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"; done || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strudel-audio
+          path: assets/audio/
+          if-no-files-found: ignore
+      - name: サイトを組み立てて保存
+        run: |
+          python3 build.py
+          git config user.name "cutpress-bot"
+          git config user.email "cutpress-bot@users.noreply.github.com"
+          git add data/strudel.json assets/audio dist
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "Strudel の曲を音声に書き出し"
+          # ほかの自動更新とぶつかったら、相手の変更を取り込んでからサイトを組み立て直す
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs || { git checkout --theirs . ; git add -A ; GIT_EDITOR=true git rebase --continue ; }
+            python3 build.py && git add dist && git commit --amend --no-edit || true
+          done
+          exit 1

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ロケットクラッシュ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f6; --card:#ffffff; --card2:#f3f4f9; --line:#dfe2ec; --ink:#151827; --sub:#6b7088;
+  --orange:#ff8a00; --green:#16a34a; --red:#e11d48; --blue:#2563eb; --purple:#7c3aed; --pink:#db2777;
+  --field:#f6f7fb;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c0e18; --card:#161a2b; --card2:#1d2236; --line:#2a3049; --ink:#eef0fa; --sub:#8e94b3; --field:#0f1322;
+  --green:#22c55e; --red:#f43f5e; --blue:#3b82f6; --purple:#8b5cf6; --pink:#ec4899; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0e18; --card:#161a2b; --card2:#1d2236; --line:#2a3049; --ink:#eef0fa; --sub:#8e94b3; --field:#0f1322;
+  --green:#22c55e; --red:#f43f5e; --blue:#3b82f6; --purple:#8b5cf6; --pink:#ec4899; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.num{font-family:"Oxanium",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{max-width:1100px;margin:0 auto;padding:10px 12px 24px;display:grid;gap:12px}
+@media (min-width:900px){.app{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.side{grid-column:2;grid-row:1 / span 3}}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-family:"Oxanium",sans-serif;font-weight:800;font-size:20px;letter-spacing:.04em}
+.brand b{color:var(--orange)}
+.bal{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px}
+.bal .num{font-weight:800;font-size:16px}
+.bal small{font-size:10px;color:var(--sub);display:block;line-height:1}
+.refill{background:var(--card2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.main{display:grid;gap:12px;min-width:0}
+.hist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hist::-webkit-scrollbar{display:none}
+.chip{flex:none;font-family:"Oxanium",monospace;font-weight:700;font-size:13px;padding:4px 9px;border-radius:999px;color:#fff}
+.c1{background:#3b4a6b}.c2{background:var(--purple)}.c3{background:var(--pink)}
+.stage{position:relative;background:#0a0d18;border-radius:16px;overflow:hidden;aspect-ratio:16/11;max-height:58vh;width:100%;border:1px solid #1f2540}
+@media (min-width:900px){.stage{aspect-ratio:16/9}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hashline{position:absolute;left:10px;bottom:6px;font-size:10px;color:#7d84a8;font-family:ui-monospace,monospace;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.funtag{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#ff8a00;color:#1a0f00;font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
+.panels{display:grid;gap:12px}
+@media (min-width:640px){.panels.two{grid-template-columns:1fr 1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tabs{display:flex;background:var(--card2);border-radius:999px;padding:3px}
+.tabs button{padding:5px 16px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pclose{font-size:12px;color:var(--sub);font-weight:700;padding:4px 6px}
+.fld{display:grid;gap:6px}
+.flab{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--sub)}
+.inp{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.inp input{flex:1;min-width:0;border:none;background:transparent;padding:10px 4px;text-align:center;font-family:"Oxanium",monospace;font-weight:800;font-size:20px}
+.inp input:focus{outline:none}
+.inp .unit{font-weight:800;color:var(--sub);padding-right:4px}
+.step{width:44px;height:44px;font-size:22px;font-weight:700;color:var(--sub)}
+.step:active{background:var(--card2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1;min-width:46px;background:var(--card2);border-radius:8px;padding:7px 4px;font-size:13px;font-weight:700;font-family:"Oxanium",sans-serif}
+.chips button.sel{background:var(--orange);color:#1a0f00}
+.chips button:active{transform:translateY(1px)}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
+.sw input{appearance:none;width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--green)}
+.sw input:checked::after{left:18px}
+.info{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-weight:700;gap:8px}
+.info b{color:var(--ink);font-family:"Oxanium",monospace}
+.dim{opacity:.4;pointer-events:none}
+.autobox{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.autobox[hidden]{display:none}
+.mini{display:grid;gap:4px;font-size:11px;font-weight:700;color:var(--sub)}
+.mini .row{display:flex;gap:4px}
+.mini input,.mini select{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 6px;font-weight:700;font-size:13px}
+.betbtn{border-radius:14px;padding:12px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:20px;color:#fff;background:var(--green);box-shadow:0 4px 0 rgba(0,0,0,.25);transition:background .15s}
+.betbtn small{font-size:13px;font-weight:700;opacity:.9;font-family:"Oxanium",monospace}
+.betbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.betbtn.cancel{background:var(--red)}
+.betbtn.cash{background:var(--orange);color:#1a0f00}
+.betbtn.wait{background:#55607f}
+.betbtn.won{background:#0f766e}
+.addp{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px;font-weight:700;color:var(--sub)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.stabs{display:flex;border-bottom:1px solid var(--line)}
+.stabs button{flex:1;padding:12px 4px;font-weight:800;font-size:13px;color:var(--sub);border-bottom:2px solid transparent}
+.stabs button.on{color:var(--orange);border-color:var(--orange)}
+.sbody{max-height:520px;overflow-y:auto}
+.sum{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--card);text-align:right;font-size:11px;color:var(--sub);padding:6px 12px;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+td.n{font-family:"Oxanium",monospace}
+tr.me td{background:rgba(255,138,0,.1)}
+tr.win td{color:var(--green)}
+tr.lose td.p{color:var(--red)}
+.stat{padding:12px;display:grid;gap:10px;font-size:13px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox{background:var(--card2);border-radius:10px;padding:8px 10px}
+.sbox small{display:block;color:var(--sub);font-size:11px;font-weight:700}
+.sbox b{font-family:"Oxanium",monospace;font-size:18px}
+.note{color:var(--sub);font-size:12px;line-height:1.7;margin:0}
+.mono{font-family:ui-monospace,monospace;font-size:11px;word-break:break-all;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}
+.bars div{flex:1;background:var(--purple);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--sub);white-space:nowrap}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-20px);background:var(--green);color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;opacity:0;transition:all .25s;pointer-events:none;z-index:20;text-align:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--red)}
+.foot{font-size:11px;color:var(--sub);text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="main">
+    <header>
+      <div class="brand">ROCKET<b>CRASH</b></div>
+      <div class="bal"><div><small>遊び用コイン</small><span class="num" id="bal">0</span></div><button class="refill" id="refill">補充</button></div>
+    </header>
+    <div class="hist" id="hist" aria-label="過去の倍率"></div>
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div class="funtag">FUN MODE</div>
+      <div class="hashline" id="hashline"></div>
+    </div>
+    <div class="panels" id="panels"></div>
+    <button class="addp" id="addp">＋ 2つ目のベットを追加</button>
+    <p class="foot">遊び用コインのみで、換金はできません。各ラウンドの倍率は独立した乱数で決まり、過去の結果から次を予測することはできません。</p>
+  </div>
+  <aside class="side">
+    <div class="stabs"><button class="on" data-t="players">プレイヤー</button><button data-t="mine">自分の履歴</button><button data-t="stats">統計・検証</button></div>
+    <div class="sbody" id="sbody"></div>
+  </aside>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const K=0.09, WAIT=6000, SHOW=2800, KEY='rocket_crash_v1';
+const fmt=n=>(Math.floor(n*100+1e-6)/100).toLocaleString('ja-JP',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm=n=>n.toFixed(2)+'×';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r2=n=>Math.round(n*100)/100;
+
+let S={bal:10000,hist:[],mine:[],rid:1000,two:false};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d.bal==='number')S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- provably fair ----------
+const E=2**52;
+async function sha(str){
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h='';for(let i=0;i<64;i++)h+=Math.floor(Math.random()*16).toString(16);return h;
+}
+function crashFrom(h){const hv=parseInt(h.slice(0,13),16);if(hv%101===0)return 1;return Math.max(1,Math.floor((100*E-hv)/(E-hv))/100)}
+async function makeRound(){
+  const a=new Uint8Array(16);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0);
+  const seed=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const hash=await sha(seed),ch=await sha(seed+'|crash');
+  return{id:++S.rid,seed,hash,crash:crashFrom(ch)};
+}
+
+// ---------- state ----------
+let phase='wait',pStart=0,round=null,nextR=null,flyStart=0,crashT=0,lastRound=null;
+let bots=[],particles=[];
+const mkP=i=>({i,mode:'manual',wager:10,payout:2,autoOn:i===0?false:true,bet:null,queued:false,result:null,
+  auto:{on:false,rounds:10,left:0,winAct:'reset',winPct:50,lossAct:'reset',lossPct:100,stopP:0,stopL:0,base:10,profit:0}});
+const P=[mkP(0),mkP(1)];
+
+// ---------- panels UI ----------
+function panelHTML(p){return`
+<section class="panel" data-i="${p.i}">
+  <div class="ptop"><div class="tabs"><button data-m="manual" class="on">手動</button><button data-m="auto">オート</button></div>
+    ${p.i?'<button class="pclose" data-a="close">閉じる</button>':''}</div>
+  <div class="fld">
+    <div class="flab"><span>掛け金</span><span class="num" data-v="maxw"></span></div>
+    <div class="inp"><button class="step" data-a="wd" aria-label="掛け金を減らす">−</button><input class="wager" inputmode="decimal" aria-label="掛け金"><button class="step" data-a="wu" aria-label="掛け金を増やす">＋</button></div>
+    <div class="chips"><button data-a="half">½</button><button data-a="dbl">×2</button><button data-w="10">10</button><button data-w="50">50</button><button data-w="100">100</button><button data-a="max">MAX</button></div>
+  </div>
+  <div class="fld">
+    <div class="flab"><span>予想倍率（自動キャッシュアウト）</span><label class="sw"><input type="checkbox" class="aon"><span data-v="aonl">OFF</span></label></div>
+    <div class="inp pin"><button class="step" data-a="pd" aria-label="倍率を下げる">−</button><input class="payout" inputmode="decimal" aria-label="予想倍率"><span class="unit">×</span><button class="step" data-a="pu" aria-label="倍率を上げる">＋</button></div>
+    <div class="chips pch"><button data-p="1.5">1.5×</button><button data-p="2">2×</button><button data-p="3">3×</button><button data-p="5">5×</button><button data-p="10">10×</button><button data-p="100">100×</button></div>
+    <div class="info"><span>勝率 <b data-v="wc"></b></span><span>目標利益 <b data-v="tp"></b></span></div>
+  </div>
+  <div class="autobox" hidden>
+    <label class="mini">ラウンド数（0で無制限）<input type="number" min="0" class="a-rounds"></label>
+    <label class="mini">利益がこれ以上で停止<input type="number" min="0" class="a-stopP" placeholder="0=なし"></label>
+    <div class="mini">勝ったら<div class="row"><select class="a-winAct"><option value="reset">初期額に戻す</option><option value="inc">増やす</option></select><input type="number" class="a-winPct" min="0" aria-label="勝ち時の増加率">%</div></div>
+    <div class="mini">負けたら<div class="row"><select class="a-lossAct"><option value="reset">初期額に戻す</option><option value="inc">増やす</option></select><input type="number" class="a-lossPct" min="0" aria-label="負け時の増加率">%</div></div>
+    <label class="mini">損失がこれ以上で停止<input type="number" min="0" class="a-stopL" placeholder="0=なし"></label>
+    <div class="mini">オート収支<b class="num" data-v="aprof" style="font-size:16px;color:var(--ink)">0.00</b></div>
+  </div>
+  <button class="betbtn"><span data-v="bl">ベット</span><small data-v="bs"></small></button>
+</section>`}
+function renderPanels(){
+  const box=$('#panels');box.innerHTML=panelHTML(P[0])+(S.two?panelHTML(P[1]):'');box.classList.toggle('two',S.two);
+  $('#addp').hidden=S.two;
+  box.querySelectorAll('.panel').forEach(el=>bindPanel(el,P[+el.dataset.i]));
+}
+function bindPanel(el,p){
+  p.el=el;const q=s=>el.querySelector(s);
+  const wI=q('.wager'),pI=q('.payout');
+  wI.value=p.wager;pI.value=p.payout.toFixed(2);q('.aon').checked=p.autoOn;
+  wI.onchange=()=>{p.wager=clamp(r2(parseFloat(wI.value)||1),1,1e9);wI.value=p.wager;upd(p)};
+  pI.onchange=()=>{p.payout=clamp(r2(parseFloat(pI.value)||2),1.01,1000);pI.value=p.payout.toFixed(2);upd(p)};
+  q('.aon').onchange=e=>{p.autoOn=e.target.checked;upd(p)};
+  el.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(p.auto.on)return toast('オートを停止してから切り替えてください',true);p.mode=b.dataset.m;
+    el.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));q('.autobox').hidden=p.mode!=='auto';if(p.mode==='auto'){p.autoOn=true;q('.aon').checked=true}upd(p)});
+  for(const k of['rounds','stopP','stopL','winPct','lossPct']){const i=q('.a-'+k);i.value=p.auto[k];i.onchange=()=>{p.auto[k]=Math.max(0,parseFloat(i.value)||0);i.value=p.auto[k]}}
+  for(const k of['winAct','lossAct']){const s=q('.a-'+k);s.value=p.auto[k];s.onchange=()=>p.auto[k]=s.value}
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
+    const a=b.dataset.a;
+    if(b.dataset.w){p.wager=+b.dataset.w}
+    else if(b.dataset.p){p.payout=+b.dataset.p}
+    else if(a==='half')p.wager=Math.max(1,r2(p.wager/2));
+    else if(a==='dbl')p.wager=r2(p.wager*2);
+    else if(a==='max')p.wager=Math.max(1,Math.floor(S.bal*100)/100);
+    else if(a==='wd')p.wager=Math.max(1,r2(p.wager-(p.wager>100?10:p.wager>10?5:1)));
+    else if(a==='wu')p.wager=r2(p.wager+(p.wager>=100?10:p.wager>=10?5:1));
+    else if(a==='pd')p.payout=Math.max(1.01,r2(p.payout-(p.payout>10?1:p.payout>2?.5:.1)));
+    else if(a==='pu')p.payout=Math.min(1000,r2(p.payout+(p.payout>=10?1:p.payout>=2?.5:.1)));
+    else if(a==='close'){if(p.bet&&!p.bet.cashed||p.queued||p.auto.on)return toast('ベット中は閉じられません',true);S.two=false;save();renderPanels();return}
+    else if(b.classList.contains('betbtn')){betClick(p);return}
+    else return;
+    wI.value=p.wager;pI.value=p.payout.toFixed(2);upd(p)});
+  upd(p);
+}
+function upd(p){
+  if(!p.el)return;const q=s=>p.el.querySelector(s);
+  const wc=Math.min(99,99/p.payout);
+  q('[data-v="wc"]').textContent=wc.toFixed(2)+'%';
+  q('[data-v="tp"]').textContent='+'+fmt(p.wager*(p.payout-1));
+  q('[data-v="aonl"]').textContent=p.autoOn?'ON':'OFF';
+  q('[data-v="maxw"]').textContent='残高 '+fmt(S.bal);
+  q('.pin').classList.toggle('dim',!p.autoOn);q('.pch').classList.toggle('dim',!p.autoOn);
+  p.el.querySelectorAll('.pch button').forEach(b=>b.classList.toggle('sel',+b.dataset.p===p.payout));
+  p.el.querySelectorAll('.chips:not(.pch) button[data-w]').forEach(b=>b.classList.toggle('sel',+b.dataset.w===p.wager));
+  q('[data-v="aprof"]').textContent=(p.auto.profit>=0?'+':'−')+fmt(Math.abs(p.auto.profit));
+  const locked=(p.bet&&!p.bet.cashed)||p.queued||p.auto.on;
+  p.el.querySelectorAll('.inp input,.step,.chips button,.aon,.autobox input,.autobox select').forEach(x=>x.disabled=locked);
+  btnState(p);
+}
+function btnState(p){
+  if(!p.el)return;const b=p.el.querySelector('.betbtn'),L=p.el.querySelector('[data-v="bl"]'),Sm=p.el.querySelector('[data-v="bs"]');
+  let cls='',l='ベット',s=fmt(p.wager)+' コイン';
+  const live=p.bet&&round&&p.bet.rid===round.id;
+  if(p.mode==='auto'){
+    if(p.auto.on){cls='cancel';l='オートを停止';s=p.auto.rounds?`残り ${p.auto.left} 回`:'無制限で実行中';
+      if(live&&phase==='fly'&&!p.bet.cashed)s=`飛行中 ${fm(curM())} → 目標 ${fm(p.bet.target)}`;
+      if(live&&p.bet.cashed)s=`+${fmt(p.bet.amt*p.bet.at)} 獲得`}
+    else{l='オート開始';s=`${fmt(p.wager)} × ${fm(p.payout)}で自動ベット`}
+  }else if(live&&p.bet.cashed){cls='won';l='キャッシュアウト済み';s=`${fm(p.bet.at)}　+${fmt(p.bet.amt*p.bet.at)}`}
+  else if(live&&phase==='fly'){cls='cash';l='キャッシュアウト';s=fmt(p.bet.amt*curM())+(p.bet.target?`（自動 ${fm(p.bet.target)}）`:'')}
+  else if(live&&phase==='wait'){cls='cancel';l='キャンセル';s=`${fmt(p.bet.amt)} ベット済み・発射待ち`}
+  else if(p.queued){cls='cancel';l='キャンセル';s='次のラウンドで待機中'}
+  else if(phase!=='wait'){cls='';l='次のラウンドにベット';s=fmt(p.wager)+' コイン'}
+  b.className='betbtn '+cls;L.textContent=l;Sm.textContent=s;
+}
+function place(p){
+  const amt=p.wager;
+  if(amt>S.bal){toast('コインが足りません',true);return false}
+  S.bal=r2(S.bal-amt);p.bet={rid:round.id,amt,target:p.autoOn?p.payout:null,cashed:false,at:0};updBal();return true;
+}
+function betClick(p){
+  if(p.mode==='auto'){
+    if(p.auto.on){p.auto.on=false;p.queued=false;toast('オートを停止しました')}
+    else{p.auto.on=true;p.auto.base=p.wager;p.auto.profit=0;p.auto.left=p.auto.rounds;p.autoOn=true;
+      if(phase==='wait'&&!(p.bet&&p.bet.rid===round.id)){if(!place(p))p.auto.on=false}else p.queued=true}
+    upd(p);return;
+  }
+  const live=p.bet&&p.bet.rid===round.id;
+  if(live&&phase==='fly'&&!p.bet.cashed){const m=curM();if(m<round.crash)cashOut(p,m);return}
+  if(live&&phase==='wait'){S.bal=r2(S.bal+p.bet.amt);p.bet=null;updBal();upd(p);return}
+  if(p.queued){p.queued=false;upd(p);return}
+  if(live&&p.bet.cashed&&phase==='fly'){p.queued=true;upd(p);return}
+  if(phase==='wait'){place(p)}else p.queued=true;
+  upd(p);
+}
+function cashOut(p,m){
+  const b=p.bet;if(!b||b.cashed)return;b.cashed=true;b.at=Math.floor(m*100)/100;
+  const win=r2(b.amt*b.at);S.bal=r2(S.bal+win);updBal();
+  toast(`キャッシュアウト ${fm(b.at)}　+${fmt(win)}`);upd(p);
+}
+$('#addp').onclick=()=>{S.two=true;save();renderPanels()};
+$('#refill').onclick=()=>{if(S.bal>=100)return toast('残高が100未満のときに補充できます',true);S.bal=10000;updBal();save();toast('10,000コインを補充しました')};
+function updBal(){$('#bal').textContent=fmt(S.bal);P.forEach(p=>p.el&&(p.el.querySelector('[data-v="maxw"]').textContent='残高 '+fmt(S.bal)))}
+let tt;function toast(m,bad){const t=$('#toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+
+// ---------- bots ----------
+const NA=['sora','kumo','hayate','neko','tetsu','yuki','ren','haru','kai','mio','riku','aoi','taro','nagi','shin','hina','jin','sakura','ken','umi'];
+function genBots(){
+  const n=14+Math.floor(Math.random()*22);bots=[];
+  for(let i=0;i<n;i++){const amts=[1,2,5,10,20,50,100,200,500,1000];
+    bots.push({name:NA[Math.floor(Math.random()*NA.length)]+Math.floor(Math.random()*900+10),amt:amts[Math.floor(Math.pow(Math.random(),1.6)*amts.length)],
+      target:Math.max(1.05,r2(1/(1-Math.random()*.94))),cashed:false,at:0})}
+}
+
+// ---------- round flow ----------
+const curM=()=>phase==='fly'?Math.exp(K*(performance.now()-flyStart)/1000):phase==='crash'?round.crash:1;
+function startWait(){
+  phase='wait';pStart=performance.now();round=nextR;nextR=null;makeRound().then(r=>nextR=r);
+  genBots();
+  for(const p of P){p.result=null;p.bet=null;
+    if(p.queued||p.auto.on&&p.mode==='auto'){p.queued=false;if(!place(p)){if(p.auto.on){p.auto.on=false;toast('コイン不足でオートを停止しました',true)}}}
+    upd(p)}
+  $('#hashline').textContent='次ラウンド #'+round.id+' ハッシュ: '+round.hash;
+  renderSide(true);
+}
+function startFly(){phase='fly';flyStart=performance.now();P.forEach(btnState);
+  if(round.crash<=1)doCrash()}
+function doCrash(){
+  phase='crash';pStart=performance.now();crashT=Math.log(round.crash)/K;
+  const tipPos=lastTip;for(let i=0;i<40;i++)particles.push({x:tipPos.x,y:tipPos.y,vx:(Math.random()-.5)*360,vy:(Math.random()-.5)*360,life:1,c:Math.random()<.5?'#ff8a00':'#ffd23a'});
+  S.hist.unshift(round.crash);S.hist=S.hist.slice(0,200);
+  for(const p of P){const b=p.bet;if(!b||b.rid!==round.id)continue;
+    const profit=b.cashed?r2(b.amt*b.at-b.amt):-b.amt;
+    S.mine.unshift({rid:round.id,amt:b.amt,at:b.cashed?b.at:0,crash:round.crash,profit});S.mine=S.mine.slice(0,100);
+    if(p.mode==='auto'&&p.auto.on){const A=p.auto;A.profit=r2(A.profit+profit);
+      if(b.cashed)p.wager=A.winAct==='reset'?A.base:r2(p.wager*(1+A.winPct/100));else p.wager=A.lossAct==='reset'?A.base:r2(p.wager*(1+A.lossPct/100));
+      p.wager=Math.max(1,p.wager);
+      if(A.rounds>0){A.left--;if(A.left<=0){A.on=false;toast(`オート完了　収支 ${A.profit>=0?'+':''}${fmt(A.profit)}`)}}
+      if(A.on&&A.stopP>0&&A.profit>=A.stopP){A.on=false;toast('目標利益に達したのでオートを停止しました')}
+      if(A.on&&A.stopL>0&&-A.profit>=A.stopL){A.on=false;toast('損失上限に達したのでオートを停止しました',true)}
+      const wI=p.el&&p.el.querySelector('.wager');if(wI)wI.value=p.wager}
+    if(!b.cashed&&p.mode==='manual')toast(`${fm(round.crash)}で墜落… −${fmt(b.amt)}`,true);
+  }
+  lastRound=round;save();renderHist();P.forEach(upd);renderSide(true);
+  $('#hashline').textContent='#'+round.id+' シード公開: '+round.seed;
+}
+function renderHist(){$('#hist').innerHTML=S.hist.slice(0,30).map(v=>`<span class="chip ${v<2?'c1':v<10?'c2':'c3'}">${fm(v)}</span>`).join('')}
+
+// ---------- side panel ----------
+let tab='players';
+document.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.stabs button').forEach(x=>x.classList.toggle('on',x===b));renderSide(true)});
+let sideT=0;
+function renderSide(force){
+  const now=performance.now();if(!force&&now-sideT<250)return;sideT=now;
+  const el=$('#sbody');
+  if(tab==='players'){
+    const rows=[];
+    for(const p of P){const b=p.bet;if(b&&round&&b.rid===round.id)rows.push({name:'あなた'+(S.two?(p.i?' (B)':' (A)'):''),amt:b.amt,cashed:b.cashed,at:b.at,me:true})}
+    const all=rows.concat([...bots].sort((a,b)=>b.amt-a.amt));
+    const tot=all.reduce((a,b)=>a+b.amt,0);
+    el.innerHTML=`<div class="sum"><span>ベット数 <b class="num">${all.length}</b></span><span>合計 <b class="num">${fmt(tot)}</b></span></div>
+    <table><thead><tr><th>プレイヤー</th><th>ベット</th><th>@</th><th>利益</th></tr></thead><tbody>${all.map(r=>{
+      const lost=phase==='crash'&&!r.cashed;const cls=(r.me?'me ':'')+(r.cashed?'win':lost?'lose':'');
+      return`<tr class="${cls}"><td>${r.name}</td><td class="n">${fmt(r.amt)}</td><td class="n">${r.cashed?fm(r.at):'-'}</td><td class="n p">${r.cashed?'+'+fmt(r.amt*r.at-r.amt):lost?'−'+fmt(r.amt):'-'}</td></tr>`}).join('')}</tbody></table>`;
+  }else if(tab==='mine'){
+    if(!force)return;
+    el.innerHTML=S.mine.length?`<table><thead><tr><th>ラウンド</th><th>ベット</th><th>@</th><th>墜落</th><th>収支</th></tr></thead><tbody>${S.mine.map(m=>`<tr class="${m.profit>=0?'win':'lose'}"><td class="n">#${m.rid}</td><td class="n">${fmt(m.amt)}</td><td class="n">${m.at?fm(m.at):'-'}</td><td class="n">${fm(m.crash)}</td><td class="n p">${m.profit>=0?'+':'−'}${fmt(Math.abs(m.profit))}</td></tr>`).join('')}</tbody></table>`:'<div class="stat"><p class="note">まだベット履歴がありません。</p></div>';
+  }else{
+    if(!force)return;
+    const h=S.hist.slice(0,100),n=h.length;
+    const pct=x=>n?(h.filter(v=>v>=x).length/n*100).toFixed(1)+'%':'-';
+    const med=n?[...h].sort((a,b)=>a-b)[Math.floor(n/2)]:0;
+    const bins=[[1,1.5],[1.5,2],[2,3],[3,5],[5,10],[10,1e9]],cnt=bins.map(([a,b])=>h.filter(v=>v>=a&&v<b).length),mx=Math.max(1,...cnt);
+    const lr=lastRound;
+    el.innerHTML=`<div class="stat">
+      <div class="sgrid"><div class="sbox"><small>直近${n}回の中央値</small><b>${n?fm(med):'-'}</b></div><div class="sbox"><small>最高倍率</small><b>${n?fm(Math.max(...h)):'-'}</b></div>
+      <div class="sbox"><small>2×以上</small><b>${pct(2)}</b></div><div class="sbox"><small>10×以上</small><b>${pct(10)}</b></div></div>
+      <div class="bars">${cnt.map((c,i)=>`<div style="height:${c/mx*100}%"><span>${bins[i][1]>1e8?'10×〜':bins[i][0]+'〜'}</span></div>`).join('')}</div>
+      <p class="note" style="margin-top:14px">理論上、X倍以上まで飛ぶ確率は 99÷X %（胴元の取り分1%）。2×なら49.5%、10×なら9.9%です。結果は毎回独立していて、連続で低い倍率が出ても次が高くなりやすいわけではありません。</p>
+      <p class="note"><b>検証方法：</b>ラウンド前に表示されるハッシュは「シードのSHA-256」です。墜落後にシードが公開されるので、SHA-256で一致を確かめられます。倍率は「シード + |crash」のSHA-256から計算しています。</p>
+      ${lr?`<div class="mono">#${lr.id}　倍率 ${fm(lr.crash)}<br>シード: ${lr.seed}<br>ハッシュ: ${lr.hash}</div>`:''}
+    </div>`;
+  }
+}
+
+// ---------- canvas ----------
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,lastTip={x:0,y:0};
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR}
+new ResizeObserver(resize).observe(cv);resize();
+function niceStep(range,count){const raw=range/count,p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p;return(n<1.5?1:n<3?2:n<7?5:10)*p}
+function drawRocket(x,y,ang,t,crashed){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);const s=Math.max(.7,Math.min(1.2,W/600));ctx.scale(s,s);
+  if(!crashed){ctx.fillStyle=`rgba(255,${120+Math.random()*80|0},0,.9)`;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-34-Math.random()*12,-6);ctx.lineTo(-30-Math.random()*16,0);ctx.lineTo(-34-Math.random()*12,6);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#e6eaf5';ctx.beginPath();ctx.ellipse(0,0,20,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff4d4d';ctx.beginPath();ctx.moveTo(14,-6.5);ctx.quadraticCurveTo(30,0,14,6.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#4aa3ff';ctx.beginPath();ctx.arc(4,0,3.4,0,7);ctx.fill();
+  ctx.fillStyle='#ff4d4d';ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(-22,-14);ctx.lineTo(-8,-7);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-14,6);ctx.lineTo(-22,14);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+let lastNow=performance.now();
+function draw(now){
+  const dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  // rays
+  ctx.save();ctx.translate(0,H);const rot=now/12000;ctx.fillStyle='rgba(255,255,255,.025)';
+  for(let i=0;i<14;i++){const a=-Math.PI/2*(i/14)+Math.sin(rot)*.05;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,W*1.6,a-.04,a);ctx.closePath();ctx.fill()}ctx.restore();
+  const pad={l:40,r:18,t:30,b:24},gw=W-pad.l-pad.r,gh=H-pad.t-pad.b;
+  if(phase==='wait'){
+    const left=Math.max(0,WAIT-(now-pStart))/1000;
+    ctx.textAlign='center';ctx.fillStyle='#9aa3c7';ctx.font='700 14px system-ui,sans-serif';ctx.fillText('ベット受付中',W/2,H*.36);
+    ctx.fillStyle='#fff';ctx.font=`800 ${Math.round(Math.min(W,H)*.2)}px Oxanium,system-ui`;ctx.fillText(left.toFixed(1)+'s',W/2,H*.36+Math.min(W,H)*.2);
+    const bw=Math.min(260,W*.6);ctx.fillStyle='#232a45';ctx.fillRect(W/2-bw/2,H*.72,bw,8);ctx.fillStyle='#ff8a00';ctx.fillRect(W/2-bw/2,H*.72,bw*(left/(WAIT/1000)),8);
+    drawRocket(W/2,H*.84,-.0,now/1000,false);
+  }else{
+    const t=phase==='fly'?(now-flyStart)/1000:crashT;const m=phase==='fly'?Math.exp(K*t):round.crash;
+    const xmax=Math.max(8,t*1.15),ymax=Math.max(2,1+(m-1)*1.2);
+    const X=tt=>pad.l+tt/xmax*gw,Y=mm=>pad.t+gh-(mm-1)/(ymax-1)*gh;
+    ctx.font='600 11px Oxanium,system-ui';ctx.fillStyle='#6f789c';ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.textAlign='right';
+    const ys=niceStep(ymax-1,4);for(let v=1;v<=ymax;v+=ys){const y=Y(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillText(v.toFixed(v<10&&ys<1?1:0)+'×',pad.l-6,y+4)}
+    ctx.textAlign='center';const xs=niceStep(xmax,5);for(let v=xs;v<xmax;v+=xs)ctx.fillText(v+'s',X(v),H-6);
+    const N=80,pts=[];for(let i=0;i<=N;i++){const tt=t*i/N;pts.push([X(tt),Y(Math.exp(K*tt))])}
+    const crashed=phase==='crash';
+    const g=ctx.createLinearGradient(0,pad.t,0,pad.t+gh);g.addColorStop(0,crashed?'rgba(244,63,94,.45)':'rgba(255,138,0,.45)');g.addColorStop(1,'rgba(255,138,0,0)');
+    ctx.beginPath();ctx.moveTo(pts[0][0],pad.t+gh);pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.lineTo(pts[N][0],pad.t+gh);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=crashed?'#f43f5e':'#ff8a00';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();
+    // my cashout markers
+    for(const p of P){const b=p.bet;if(!b||b.rid!==round.id||!b.cashed)continue;const tt=Math.log(b.at)/K;const x=X(tt),y=Y(b.at);
+      ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.font='800 12px Oxanium,system-ui';ctx.textAlign='left';ctx.fillText('+'+fmt(b.amt*b.at),x+8,y-8)}
+    const tip=pts[N],pr=pts[N-3];lastTip={x:tip[0],y:tip[1]};
+    if(!crashed)drawRocket(tip[0],tip[1],Math.atan2(tip[1]-pr[1],tip[0]-pr[0]),now/1000,false);
+    ctx.textAlign='center';const fs=Math.round(Math.min(W*.17,H*.24));
+    ctx.font=`800 ${fs}px Oxanium,system-ui`;ctx.fillStyle=crashed?'#f43f5e':'#ffffff';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=12;
+    ctx.fillText(fm(m),W/2,H*.42+fs*.35);ctx.shadowBlur=0;
+    if(crashed){ctx.font='800 16px system-ui,sans-serif';ctx.fillStyle='#ffb4c0';ctx.fillText('墜落！',W/2,H*.42+fs*.35+26)}
+  }
+  for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=200*dt;q.life-=dt*1.4;ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,3+q.life*3,0,7);ctx.fill()}
+  ctx.globalAlpha=1;particles=particles.filter(q=>q.life>0);
+}
+
+// ---------- main loop ----------
+function loop(now){
+  if(phase==='wait'&&now-pStart>=WAIT&&round)startFly();
+  if(phase==='fly'){
+    const m=Math.exp(K*(now-flyStart)/1000),mm=Math.min(m,round.crash);
+    for(const p of P){const b=p.bet;if(b&&b.rid===round.id&&!b.cashed&&b.target&&b.target<=mm)cashOut(p,b.target)}
+    for(const b of bots)if(!b.cashed&&b.target<=mm){b.cashed=true;b.at=b.target}
+    if(m>=round.crash)doCrash();
+    else P.forEach(btnState);
+  }
+  if(phase==='crash'&&now-pStart>=SHOW&&nextR)startWait();
+  draw(now);renderSide(false);
+  requestAnimationFrame(loop);
+}
+(async()=>{
+  renderPanels();renderHist();updBal();
+  nextR=await makeRound();startWait();requestAnimationFrame(loop);
+})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script>
+</body>
+</html>

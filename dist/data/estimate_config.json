@@ -1,0 +1,67 @@
+{
+ "_説明": "オーナー用の原価の目安（税込）。シート代と作業費。ウェアの仕入れ値は data/price_list.json の body_cost_by_code / body_cost_by_kind。",
+ "tax": 0.1,
+ "round_to_yen": 10,
+ "body_cost_by_code": {},
+ "_body_cost_by_codeの説明": "品番ごとに仕入れ値が分かっているものは、ここに {\"00085-CVT\": 620} のように書くと優先されます。",
+ "print_sizes": [
+  {
+   "id": "s",
+   "label": "小",
+   "sheet": 90,
+   "labor": 250
+  },
+  {
+   "id": "m",
+   "label": "中",
+   "sheet": 260,
+   "labor": 400
+  },
+  {
+   "id": "l",
+   "label": "大",
+   "sheet": 480,
+   "labor": 600
+  }
+ ],
+ "_print_sizesの説明": "1色・1か所あたりの原価。シート代（sheet）と、カット・カス取り・圧着の作業費（labor）。",
+ "special_sheet_rate": 2.0,
+ "_special_sheet_rateの説明": "ラメ・ホログラム・蓄光・反射などの特殊シートを使うときの、材料費の倍率。",
+ "suzuri_default": {
+  "半袖": 1,
+  "長袖": 15,
+  "ノースリーブ": 1,
+  "ポロ": 1,
+  "スウェット": 9,
+  "パーカー": 9,
+  "パンツ": 1,
+  "ベスト": 1,
+  "バッグ": 2
+ },
+ "printify_default": {
+  "半袖": 6,
+  "長袖": 80,
+  "パーカー": 77,
+  "スウェット": 77
+ },
+ "printify_extra_ship_rate": 0.5,
+ "_printify_extra_ship_rateの説明": "Printify の2枚目以降の送料を、1枚目の送料の何割とみなすか（概算）。",
+ "shipping_cost": [
+  {
+   "max": 5,
+   "yen": 750
+  },
+  {
+   "max": 20,
+   "yen": 1100
+  },
+  {
+   "max": 60,
+   "yen": 1900
+  },
+  {
+   "max": 99999,
+   "yen": 3000
+  }
+ ]
+}

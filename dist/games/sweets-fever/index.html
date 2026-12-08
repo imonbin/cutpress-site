@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>スイーツ・フィーバー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ffd6ec; --bg2:#d9c8ff; --ink:#4a1d4f; --sub:#8a5a8f; --panel:rgba(255,255,255,.75); --line:#f3b6d8;
+  --pink:#ff5fa8; --purple:#8b5cf6; --gold:#ffb21a; --green:#22b45a;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a1640;--bg2:#1d1640;--ink:#ffe8f6;--sub:#d9a8d8;--panel:rgba(40,18,52,.78);--line:#7a3a7e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#3a1640;--bg2:#1d1640;--ink:#ffe8f6;--sub:#d9a8d8;--panel:rgba(40,18,52,.78);--line:#7a3a7e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(170deg,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.app{max-width:520px;margin:0 auto;padding:10px 10px 18px;display:grid;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-family:"Baloo 2","M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:26px;line-height:.95;background:linear-gradient(180deg,#ff8ac6,#ff3d8f 55%,#c0257a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 0 rgba(120,20,80,.35))}
+.logo small{display:block;font-size:12px;font-family:"M PLUS Rounded 1c",sans-serif;-webkit-text-fill-color:var(--sub);color:var(--sub);filter:none}
+.bal{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:4px 10px;text-align:right}
+.bal small{display:block;font-size:10px;color:var(--sub);font-weight:700}
+.bal b{font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1}
+.feat{display:flex;gap:8px}
+.fbtn{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 8px;text-align:center;font-weight:800;font-size:13px;line-height:1.3}
+.fbtn small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.fbtn.on{background:var(--pink);color:#fff;border-color:#fff}
+.fbtn.on small{color:#ffe0f0}
+.buy{background:linear-gradient(180deg,#ff9bd0,#ff4f9e);color:#fff;border-color:#fff}
+.buy small{color:#ffe6f3}
+.fsbar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#8b5cf6,#ff5fa8);color:#fff;border-radius:14px;padding:8px 14px;font-weight:800}
+.fsbar[hidden]{display:none}
+.fsbar b{font-family:"Baloo 2",sans-serif;font-size:20px}
+.frame{position:relative;padding:8px;border-radius:22px;background:repeating-linear-gradient(135deg,#fff 0 12px,#ffc2e0 12px 24px);box-shadow:0 8px 0 rgba(140,30,100,.25),0 14px 30px rgba(120,40,140,.25)}
+#board{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#fff4fb,#ffe2f1);touch-action:manipulation}
+.spot{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.spot.m1{background:radial-gradient(circle,rgba(255,200,230,.0) 40%,rgba(255,120,190,.55) 100%);box-shadow:inset 0 0 0 2px rgba(255,90,170,.55);border-radius:10px}
+.spot.mx{background:radial-gradient(circle,#ffe58a 0%,#ffb21a 60%,#ff7a1a 100%);border-radius:10px;box-shadow:inset 0 0 0 2px #fff}
+.spot.mx.hi{background:radial-gradient(circle,#ffb3e0 0%,#ff4fa0 60%,#b0207a 100%)}
+.spot.mx.top{background:radial-gradient(circle,#c9b5ff 0%,#8b5cf6 60%,#4a20b0 100%)}
+.spot .mv{position:absolute;bottom:1px;right:3px;font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff;-webkit-text-stroke:1px rgba(120,20,60,.6);z-index:3;line-height:1}
+.sym{position:absolute;left:0;top:0;will-change:transform;z-index:2}
+.sym svg{width:100%;height:100%;display:block;padding:6%}
+.sym.win svg{animation:pulse .45s ease-in-out infinite alternate}
+.sym.gone svg{transform:scale(0);opacity:0;transition:transform .22s ease-in,opacity .22s}
+.sym.sc svg{animation:pulse .35s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #fff36a)}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+.pop{position:absolute;z-index:5;transform:translate(-50%,-50%);font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff;font-size:22px;white-space:nowrap;-webkit-text-stroke:1.5px #b0207a;paint-order:stroke;text-shadow:0 2px 0 #b0207a;animation:popin .9s ease-out forwards;pointer-events:none}
+.pop small{font-size:15px;color:#ffe066}
+@keyframes popin{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.winbar{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 12px;min-height:44px}
+.winbar span{font-size:12px;color:var(--sub);font-weight:700}
+.winbar b{font-family:"Baloo 2",sans-serif;font-size:22px}
+#msg{font-size:12px;color:var(--sub);font-weight:700;text-align:center;flex:1}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.betbox{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:space-between}
+.betbox div{text-align:center}
+.betbox small{display:block;font-size:10px;color:var(--sub);font-weight:700}
+.betbox b{font-family:"Baloo 2",sans-serif;font-size:19px;line-height:1}
+.rb{width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;font-size:20px;line-height:1}
+.spin{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1ea,#ff5fa8 55%,#c0257a);border:4px solid #fff;box-shadow:0 6px 0 rgba(140,30,100,.35);display:flex;align-items:center;justify-content:center}
+.spin svg{width:42px;height:42px}
+.spin:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 rgba(140,30,100,.35)}
+.spin.busy svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.side{display:flex;gap:6px;justify-content:flex-end}
+.sbtn{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 8px;font-weight:800;font-size:12px;min-width:52px;line-height:1.2}
+.sbtn small{display:block;font-size:10px;color:var(--sub)}
+.sbtn.on{background:var(--purple);color:#fff;border-color:#fff}
+.sbtn.on small{color:#e6dcff}
+.note{font-size:11px;color:var(--sub);text-align:center;line-height:1.6;margin:0}
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(40,8,50,.55);padding:16px}
+.ov[hidden]{display:none}
+.card{background:#fff6fb;color:#4a1d4f;border-radius:22px;border:4px solid #ff8ac6;padding:20px 18px;width:min(94vw,420px);max-height:86vh;overflow:auto;text-align:center}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:6px 0 14px;font-weight:700;color:#8a5a8f;line-height:1.6;font-size:14px}
+.cbtn{background:linear-gradient(180deg,#ff8ac6,#ff3d8f);color:#fff;font-weight:800;font-size:18px;padding:12px 20px;border-radius:14px;width:100%;box-shadow:0 4px 0 #b0207a;margin-top:6px}
+.cbtn.alt{background:#f0e2ee;color:#8a5a8f;box-shadow:none}
+.big{font-family:"Baloo 2",sans-serif;font-weight:800;text-align:center;color:#fff;pointer-events:auto}
+.big .t{font-size:clamp(36px,11vw,64px);line-height:1;background:linear-gradient(180deg,#fff7a0,#ffb21a 50%,#ff5fa8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #b0207a)}
+.big .a{font-size:clamp(30px,9vw,48px);-webkit-text-stroke:2px #b0207a;paint-order:stroke;margin-top:8px}
+.big .h{font-size:13px;font-family:"M PLUS Rounded 1c",sans-serif;opacity:.8;margin-top:14px}
+.big{animation:zoom .4s ease-out}
+@keyframes zoom{from{transform:scale(.4);opacity:0}}
+.pt{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}
+.pt td{padding:4px 3px;border-bottom:1px solid #f6d3e6;text-align:center;font-family:"Baloo 2",sans-serif;font-size:13px}
+.pt td:first-child{width:44px}
+.pt td svg{width:34px;height:34px;display:block}
+.pt th{font-size:11px;color:#8a5a8f;padding:4px 3px}
+.rules{text-align:left;font-size:13px;line-height:1.7;color:#5a2d5f;padding-left:18px;margin:0 0 12px}
+.autolist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.autolist button{background:#ffe2f1;border-radius:12px;padding:12px 0;font-weight:800;font-family:"Baloo 2",sans-serif;font-size:18px}
+@media (prefers-reduced-motion:reduce){.sym.win svg,.sym.sc svg{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gPink" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd3ea"/><stop offset=".6" stop-color="#ff6fb4"/><stop offset="1" stop-color="#d0287e"/></radialGradient>
+  <radialGradient id="gOrange" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".6" stop-color="#ff9a2e"/><stop offset="1" stop-color="#d0640a"/></radialGradient>
+  <radialGradient id="gPurple" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e8d8ff"/><stop offset=".6" stop-color="#9b6bff"/><stop offset="1" stop-color="#5a2fc0"/></radialGradient>
+  <radialGradient id="gYellow" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c0"/><stop offset=".6" stop-color="#ffd23a"/><stop offset="1" stop-color="#e09a00"/></radialGradient>
+  <radialGradient id="gRed" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc0c8"/><stop offset=".6" stop-color="#ff3b55"/><stop offset="1" stop-color="#b8102c"/></radialGradient>
+  <radialGradient id="gGreen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d8ffd0"/><stop offset=".6" stop-color="#3fd06a"/><stop offset="1" stop-color="#14903a"/></radialGradient>
+  <radialGradient id="gBlue" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d6f0ff"/><stop offset=".6" stop-color="#3aa8ff"/><stop offset="1" stop-color="#1066c8"/></radialGradient>
+  <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#e8f8ff" stop-opacity=".9"/><stop offset=".5" stop-color="#bfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#e8f8ff" stop-opacity=".9"/></linearGradient>
+</defs></svg>
+<div class="app">
+  <header>
+    <div class="logo">Sweets Fever<small>スイーツ・フィーバー</small></div>
+    <div class="bal"><small>遊び用コイン</small><b id="bal">0</b></div>
+  </header>
+  <div class="feat">
+    <button class="fbtn buy" id="buyBtn">フリースピン購入<small id="buyCost"></small></button>
+    <button class="fbtn" id="anteBtn">アンテベット<small id="anteTxt">OFF・当選率2倍</small></button>
+  </div>
+  <div class="fsbar" id="fsbar" hidden><span>フリースピン 残り <b id="fsLeft">0</b></span><span>合計 <b id="fsWin">0</b></span></div>
+  <div class="frame"><div id="board" aria-label="7×7のスロット盤面"></div></div>
+  <div class="winbar"><div><span>勝利</span><br><b id="win">0.00</b></div><div id="msg">5個以上つながると当たり</div></div>
+  <div class="controls">
+    <div class="betbox"><button class="rb" id="betDn" aria-label="ベットを下げる">−</button><div><small>ベット</small><b id="bet"></b></div><button class="rb" id="betUp" aria-label="ベットを上げる">＋</button></div>
+    <button class="spin" id="spinBtn" aria-label="スピン"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+    <div class="side"><button class="sbtn" id="autoBtn">オート<small id="autoTxt">OFF</small></button><button class="sbtn" id="turboBtn">ターボ<small>OFF</small></button><button class="sbtn" id="infoBtn" aria-label="ルールと配当表">i<small>ルール</small></button></div>
+  </div>
+  <p class="note">遊び用コインのみ・換金不可のゲームです。スペースキーでもスピンできます。</p>
+</div>
+
+<div class="ov" id="ov" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const N=7,SC=7,SCALE=2.4,MAXMUL=128,MAXWIN=5000,BUYX=120,ANTE=1.25;
+const PAY=[[1,1.5,2,3,5,8,12,20,35,60,150],[0.8,1.2,1.6,2.4,4,6,10,15,25,45,100],[0.6,0.9,1.2,1.8,3,5,8,12,20,35,80],[0.5,0.7,1,1.4,2.4,4,6,10,16,28,60],[0.4,0.6,0.8,1.2,2,3,5,8,12,20,40],[0.3,0.45,0.6,0.9,1.5,2.5,4,6,10,16,30],[0.25,0.35,0.5,0.75,1.2,2,3,5,8,12,25]];
+const WB=[7,9,11,13,15,17,19],WF=[6,7,9,12,15,19,26];
+const FSN={3:10,4:12,5:15,6:20,7:30};
+const BETS=[0.2,0.4,0.6,1,2,3,5,10,20,50,100];
+const NAMES=['ドーナツ','カップケーキ','ペロペロキャンディ','包みキャンディ','ハートグミ','スターグミ','ジェリービーンズ','キャンディジャー'];
+
+// ---------- symbols ----------
+const SP=(n)=>{let s='';const cols=['#fff','#ffd23a','#3aa8ff','#3fd06a','#9b6bff'];for(let i=0;i<n;i++){const a=i/n*6.283+.3,r=20+(i%3)*6;s+=`<rect x="${50+Math.cos(a)*r-4}" y="${48+Math.sin(a)*r-1.6}" width="8" height="3.2" rx="1.6" fill="${cols[i%5]}" transform="rotate(${(i*47)%180} ${50+Math.cos(a)*r} ${48+Math.sin(a)*r})"/>`}return s};
+const SVG=[
+ `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="40" fill="#c98a4b"/><path d="M14 48c2-22 18-34 36-34s34 12 36 34c-4 6-8 2-12 8-4-6-9 0-13-5-4 6-9 1-12 6-4-6-9-1-12-6-4 5-8-1-12 4-4-5-8-2-11-7z" fill="url(#gPink)"/>${SP(12)}<ellipse cx="50" cy="48" rx="12" ry="9" fill="#a8693a"/><ellipse cx="50" cy="49" rx="8" ry="5.5" fill="#6e3f1c"/><ellipse cx="34" cy="28" rx="9" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 34 28)"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M24 54h52l-8 36H32z" fill="url(#gOrange)"/><path d="M33 56l3 32M43 56l1 32M57 56l-1 32M67 56l-3 32" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="50" cy="52" rx="30" ry="12" fill="#fff0f7"/><ellipse cx="50" cy="40" rx="24" ry="12" fill="#ffd6ea"/><ellipse cx="50" cy="29" rx="16" ry="9" fill="#fff0f7"/><circle cx="52" cy="16" r="8" fill="url(#gRed)"/><path d="M52 9c2-5 6-6 9-6" stroke="#2a8a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="36" rx="7" ry="3" fill="#fff" opacity=".8"/></svg>`,
+ `<svg viewBox="0 0 100 100"><rect x="46" y="58" width="8" height="38" rx="4" fill="#fff" stroke="#e8c8dc" stroke-width="2"/><circle cx="50" cy="40" r="34" fill="url(#gPurple)"/><path d="M50 40m0-4a4 4 0 1 1-4 4a8 8 0 1 1 8 8a12 12 0 1 1-12-12a16 16 0 1 1 16 16a20 20 0 1 1-20-20a24 24 0 1 1 24 24" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/><ellipse cx="35" cy="22" rx="9" ry="4" fill="#fff" opacity=".5" transform="rotate(-30 35 22)"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M26 50L6 32l4 18-4 18z" fill="url(#gYellow)" stroke="#e09a00" stroke-width="2" stroke-linejoin="round"/><path d="M74 50l20-18-4 18 4 18z" fill="url(#gYellow)" stroke="#e09a00" stroke-width="2" stroke-linejoin="round"/><ellipse cx="50" cy="50" rx="27" ry="22" fill="url(#gYellow)"/><path d="M34 34c8 10 8 22 0 32M50 29c8 12 8 30 0 42M66 34c-8 10-8 22 0 32" stroke="#ff7a1a" stroke-width="4" fill="none" opacity=".7"/><ellipse cx="40" cy="38" rx="8" ry="3.5" fill="#fff" opacity=".65" transform="rotate(-20 40 38)"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M50 88C26 70 10 56 10 36 10 22 21 12 33 12c8 0 14 4 17 10 3-6 9-10 17-10 12 0 23 10 23 24 0 20-16 34-40 52z" fill="url(#gRed)"/><path d="M24 30c2-8 8-11 14-10" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/><circle cx="66" cy="32" r="3" fill="#fff" opacity=".7"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M50 8l11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3z" fill="url(#gGreen)" stroke="#14903a" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 34l8-2" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>`,
+ `<svg viewBox="0 0 100 100"><path d="M24 30c10-18 36-20 48-6 10 12 6 22 10 34 4 14-6 28-24 28-14 0-18-10-30-12-14-2-20-16-16-28 2-6 8-10 12-16z" fill="url(#gBlue)" transform="rotate(-10 50 50)"/><ellipse cx="38" cy="30" rx="12" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 38 30)"/><circle cx="64" cy="66" r="3" fill="#fff" opacity=".5"/></svg>`,
+ `<svg viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="12" rx="5" fill="url(#gPink)"/><rect x="34" y="18" width="32" height="6" fill="#d0287e"/><path d="M22 34c0-6 6-10 12-10h32c6 0 12 4 12 10v44c0 8-6 14-14 14H36c-8 0-14-6-14-14z" fill="url(#gGlass)" stroke="#fff" stroke-width="3"/><circle cx="38" cy="74" r="8" fill="url(#gRed)"/><circle cx="56" cy="76" r="8" fill="url(#gYellow)"/><circle cx="66" cy="62" r="7" fill="url(#gGreen)"/><circle cx="46" cy="60" r="7" fill="url(#gBlue)"/><circle cx="34" cy="50" r="6" fill="url(#gPurple)"/><circle cx="58" cy="46" r="6" fill="url(#gOrange)"/><path d="M28 40v30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><rect x="12" y="34" width="76" height="20" rx="10" fill="#ff3d8f" stroke="#fff" stroke-width="3" transform="rotate(-8 50 44)"/><text x="50" y="50" text-anchor="middle" font-family="Baloo 2,Arial Black,sans-serif" font-weight="800" font-size="17" fill="#fff" transform="rotate(-8 50 44)">FREE</text></svg>`
+];
+
+// ---------- engine ----------
+let CUR=WB;
+function pick(scW){const tot=CUR.reduce((a,b)=>a+b,0)+scW;let r=Math.random()*tot;for(let i=0;i<7;i++){r-=CUR[i];if(r<0)return i}return SC}
+function fill(g,scW){for(let x=0;x<N;x++){let c=0;for(let y=0;y<N;y++)if(g[y][x]===SC)c++;
+  for(let y=0;y<N;y++)if(g[y][x]==null){let s=pick(scW);if(s===SC&&c>=1)s=pick(0);if(s===SC)c++;g[y][x]=s}}}
+function clusters(g){const seen=[...Array(N)].map(()=>Array(N).fill(false)),out=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(seen[y][x]||g[y][x]===SC)continue;const s=g[y][x],st=[[x,y]],cells=[];seen[y][x]=true;
+    while(st.length){const[cx,cy]=st.pop();cells.push([cx,cy]);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=N||ny>=N||seen[ny][nx]||g[ny][nx]!==s)continue;seen[ny][nx]=true;st.push([nx,ny])}}
+    if(cells.length>=5)out.push({s,cells})}return out}
+const payOf=(s,n)=>PAY[s][Math.min(n,15)-5]*SCALE;
+function spinEngine(spots,scW,forceSc){
+  const g=[...Array(N)].map(()=>Array(N).fill(null));fill(g,scW);
+  if(forceSc){let c=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x]===SC)c++;
+    const cols=[0,1,2,3,4,5,6].filter(x=>!g.some(r=>r[x]===SC)).sort(()=>Math.random()-.5);while(c<forceSc&&cols.length){const x=cols.pop();g[Math.floor(Math.random()*N)][x]=SC;c++}}
+  const steps=[];let total=0;
+  for(;;){const cl=clusters(g);if(!cl.length)break;let win=0;const det=[];
+    for(const c of cl){let m=0;for(const[x,y]of c.cells)if(spots[y][x]>=2)m+=spots[y][x];const base=payOf(c.s,c.cells.length);const w=base*(m||1);win+=w;det.push({s:c.s,n:c.cells.length,base,m,w,cells:c.cells})}
+    for(const c of cl)for(const[x,y]of c.cells){const v=spots[y][x];spots[y][x]=v===0?1:v===1?2:Math.min(MAXMUL,v*2)}
+    total+=win;steps.push({grid:g.map(r=>r.slice()),cl:det,win,spots:spots.map(r=>r.slice())});
+    for(const c of cl)for(const[x,y]of c.cells)g[y][x]=null;
+    for(let x=0;x<N;x++){const col=[];for(let y=N-1;y>=0;y--)if(g[y][x]!=null)col.push(g[y][x]);for(let y=N-1,i=0;y>=0;y--,i++)g[y][x]=i<col.length?col[i]:null}
+    fill(g,scW)}
+  let sc=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x]===SC)sc++;
+  return{steps,total,sc,final:g};
+}
+const zero=()=>[...Array(N)].map(()=>Array(N).fill(0));
+
+// ---------- state ----------
+const KEY='sweets_fever_v1';
+let G={bal:10000,betI:3,ante:false};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d.bal==='number')G=Object.assign(G,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+let busy=false,turbo=false,autoLeft=0,spots=zero(),inFS=false;
+const bet=()=>BETS[G.betI];
+const cost=()=>r2(bet()*(G.ante?ANTE:1));
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>n.toLocaleString('ja-JP',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*(turbo?.45:1)));
+
+// ---------- board ----------
+const board=$('#board');let cs=0;const els=[...Array(N)].map(()=>Array(N).fill(null));const spotEls=[];
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=document.createElement('div');d.className='spot';d.innerHTML='<span class="mv"></span>';board.appendChild(d);spotEls.push(d)}
+function layout(){cs=board.clientWidth/N;
+  spotEls.forEach((d,i)=>{const x=i%N,y=Math.floor(i/N);d.style.width=d.style.height=cs+'px';d.style.transform=`translate(${x*cs}px,${y*cs}px)`;d.querySelector('.mv').style.fontSize=Math.round(cs*.36)+'px'});
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=els[y][x];if(e){e.style.width=e.style.height=cs+'px';setPos(e,x,y,0)}}}
+new ResizeObserver(layout).observe(board);
+function mk(s,x,y){const d=document.createElement('div');d.className='sym';d.innerHTML=SVG[s];d.style.width=d.style.height=cs+'px';setPos(d,x,y,0);board.appendChild(d);return d}
+function setPos(d,x,y,dur,delay=0){d.style.transition=dur?`transform ${dur*(turbo?.5:1)}ms cubic-bezier(.35,0,.45,1.25) ${delay*(turbo?.5:1)}ms`:'none';d.style.transform=`translate(${x*cs}px,${y*cs}px)`}
+function renderSpots(sp){spotEls.forEach((d,i)=>{const v=sp[Math.floor(i/N)][i%N];d.className='spot'+(v===1?' m1':v>=2?' mx'+(v>=64?' top':v>=16?' hi':''):'');d.querySelector('.mv').textContent=v>=2?'×'+v:''})}
+async function dropOut(){const all=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=els[y][x];if(e){all.push(e);setPos(e,x,y+N+1,380,x*35)}els[y][x]=null}
+  await sleep(all.length?430:0);all.forEach(e=>e.remove())}
+async function dropIn(g){for(let y=0;y<N;y++)for(let x=0;x<N;x++){els[y][x]=mk(g[y][x],x,y-N-1)}
+  board.offsetWidth;for(let y=0;y<N;y++)for(let x=0;x<N;x++)setPos(els[y][x],x,y,420,x*45+(N-y)*12);await sleep(420+N*45+90)}
+async function tumble(post){
+  board.offsetWidth;let maxFall=0;
+  for(let x=0;x<N;x++){const surv=[];for(let y=N-1;y>=0;y--)if(els[y][x])surv.push(els[y][x]);
+    const m=N-surv.length;for(let y=0;y<N;y++)els[y][x]=null;
+    surv.forEach((e,i)=>{els[N-1-i][x]=e});
+    for(let i=0;i<m;i++){const y=m-1-i;els[y][x]=mk(post[y][x],x,y-m)}
+    maxFall=Math.max(maxFall,m)}
+  board.offsetWidth;for(let y=0;y<N;y++)for(let x=0;x<N;x++)setPos(els[y][x],x,y,320,x*25);
+  await sleep(320+N*25+60);
+}
+function popAt(cells,html){let sx=0,sy=0;cells.forEach(([x,y])=>{sx+=x;sy+=y});const p=document.createElement('div');p.className='pop';p.innerHTML=html;
+  p.style.left=((sx/cells.length+.5)*cs)+'px';p.style.top=((sy/cells.length+.5)*cs)+'px';board.appendChild(p);setTimeout(()=>p.remove(),1000)}
+
+// ---------- play ----------
+async function playSpin(res,b,baseWinSoFar){
+  await dropOut();await dropIn(res.steps.length?res.steps[0].grid:res.final);
+  let w=0;
+  for(let i=0;i<res.steps.length;i++){const st=res.steps[i];
+    for(const c of st.cl){c.cells.forEach(([x,y])=>els[y][x].classList.add('win'));popAt(c.cells,fmt(c.w*b)+(c.m?`<br><small>×${c.m}</small>`:''))}
+    w+=st.win;$('#win').textContent=fmt((baseWinSoFar+w)*b);
+    $('#msg').textContent=st.cl.map(c=>`${NAMES[c.s]}×${c.n}${c.m?'（倍率×'+c.m+'）':''}`).join('・');
+    await sleep(750);
+    renderSpots(st.spots);
+    for(const c of st.cl)c.cells.forEach(([x,y])=>{els[y][x].classList.remove('win');els[y][x].classList.add('gone')});
+    await sleep(240);
+    for(const c of st.cl)c.cells.forEach(([x,y])=>{if(els[y][x]){els[y][x].remove();els[y][x]=null}});
+    await tumble(i+1<res.steps.length?res.steps[i+1].grid:res.final);
+  }
+  if(res.sc>=3){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(res.final[y][x]===SC)els[y][x].classList.add('sc');await sleep(1100);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)els[y][x]&&els[y][x].classList.remove('sc')}
+  return w;
+}
+async function doRound(mode){
+  if(busy)return;const b=bet();
+  const price=mode==='buy'?r2(b*BUYX):cost();
+  if(G.bal<price){autoLeft=0;updUI();if(G.bal<100){const r=await modal(`<h2>コインが足りません</h2><p>遊び用コインを10,000枚補充しますか？</p><button class="cbtn" data-r="y">補充する</button><button class="cbtn alt" data-r="n">やめる</button>`);if(r==='y'){G.bal=10000;save();updUI()}}else toastMsg('コインが足りません');return}
+  busy=true;G.bal=r2(G.bal-price);save();updUI();$('#spinBtn').classList.add('busy');
+  $('#win').textContent=fmt(0);$('#msg').textContent=mode==='buy'?'フリースピンを購入しました':'スピン中…';
+  spots=zero();renderSpots(spots);CUR=WB;
+  const scW=G.ante?.72:.55;
+  let force=0;if(mode==='buy'){const r=Math.random();force=r<.9?3:r<.98?4:5}
+  const res=spinEngine(spots,scW,force);
+  let total=await playSpin(res,b,0);
+  if(total>=MAXWIN)total=MAXWIN;
+  if(res.sc>=3&&total<MAXWIN){total=await freeSpins(FSN[Math.min(7,res.sc)],b,total,scW)}
+  total=Math.min(total,MAXWIN);
+  const amount=r2(total*b);G.bal=r2(G.bal+amount);save();
+  $('#win').textContent=fmt(amount);$('#msg').textContent=total>0?`合計 ${fmt(amount)} 獲得（ベットの${total.toFixed(2)}倍）`:'ハズレ';
+  if(total>=15)await bigWin(total,amount);
+  spots=zero();renderSpots(spots);
+  busy=false;$('#spinBtn').classList.remove('busy');updUI();
+  if(autoLeft>0){autoLeft--;updUI();if(autoLeft>0){await sleep(350);doRound('spin')}}
+}
+async function freeSpins(n,b,carry,scW){
+  autoLeft=0;inFS=true;
+  await modal(`<h2>🍬 フリースピン ${n}回 獲得！</h2><p>フリースピン中は、倍率スポットが最後まで消えずに残ります。倍率は最大×${MAXMUL}まで2倍ずつ上がります。</p><button class="cbtn" data-r="1">スタート</button>`);
+  $('#fsbar').hidden=false;let left=n,total=carry;CUR=WF;
+  while(left>0&&total<MAXWIN){left--;$('#fsLeft').textContent=left;$('#fsWin').textContent=fmt(total*b);
+    const res=spinEngine(spots,scW,0);const w=await playSpin(res,b,total);total+=w;$('#fsWin').textContent=fmt(Math.min(total,MAXWIN)*b);
+    if(res.sc>=3){const add=FSN[Math.min(7,res.sc)];left+=add;$('#fsLeft').textContent=left;await modal(`<h2>＋${add}回 追加！</h2><p>キャンディジャーが${res.sc}個そろいました。</p><button class="cbtn" data-r="1">続ける</button>`,1800)}
+    await sleep(300)}
+  CUR=WB;inFS=false;$('#fsbar').hidden=true;
+  const capped=total>=MAXWIN;total=Math.min(total,MAXWIN);
+  await modal(`<h2>フリースピン終了</h2><p>${capped?`最大勝利（ベットの${MAXWIN}倍）に到達しました！<br>`:''}獲得：<b style="font-size:26px;color:#ff3d8f">${fmt(total*b)}</b></p><button class="cbtn" data-r="1">OK</button>`);
+  return total;
+}
+function bigWin(x,amount){
+  const t=x>=100?'スーパーメガウィン':x>=40?'メガウィン':'ビッグウィン';
+  return new Promise(res=>{const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="big"><div class="t">${t}</div><div class="a" id="bwA">0.00</div><div class="h">タップで閉じる</div></div>`;
+    const t0=performance.now(),dur=turbo?900:2000;let done=false;
+    const step=n=>{const k=Math.min(1,(n-t0)/dur);$('#bwA')&&($('#bwA').textContent=fmt(amount*(1-Math.pow(1-k,3))));if(k<1&&!done)requestAnimationFrame(step)};requestAnimationFrame(step);
+    const close=()=>{if(done)return;done=true;ov.hidden=true;ov.innerHTML='';ov.onclick=null;res()};
+    ov.onclick=close;setTimeout(close,dur+(autoLeft>0?800:2600))});
+}
+function modal(html,auto){return new Promise(res=>{const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="card">${html}</div>`;
+  let done=false;const close=v=>{if(done)return;done=true;ov.hidden=true;ov.innerHTML='';res(v)};
+  ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>close(b.dataset.r));if(auto)setTimeout(()=>close('1'),auto)})}
+let mt;function toastMsg(m){$('#msg').textContent=m;clearTimeout(mt)}
+
+// ---------- UI ----------
+function updUI(){
+  $('#bal').textContent=fmt(G.bal);$('#bet').textContent=fmt(cost());
+  $('#buyCost').textContent=fmt(r2(bet()*BUYX))+'（'+BUYX+'倍）';
+  $('#anteBtn').classList.toggle('on',G.ante);$('#anteTxt').textContent=(G.ante?'ON':'OFF')+'・当選率2倍';
+  $('#buyBtn').disabled=busy||G.ante;$('#betDn').disabled=$('#betUp').disabled=busy||autoLeft>0;$('#anteBtn').disabled=busy;
+  $('#spinBtn').disabled=busy&&autoLeft===0||inFS;
+  $('#autoTxt').textContent=autoLeft>0?'残り'+autoLeft:'OFF';$('#autoBtn').classList.toggle('on',autoLeft>0);
+}
+$('#betDn').onclick=()=>{G.betI=Math.max(0,G.betI-1);save();updUI()};
+$('#betUp').onclick=()=>{G.betI=Math.min(BETS.length-1,G.betI+1);save();updUI()};
+$('#anteBtn').onclick=()=>{if(busy)return;G.ante=!G.ante;save();updUI()};
+$('#turboBtn').onclick=e=>{turbo=!turbo;const b=$('#turboBtn');b.classList.toggle('on',turbo);b.querySelector('small').textContent=turbo?'ON':'OFF'};
+$('#spinBtn').onclick=()=>{if(busy){if(autoLeft>0){autoLeft=0;updUI()}return}doRound('spin')};
+addEventListener('keydown',e=>{if(e.code==='Space'&&$('#ov').hidden){e.preventDefault();$('#spinBtn').click()}});
+$('#buyBtn').onclick=async()=>{if(busy||G.ante)return;const c=r2(bet()*BUYX);
+  const r=await modal(`<h2>フリースピンを購入</h2><p>${fmt(c)} コイン（ベットの${BUYX}倍）で、キャンディジャー3個以上が確定したスピンを回します。</p><button class="cbtn" data-r="y">購入する</button><button class="cbtn alt" data-r="n">やめる</button>`);
+  if(r==='y')doRound('buy')};
+$('#autoBtn').onclick=async()=>{if(autoLeft>0){autoLeft=0;updUI();return}if(busy)return;
+  const r=await modal(`<h2>オートスピン</h2><p>フリースピンに当選すると自動で止まります。</p><div class="autolist">${[10,25,50,100,250,500].map(n=>`<button data-r="${n}">${n}</button>`).join('')}</div><button class="cbtn alt" data-r="0">やめる</button>`);
+  const n=+r;if(n>0){autoLeft=n;updUI();doRound('spin')}};
+$('#infoBtn').onclick=()=>{
+  const hd=['5','6','7','8','9','10','11','12','13','14','15+'];
+  const rows=PAY.map((r,i)=>`<tr><td>${SVG[i]}</td>${[0,2,4,6,8,10].map(j=>`<td>${fmt(r[j]*SCALE*bet())}</td>`).join('')}</tr>`).join('');
+  modal(`<h2>ルールと配当</h2>
+  <ul class="rules">
+  <li>7×7の盤面で、同じシンボルが縦横に<b>5個以上つながる</b>と当たり（クラスター）。</li>
+  <li>当たったシンボルは消えて上から落ちてくる<b>タンブル</b>。当たりがなくなるまで続きます。</li>
+  <li>シンボルが消えたマスには印がつき、同じマスで2回目に消えると<b>×2</b>、以降消えるたびに2倍（最大×${MAXMUL}）。</li>
+  <li>倍率マスを含むクラスターは、含まれる倍率を<b>合計</b>して配当に掛けます。</li>
+  <li>通常スピンでは倍率マスはスピン終了で消えます。フリースピン中は最後まで残ります。</li>
+  <li>キャンディジャー3/4/5/6/7個で、フリースピン10/12/15/20/30回。フリースピン中も同じ数で追加されます。</li>
+  <li>アンテベット：ベットが1.25倍になり、フリースピン当選率が約2倍。ON中は購入不可。</li>
+  <li>フリースピン購入：ベットの${BUYX}倍。1ラウンドの最大勝利はベットの${MAXWIN}倍。</li>
+  <li>理論上の還元率は約95〜96%（シミュレーション値）。結果は毎回ランダムです。</li>
+  </ul>
+  <b>配当表（現在のベット ${fmt(bet())}）</b>
+  <div style="overflow-x:auto"><table class="pt"><tr><th></th>${[0,2,4,6,8,10].map(j=>`<th>${hd[j]}個</th>`).join('')}</tr>${rows}</table></div>
+  <button class="cbtn" data-r="1">閉じる</button>`)};
+
+// init
+layout();
+(function init(){CUR=WB;const g=[...Array(N)].map(()=>Array(N).fill(null));fill(g,0);for(let y=0;y<N;y++)for(let x=0;x<N;x++)els[y][x]=mk(g[y][x],x,y);renderSpots(spots);updUI()})();
+if(G.bal<cost()){G.bal=10000;save();updUI()}
+</script>
+</body>
+</html>

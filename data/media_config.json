@@ -1,0 +1,39 @@
+{
+  "youtube": [
+    {
+      "name": "tonytony",
+      "handle": "tonytony-l1u",
+      "note": "天気のチャンネル",
+      "channel_id": "UCcaaRo2qe5K_XJQ3kHiuSnQ"
+    },
+    {
+      "name": "tony chan",
+      "handle": "tony2love",
+      "note": "",
+      "channel_id": "UCIRSjDEEZm5Bih9860AbG6w"
+    },
+    {
+      "name": "アナキンちゃんねる",
+      "handle": "anakinart",
+      "note": "",
+      "channel_id": "UCya4Qo9rW9f0cuDENwlYD_Q"
+    },
+    {
+      "name": "ヨシコフちゃんねる",
+      "handle": "ヨシコフちゃんねる",
+      "note": "",
+      "channel_id": "UCAxYFByPtLyfc_vceRCoDzQ"
+    },
+    {
+      "name": "ベット法検証ラボ",
+      "handle": "ベット法検証ラボ",
+      "note": "ベット法をデータで検証",
+      "channel_id": "UCIYzgl8PLshbynI-xICT4xQ"
+    }
+  ],
+  "booth_shop": "https://duststudio.booth.pm",
+  "gumroad": "",
+  "kindle_search": "https://www.amazon.co.jp/s?i=stripbooks&rh=p_27%3ADust+Studio&s=date-desc-rank",
+  "per_channel": 6,
+  "max_items": 12
+}
