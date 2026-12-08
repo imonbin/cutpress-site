@@ -125,7 +125,10 @@ def main():
             fade_at = max(secs - 3, 1)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-af",
                             f"silenceremove=start_periods=1:start_threshold=-60dB,atrim=0:{secs + 1},"
-                            f"afade=t=out:st={fade_at}:d=3,loudnorm=I=-14:TP=-1",
+                            f"afade=t=out:st={fade_at}:d=3,"
+                            # マスター：軽いコンプでまとめて、リミッターで音圧を上げる
+                            "acompressor=threshold=-16dB:ratio=2.5:attack=15:release=150:makeup=2,"
+                            "alimiter=limit=0.89:attack=3:release=60,loudnorm=I=-11:TP=-1:LRA=7",
                             "-ar", "44100", "-b:a", "192k", str(mp3)], check=True)
             webm.unlink()
             dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],
