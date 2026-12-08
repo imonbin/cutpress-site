@@ -123,12 +123,19 @@ def main():
             webm.write_bytes(raw)
             mp3 = OUT / f"{s}.mp3"
             fade_at = max(secs - 3, 1)
+            # マスター：頭の無音を削る → 軽いコンプ → リミッター。曲の強弱（サビとヴァースの差）は残すため、
+            # 全体の音量はまず測ってから一律に上げる（loudnorm の自動ならしは使わない）
+            pre = (f"silenceremove=start_periods=1:start_threshold=-60dB,atrim=0:{secs + 1},"
+                   f"afade=t=out:st={fade_at}:d=3,"
+                   "acompressor=threshold=-18dB:ratio=2:attack=20:release=200:makeup=1")
+            meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(webm), "-af", pre + ",ebur128", "-f", "null", "-"],
+                                  capture_output=True, text=True).stderr
+            m = re.findall(r"I:\s+(-?[\d.]+) LUFS", meas)
+            lufs = float(m[-1]) if m else -16.0
+            gain = max(min(-10.5 - lufs, 18), -6)
+            print(f"  ラウドネス {lufs:.1f} LUFS → {gain:+.1f} dB")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-af",
-                            f"silenceremove=start_periods=1:start_threshold=-60dB,atrim=0:{secs + 1},"
-                            f"afade=t=out:st={fade_at}:d=3,"
-                            # マスター：軽いコンプでまとめて、リミッターで音圧を上げる
-                            "acompressor=threshold=-16dB:ratio=2.5:attack=15:release=150:makeup=2,"
-                            "alimiter=limit=0.89:attack=3:release=60,loudnorm=I=-11:TP=-1:LRA=7",
+                            pre + f",volume={gain:.2f}dB,alimiter=limit=0.89:attack=2:release=50:level=false",
                             "-ar", "44100", "-b:a", "192k", str(mp3)], check=True)
             webm.unlink()
             dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],

@@ -44,7 +44,8 @@ $: s("~ [cp,sd] ~ [cp,sd]").bank("RolandTR909").gain(0.62).room(0.18).size(0.4).
 $: s("~ rim ~ rim").bank("RolandTR909").gain(0.35).mask(SOFT).mask(KICK)
 // HATS：裏のオープンハット＋16分
 $: s("[~ oh]*4").bank("RolandTR909").gain(0.3).hpf(7000).orbit(3).mask(HATS)
-$: s("hh*16").bank("RolandTR909").gain("[0.2 0.08 0.14 0.08]*4").hpf(9000).orbit(3).mask(HATS)
+$: s("hh*16").bank("RolandTR909").gain("[0.2 0.08 0.14 0.08]*4").hpf(9000).orbit(3).mask(FULL)
+$: s("[~ hh]*4").bank("RolandTR909").gain(0.14).hpf(9000).orbit(3).mask(SOFT).mask(HATS)
 
 // ===== ベースとコード =====
 // BASS：キックと重ならない裏打ち（低音はキックに任せて、ベースは中低域）
