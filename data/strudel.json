@@ -1,43 +1,53 @@
 [
- {
-  "title": "IRON TIDE",
-  "bpm": "134 BPM",
-  "note": "hypnotic electro-techno ／ F minor ／ 32小節。アシッドとUKブレイクの骨格",
-  "date": "2026-12-07",
-  "url": "",
-  "code": "strudel/iron-tide.js",
-  "slug": "iron-tide",
-  "seconds": 57,
-  "audio": "iron-tide.mp3"
- },
- {
-  "title": "SATELLITE SOUL",
-  "slug": "satellite-soul",
-  "bpm": "124 BPM",
-  "note": "vocal deep house ／ A minor ／ 128小節（約4分）。AIで作った歌を2小節ずつに切って、Strudel のパターンで並べたボーカル入り",
-  "date": "2026-12-07",
-  "code": "strudel/satellite-soul.js",
-  "seconds": 248,
-  "audio": "satellite-soul.mp3"
- },
- {
-  "title": "GLOW v2（アーカイブ）",
-  "slug": "glow",
-  "bpm": "126 BPM",
-  "note": "K-pop house ／ E minor ／ 112小節。GLOW v3公開に伴い旧バージョンを保存",
-  "date": "2026-12-08",
-  "code": "strudel/glow.js",
-  "seconds": 213,
-  "audio": "glow.mp3"
- },
- {
-  "title": "GLOW",
-  "slug": "glow-v3",
-  "bpm": "126 BPM",
-  "note": "K-pop house ／ E minor ／ 112小節（約3分半）。セクションごとの音量・フィルター変化と高音の返しフレーズを加えたv3",
-  "date": "2026-12-08",
-  "code": "strudel/glow-v3.js",
-  "seconds": 213,
-  "audio": "glow-v3.mp3"
- }
+  {
+    "title": "STATIC ORACLE",
+    "slug": "static-oracle",
+    "bpm": "130 BPM",
+    "note": "hypnotic techno ／ A minor ／ 64小節（約1分58秒）。5連の金属パーカッションと下降シンセのブレイク",
+    "date": "2026-12-08",
+    "code": "strudel/static-oracle.js",
+    "seconds": 118,
+    "audio": "static-oracle.mp3"
+  },
+  {
+    "title": "IRON TIDE",
+    "bpm": "134 BPM",
+    "note": "hypnotic electro-techno ／ F minor ／ 32小節。アシッドとUKブレイクの骨格",
+    "date": "2026-12-07",
+    "url": "",
+    "code": "strudel/iron-tide.js",
+    "slug": "iron-tide",
+    "seconds": 57,
+    "audio": "iron-tide.mp3"
+  },
+  {
+    "title": "SATELLITE SOUL",
+    "slug": "satellite-soul",
+    "bpm": "124 BPM",
+    "note": "vocal deep house ／ A minor ／ 128小節（約4分）。AIで作った歌を2小節ずつに切って、Strudel のパターンで並べたボーカル入り",
+    "date": "2026-12-07",
+    "code": "strudel/satellite-soul.js",
+    "seconds": 248,
+    "audio": "satellite-soul.mp3"
+  },
+  {
+    "title": "GLOW v2（アーカイブ）",
+    "slug": "glow",
+    "bpm": "126 BPM",
+    "note": "K-pop house ／ E minor ／ 112小節。GLOW v3公開に伴い旧バージョンを保存",
+    "date": "2026-12-08",
+    "code": "strudel/glow.js",
+    "seconds": 213,
+    "audio": "glow.mp3"
+  },
+  {
+    "title": "GLOW",
+    "slug": "glow-v3",
+    "bpm": "126 BPM",
+    "note": "K-pop house ／ E minor ／ 112小節（約3分半）。セクションごとの音量・フィルター変化と高音の返しフレーズを加えたv3",
+    "date": "2026-12-08",
+    "code": "strudel/glow-v3.js",
+    "seconds": 213,
+    "audio": "glow-v3.mp3"
+  }
 ]
