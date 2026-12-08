@@ -21,13 +21,23 @@
   "audio": "satellite-soul.mp3"
  },
  {
-  "title": "GLOW",
+  "title": "GLOW v2（アーカイブ）",
   "slug": "glow",
   "bpm": "126 BPM",
-  "note": "K-pop house ／ E minor ／ 112小節（約3分半）。グループのサビ、リードシンセのフック、ここぞのボーカル・チョップ（v2）",
+  "note": "K-pop house ／ E minor ／ 112小節。GLOW v3公開に伴い旧バージョンを保存",
   "date": "2026-12-08",
   "code": "strudel/glow.js",
   "seconds": 213,
   "audio": "glow.mp3"
+ },
+ {
+  "title": "GLOW",
+  "slug": "glow-v3",
+  "bpm": "126 BPM",
+  "note": "K-pop house ／ E minor ／ 112小節（約3分半）。セクションごとの音量・フィルター変化と高音の返しフレーズを加えたv3",
+  "date": "2026-12-08",
+  "code": "strudel/glow-v3.js",
+  "seconds": 213,
+  "audio": "glow-v3.mp3"
  }
 ]
