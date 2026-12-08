@@ -113,3 +113,14 @@
 .st-player{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
 .st-player audio{flex:1 1 260px;min-width:0;height:44px}
 .st-player .play-btn{background:transparent;border:1px solid #C2553A;color:#F2EFE8;font-size:13px;padding:9px 16px;text-decoration:none}
+
+/* シェーダー */
+.sh-feature{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:center;margin:0 0 32px}
+.sh-stage{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#111}
+.sh-stage canvas,.sh-stage .sh-fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.sh-stage.is-live .sh-fallback{display:none}
+.sh-big{aspect-ratio:16/9;max-height:72vh;margin:0 auto 8px}
+.sh-meta h2{margin:4px 0 8px}
+.sh-code{background:#141517;color:#E9E6DD;padding:18px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.6;max-height:60vh;margin:20px 0}
+.sh-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+@media(max-width:800px){.sh-feature{grid-template-columns:1fr;gap:14px}.sh-big{aspect-ratio:1/1}}

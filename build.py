@@ -264,6 +264,61 @@ def game_page(g):
     return page(g["title"], g.get("summary", ""), body, prefix="../")
 
 
+# ---------- シェーダー ----------
+def shaders_list():
+    return sorted([d for d in _load("shaders.json") if (ROOT / "assets" / "img" / d["thumb"]).exists()],
+                  key=lambda d: d["no"], reverse=True)
+
+
+def shader_tile(d, prefix=""):
+    return (f'<a class="g-tile sh-tile" data-kind="シェーダー" href="{prefix}shaders/{d["no"]:03d}.html">'
+            f'<img src="{prefix}assets/img/{esc(d["thumb"])}" alt="{esc(d["title"])}（GLSLシェーダー）" loading="lazy">'
+            f'<span class="g-type">シェーダー</span><span class="g-cap">{esc(d["title"])}</span></a>')
+
+
+def shaders_html():
+    sh = shaders_list()
+    if not sh:
+        return '<p class="muted">シェーダーは毎日1つずつ増えていきます。</p>'
+    top = sh[0]
+    feat = (f'<div class="sh-feature"><div class="sh-stage"><canvas class="sh-live" data-src="assets/shaders/{esc(top["file"])}"></canvas>'
+            f'<img class="sh-fallback" src="assets/img/{esc(top["thumb"])}" alt=""></div>'
+            f'<div class="sh-meta"><p class="eyebrow">最新　No.{top["no"]:03d}　{esc(top.get("kind", ""))}</p>'
+            f'<h2>{esc(top["title"])}</h2><p class="muted">{esc(top.get("note", ""))}</p>'
+            f'<a class="btn btn-primary" href="shaders/{top["no"]:03d}.html">コードを見る・全画面</a></div></div>')
+    kinds = []
+    for d in sh:
+        if d.get("kind") and d["kind"] not in kinds:
+            kinds.append(d["kind"])
+    tiles = "".join(f'<a class="g-tile" data-kind="{esc(d.get("kind", ""))}" href="shaders/{d["no"]:03d}.html">'
+                    f'<img src="assets/img/{esc(d["thumb"])}" alt="{esc(d["title"])}" loading="lazy">'
+                    f'<span class="g-type">No.{d["no"]:03d}</span><span class="g-cap">{esc(d["title"])}</span></a>' for d in sh)
+    flt = ('<div class="filters" data-filters="#sh-grid .g-tile" role="group" aria-label="種類で絞り込む">'
+           f'<button type="button" data-value="all" aria-pressed="true">すべて <span class="muted">{len(sh)}</span></button>'
+           + "".join(f'<button type="button" data-value="{esc(k)}" aria-pressed="false">{esc(k)}</button>' for k in kinds) + '</div>')
+    return feat + flt + f'<div class="gallery" id="sh-grid">{tiles}</div>'
+
+
+def shader_page(d, nxt=None, prv=None):
+    code = (ROOT / "assets" / "shaders" / d["file"]).read_text(encoding="utf-8")
+    nav = "".join(x for x in (
+        f'<a href="{prv["no"]:03d}.html">← No.{prv["no"]:03d} {esc(prv["title"])}</a>' if prv else "",
+        f'<a href="{nxt["no"]:03d}.html">No.{nxt["no"]:03d} {esc(nxt["title"])} →</a>' if nxt else ""))
+    body = (f'<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../shaders.html">シェーダー</a>　/　No.{d["no"]:03d}　{esc(d.get("kind", ""))}</p>'
+            f'<h1>{esc(d["title"])}</h1><p class="lead">{esc(d.get("note", ""))}</p></div></section>'
+            f'<section class="section"><div class="wrap">'
+            f'<div class="sh-stage sh-big"><canvas class="sh-live" data-src="../assets/shaders/{esc(d["file"])}"></canvas>'
+            f'<img class="sh-fallback" src="../assets/img/{esc(d["thumb"])}" alt=""></div>'
+            '<p class="muted small">画面をドラッグすると動きが変わるものもあります（iMouse）。</p>'
+            '<div class="actions"><button class="btn btn-primary" type="button" data-copy="#sh-code">コードをコピー</button>'
+            '<a class="btn btn-line" href="https://www.shadertoy.com/new" target="_blank" rel="noopener">Shadertoy で開く</a></div>'
+            '<p class="small muted">Shadertoy では「New」のコードを全部消して、コピーしたコードを貼り付け、▶（Compile）を押すとそのまま動きます。</p>'
+            f'<pre class="sh-code"><code id="sh-code">{esc(code)}</code></pre>'
+            f'<nav class="sh-nav">{nav}</nav></div></section>'
+            '<link rel="stylesheet" href="../assets/gallery.css"><script src="../assets/shader-player.js"></script><script src="../assets/shaders.js"></script>')
+    return page(f'{d["title"]}（シェーダー No.{d["no"]:03d}）', d.get("note", ""), body, prefix="../")
+
+
 # ---------- イベント ----------
 EVENTS_DATA = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
 
@@ -605,6 +660,7 @@ SCHEDULE = [  # (名前, 曜日 None=毎日 / 6=日曜, 時, 分, ページ, 説
     ("イベント日程", None, 5, 47, "events.html", "fourth floor II の公式日程から書き写します"),
     ("料金の目安", None, 6, 13, "pricing.html", "SUZURI・Printify の価格を読み直します"),
     ("LINEスタンプ", None, 6, 43, "duststudio.html#line", "新しいスタンプを一覧に足します"),
+    ("シェーダー", None, 10, 37, "shaders.html", "新しいシェーダー（GLSL）を1つ書いて足します"),
     ("新着（YouTube・BOOTH・Gumroad・本）", None, 6, 53, "duststudio.html#new", "全チャンネルの新しい動画と、新しく出した商品・本を集めます（夕方18:53にもう一度）"),
     ("トップのバナー", None, 7, 7, "index.html", "新しいバナーを1枚足します"),
     ("Tシャツ案", None, 7, 37, "designs.html", "カッティング向けのデザイン案を1つ足します"),
@@ -890,8 +946,11 @@ def gallery_html():
             f'data-title="AIアート No.{a["no"]:03d}　{esc(a["title"])}" data-note="{esc(a["note"])}">'
             f'<img src="assets/img/{esc(a["image"])}" alt="{esc(a["title"])}（AIアート）" loading="lazy">'
             f'<span class="g-type">AIアート</span><span class="g-cap">{esc(a["title"])}</span></a>'))
+    sh = shaders_list()
+    for d in sh:
+        items.append((d["date"], 3, d["no"], shader_tile(d)))
     items.sort(key=lambda t: (t[0], t[2], -t[1]), reverse=True)
-    counts = {"Tシャツ案": len(ds), "アニメーション": len(al), "AIアート": len(ar)}
+    counts = {"Tシャツ案": len(ds), "アニメーション": len(al), "AIアート": len(ar), "シェーダー": len(sh)}
     btns = f'<button type="button" data-value="all" aria-pressed="true">すべて <span class="muted">{len(items)}</span></button>' + "".join(
         f'<button type="button" data-value="{k}" aria-pressed="false">{k} <span class="muted">{v}</span></button>' for k, v in counts.items())
     return (f'<div class="filters" data-filters=".gallery-all .g-tile" role="group" aria-label="種類で絞り込む">{btns}</div>'
@@ -960,6 +1019,8 @@ def fill_tokens(text, arts):
     for tok, fn in (("<!--MEDIA_YT-->", media_youtube_html), ("<!--MEDIA_NEW-->", media_new_html), ("<!--MEDIA_GUMROAD-->", media_gumroad_html), ("<!--STRUDEL-->", strudel_html)):
         if tok in text:
             text = text.replace(tok, fn())
+    if "<!--SHADERS-->" in text:
+        text = text.replace("<!--SHADERS-->", shaders_html())
     if "<!--LINE_STICKERS-->" in text:
         text = text.replace("<!--LINE_STICKERS-->", line_html())
     if "<!--PRICING-->" in text:
@@ -1084,6 +1145,14 @@ def build():
         shutil.copytree(gdir, DIST / "games", dirs_exist_ok=True)
         for g in _load("games.json"):
             (DIST / "games" / f"{g['slug']}.html").write_text(game_page(g), encoding="utf-8")
+
+    # シェーダー
+    sh = sorted(shaders_list(), key=lambda d: d["no"])
+    if sh:
+        (DIST / "shaders").mkdir(exist_ok=True)
+        for i, d in enumerate(sh):
+            (DIST / "shaders" / f'{d["no"]:03d}.html').write_text(
+                shader_page(d, sh[i + 1] if i + 1 < len(sh) else None, sh[i - 1] if i > 0 else None), encoding="utf-8")
 
     seo_files()
     print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")

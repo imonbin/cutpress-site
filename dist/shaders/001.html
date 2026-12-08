@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melt Orbs（シェーダー No.001）｜CUTPRESS カットプレス</title>
+<meta name="description" content="溶け合う3つの球">
+<meta property="og:title" content="Melt Orbs（シェーダー No.001）｜CUTPRESS カットプレス">
+<meta property="og:description" content="溶け合う3つの球">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=20261208111224">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261208111224">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="../index.html" aria-label="CUTPRESS カットプレス トップへ"><img class="logo-img" src="../assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34"><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="../wear.html">ウェア</a>
+<a href="../colors.html">色見本</a>
+<a href="../studio.html">合成スタジオ</a>
+<a href="../gallery.html">ギャラリー</a>
+<a href="../order.html">作り方</a>
+<a href="../music.html">音楽</a>
+<a href="../journal/index.html">ブログ</a>
+<a class="btn btn-line btn-sm" href="../contact.html">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../shaders.html">シェーダー</a>　/　No.001　レイマーチング</p><h1>Melt Orbs</h1><p class="lead">溶け合う3つの球</p></div></section><section class="section"><div class="wrap"><div class="sh-stage sh-big"><canvas class="sh-live" data-src="../assets/shaders/001.glsl"></canvas><img class="sh-fallback" src="../assets/img/shader-001.jpg" alt=""></div><p class="muted small">画面をドラッグすると動きが変わるものもあります（iMouse）。</p><div class="actions"><button class="btn btn-primary" type="button" data-copy="#sh-code">コードをコピー</button><a class="btn btn-line" href="https://www.shadertoy.com/new" target="_blank" rel="noopener">Shadertoy で開く</a></div><p class="small muted">Shadertoy では「New」のコードを全部消して、コピーしたコードを貼り付け、▶（Compile）を押すとそのまま動きます。</p><pre class="sh-code"><code id="sh-code">// CUTPRESS shader 001 &quot;Melt Orbs&quot; — レイマーチング：溶け合う3つの球
+float smin(float a, float b, float k){ float h = clamp(0.5 + 0.5*(b-a)/k, 0.0, 1.0); return mix(b, a, h) - k*h*(1.0-h); }
+float map(vec3 p){
+    float t = iTime*0.8;
+    float d = length(p - vec3(sin(t)*0.9, cos(t*1.3)*0.4, 0.0)) - 0.55;
+    d = smin(d, length(p - vec3(cos(t*0.7)*0.8, sin(t*0.9)*0.6, sin(t)*0.4)) - 0.45, 0.45);
+    d = smin(d, length(p - vec3(0.0, sin(t*1.7)*0.7, cos(t*0.6)*0.5)) - 0.4, 0.45);
+    return d;
+}
+vec3 nrm(vec3 p){ vec2 e = vec2(0.001, 0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
+void mainImage(out vec4 fragColor, in vec2 fragCoord){
+    vec2 uv = (2.0*fragCoord - iResolution.xy) / iResolution.y;
+    vec3 ro = vec3(0.0, 0.0, 3.2), rd = normalize(vec3(uv, -1.6));
+    float t = 0.0; bool hit = false;
+    for(int i = 0; i &lt; 80; i++){ float d = map(ro + rd*t); if(d &lt; 0.001){ hit = true; break; } t += d; if(t &gt; 8.0) break; }
+    vec3 col = mix(vec3(0.05,0.05,0.07), vec3(0.16,0.10,0.09), uv.y*0.5+0.5);
+    if(hit){
+        vec3 p = ro + rd*t, n = nrm(p), l = normalize(vec3(0.6, 0.8, 0.5));
+        float dif = max(dot(n, l), 0.0), fre = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+        vec3 base = 0.5 + 0.5*cos(6.2831*(n.y*0.3 + vec3(0.0, 0.33, 0.67)) + iTime*0.3);
+        col = base*(0.15 + 0.85*dif) + fre*vec3(1.0, 0.55, 0.35) + pow(max(dot(reflect(-l, n), -rd), 0.0), 40.0);
+    }
+    fragColor = vec4(pow(col, vec3(0.4545)), 1.0);
+}
+</code></pre><nav class="sh-nav"><a href="002.html">No.002 Ink Marble →</a></nav></div></section><link rel="stylesheet" href="../assets/gallery.css"><script src="../assets/shader-player.js"></script><script src="../assets/shaders.js"></script>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo"><img src="../assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41"></p>
+<p class="muted-dark">カットプレス</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="../wear.html">Printstarウェア</a>
+<a href="../colors.html">123プレミアム色見本</a>
+<a href="../studio.html">合成スタジオ</a>
+<a href="../estimate.html">かんたん見積もり</a>
+<a href="../designs.html">今日のデザイン案</a>
+<a href="../animations.html">アニメーション</a>
+<a href="../gallery.html">ギャラリー</a>
+<a href="../games.html">ゲーム</a>
+<a href="../shaders.html">シェーダー</a>
+<a href="../catalog.html">カタログと料金</a>
+<a href="../pricing.html">料金と納期の目安</a>
+<a href="../buy.html">オンライン注文</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="../order.html">制作の流れ</a>
+<a href="../guide-methods.html">プリント方法</a>
+<a href="../guide-sizes.html">サイズの選び方</a>
+<a href="../guide-data.html">入稿のポイント</a>
+<a href="../guide-care.html">洗い方と保管</a>
+<a href="../faq.html">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="../journal/index.html">ブログ</a>
+<a href="../events.html">イベント日程</a>
+<a href="../event-ideas.html">イベント企画</a>
+<a href="../music.html">音楽</a>
+<a href="../fourthfloor.html">fourth floor II</a>
+<a href="../ai.html">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="../about.html">About</a>
+<a href="../duststudio.html">Duststudio・Shyko-ne・オーナー</a>
+<a href="../news.html">お知らせ</a>
+<a href="../contact.html">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.08 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="../privacy.html">プライバシー</a><a href="../terms.html">ご利用案内</a><a href="../tokushoho.html">特定商取引法に基づく表記</a><a href="../sitemap.html">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="../assets/site.js?v=20261208111224"></script>
+<script src="../assets/gallery.js?v=20261208111224"></script>
+</body>
+</html>

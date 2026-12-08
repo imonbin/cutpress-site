@@ -1,0 +1,56 @@
+[
+ {
+  "no": 1,
+  "title": "Melt Orbs",
+  "kind": "レイマーチング",
+  "note": "溶け合う3つの球",
+  "file": "001.glsl",
+  "thumb": "shader-001.jpg",
+  "date": "2026-12-08"
+ },
+ {
+  "no": 2,
+  "title": "Ink Marble",
+  "kind": "ノイズのドメインワープ",
+  "note": "流れるマーブル模様",
+  "file": "002.glsl",
+  "thumb": "shader-002.jpg",
+  "date": "2026-12-08"
+ },
+ {
+  "no": 3,
+  "title": "Mirror Bloom",
+  "kind": "万華鏡",
+  "note": "12回対称で回る幾何学の花",
+  "file": "003.glsl",
+  "thumb": "shader-003.jpg",
+  "date": "2026-12-08"
+ },
+ {
+  "no": 4,
+  "title": "Neon Tunnel",
+  "kind": "極座標トンネル",
+  "note": "奥へ進むネオンの格子",
+  "file": "004.glsl",
+  "thumb": "shader-004.jpg",
+  "date": "2026-12-08"
+ },
+ {
+  "no": 5,
+  "title": "Truchet Drift",
+  "kind": "トルシェ・タイル",
+  "note": "円弧がつながって流れる迷路",
+  "file": "005.glsl",
+  "thumb": "shader-005.jpg",
+  "date": "2026-12-08"
+ },
+ {
+  "no": 6,
+  "title": "Cell Pulse",
+  "kind": "ボロノイ",
+  "note": "鼓動するように動く細胞",
+  "file": "006.glsl",
+  "thumb": "shader-006.jpg",
+  "date": "2026-12-08"
+ }
+]
