@@ -27,6 +27,7 @@
   "note": "K-pop house ／ E minor ／ 112小節（約3分半）。グループのサビ、リードシンセのフック、ここぞのボーカル・チョップ（v2）",
   "date": "2026-12-08",
   "code": "strudel/glow.js",
-  "seconds": 213
+  "seconds": 213,
+  "audio": "glow.mp3"
  }
 ]
