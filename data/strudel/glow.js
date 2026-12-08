@@ -22,7 +22,8 @@ const BASS  = "<0!8 0!8 1!4 1!16 1!8 0!8 1!4 1!16 0!8 0!8 1!16 1!8>"
 const SOFT  = "<1!8 1!8 1!4 0!16 0!8 1!8 1!4 0!16 1!8 0!8 0!16 0!8>"   // ピアノの所
 const ROLL  = "<0!8 0!8 0!3 1!1 0!16 0!8 0!8 0!3 1!1 0!16 0!8 0!4 1!4 0!16 0!8>"
 const HOOKCHOP = "<0!4 1!4 0!8 0!4 0!16 1!8 0!8 0!4 0!16 0!8 0!8 0!16 1!8>"
-const LEADGAIN = "<0.35!8 0!8 0!4 0.4!16 1!8 0!8 0!4 0.4!16 0!4 0.6!4 0!8 0.45!16 0.9!8>"
+const KICKG = "<0.8!8 0.72!8 0.8!4 1!16 1!8 0.72!8 0.8!4 1!16 0.8!8 0.9!8 1!16 1!8>"   // ヴァースは控えめ、サビで全開
+const LEADGAIN = "<0.35!8 0!8 0!4 0.6!16 1!8 0!8 0!4 0.6!16 0!4 0.6!4 0!8 0.7!16 0.9!8>"
 
 // コード（1小節ずつ）：Em7 → Cmaj7 → G → Dadd9（サビの歌の音 B・C・G・D・E に合わせた進行）
 const PROG = "<[e3,g3,b3,d4] [c3,e3,g3,b3] [g3,b3,d4,g4] [d3,f#3,a3,e4]>"
@@ -35,10 +36,10 @@ $: s("kpvox").n("<0 1 2 3 4 5 6 7 8 9 10 11>").gain(0).mask("<1!12 0!100>")
 
 // ===== ドラム（土台）=====
 // KICK：909の頭（アタック）＋ピッチが落ちるサイン波（ボディ）を重ねる。表拍の四つ打ち
-$: s("bd*4").bank("RolandTR909").gain(0.95).hpf(40)
+$: s("bd*4").bank("RolandTR909").gain(perlin.range(0.93, 0.97).mul(KICKG)).hpf(40)
   .duckorbit("2:4:5").duckattack(0.14).duckdepth(DUCK).mask(KICK)
 $: note("e1*4").s("sine").penv(30).pdecay(0.035).decay(0.32).sustain(0)
-  .gain(0.95).mask(KICK)
+  .gain(KICKG.mul(0.95)).mask(KICK)
 // CLAP：2・4拍目（サビで厚く、ヴァースは軽いリム）
 $: s("~ [cp,sd] ~ [cp,sd]").bank("RolandTR909").gain(0.62).room(0.18).size(0.4).mask(FULL)
 $: s("~ rim ~ rim").bank("RolandTR909").gain(0.35).mask(SOFT).mask(KICK)
@@ -50,12 +51,12 @@ $: s("[~ hh]*4").bank("RolandTR909").gain(0.14).hpf(9000).orbit(3).mask(SOFT).ma
 // ===== ベースとコード =====
 // BASS：キックと重ならない裏打ち（低音はキックに任せて、ベースは中低域）
 $: note(ROOT).struct("[~ x]*4").add(note(12))
-  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.2).gain(0.42).orbit(2).mask(BASS)
+  .s("sawtooth").lpf(700).lpq(3).decay(0.14).sustain(0.2).gain(0.5).orbit(2).mask(BASS)
 // STAB：サビのスーパーソー・コード（オフビートで弾む）
 $: note(PROG).struct("[~ x ~ x] [~ x ~ [~ x]]").s("supersaw").detune(0.18)
-  .decay(0.18).sustain(0).lpf(3200).gain(0.3).room(0.25).orbit(2).mask(FULL)
+  .decay(0.18).sustain(0).lpf(3600).gain(0.4).room(0.25).orbit(2).mask(FULL)
 // PIANO：ヴァースとブリッジ
-$: note(PROG).struct("x ~ [~ x] ~").s("piano").gain(0.5).room(0.45).size(0.7).orbit(2).mask(SOFT)
+$: note(PROG).struct("x ~ [~ x] ~").s("piano").gain(0.42).room(0.45).size(0.7).orbit(2).mask(SOFT)
 // PAD：イントロとブリッジで広がる
 $: note(PROG).s("supersaw").detune(0.2).attack(0.4).release(1.4).lpf(2200)
   .gain("<0.16!8 0.08!8 0.1!4 0.08!16 0.08!8 0.08!8 0.1!4 0.08!16 0.3!8 0.22!8 0.1!16 0.14!8>")
