@@ -1,5 +1,15 @@
 [
  {
+  "title": "CHROME PULSE",
+  "slug": "chrome-pulse",
+  "bpm": "132 BPM",
+  "note": "electro ／ D minor ／ 64小節（約1分56秒）。シンコペーションしたブレイクビート、跳ねるベースとFMメタルティック音",
+  "date": "2026-12-09",
+  "code": "strudel/chrome-pulse.js",
+  "seconds": 116,
+  "audio": "chrome-pulse.mp3"
+ },
+ {
   "title": "STATIC ORACLE",
   "slug": "static-oracle",
   "bpm": "130 BPM",
