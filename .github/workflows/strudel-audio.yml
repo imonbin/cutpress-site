@@ -45,4 +45,12 @@ jobs:
           git config user.name "cutpress-bot"
           git config user.email "cutpress-bot@users.noreply.github.com"
           git add data/strudel.json assets/audio dist
-          if git diff --cached --quiet; then echo "変更なし"; else git commit -m "Strudel の曲を音声に書き出し" && git pull --rebase --autostash && git push; fi
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "Strudel の曲を音声に書き出し"
+          # ほかの自動更新とぶつかったら、相手の変更を取り込んでからサイトを組み立て直す
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs || { git checkout --theirs . ; git add -A ; GIT_EDITOR=true git rebase --continue ; }
+            python3 build.py && git add dist && git commit --amend --no-edit || true
+          done
+          exit 1
