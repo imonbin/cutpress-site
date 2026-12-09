@@ -36,3 +36,6 @@ pr: true   ← 広告を含むとき（[[affiliate]] や [[ad]] を使うと自�
 1. `games/<スラッグ>/index.html` にゲームの HTML を置く（1ファイルで動くもの）。サムネイルは `games/<スラッグ>/thumb.jpg`。
 2. `data/games.json` に `{"slug", "title", "genre", "summary", "date", "thumb", "about"}` を足す。
 3. `games/<スラッグ>.html` に遊ぶページが自動ででき、games.html の一覧に並ぶ。
+
+## 画像のルール
+- 記事ごとに新しい画像を用意する。ほかのページ・記事・商品写真の画像を使い回さない。本文の画像もアイキャッチと別にする。

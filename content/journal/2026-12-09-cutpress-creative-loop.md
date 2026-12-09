@@ -2,7 +2,7 @@
 title: Tシャツからテクノ、AIへ。CUTPRESSで作りたいもの
 date: 2026-12-09
 category: 音楽
-image: step-cut.jpg
+image: blog-creative-loop.jpg
 summary: 圧着Tシャツ、電子音楽、AI。別々の表現をひとつの場所に。
 ---
 CUTPRESSは、Tシャツを作る場所として始まりました。色のついたシートを切り、熱で圧着する。シンプルな工程ですが、線の太さや配置を少し変えるだけで、印象は大きく変わります。

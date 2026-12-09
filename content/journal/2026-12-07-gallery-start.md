@@ -2,7 +2,7 @@
 title: 毎日ひとつずつ増える、ギャラリーを始めました
 date: 2026-12-07
 category: アート
-image: art-001.jpg
+image: blog-gallery-start.jpg
 summary: Tシャツ案、アニメーション、AIアート。毎朝ひとつずつ作品が増えていく、ギャラリーの話。
 ---
 CUTPRESS のサイトに、[ギャラリー](gallery.html)を作りました。Tシャツのデザイン案、コードで動かすアニメーション、AIアートの3つを、毎朝ひとつずつ追加していきます。
