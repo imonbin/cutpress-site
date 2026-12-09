@@ -314,3 +314,5 @@ a.row:hover .row-main strong{text-decoration:underline}
   .filters button{flex:0 0 auto;white-space:nowrap}
 }
 .wc-body{flex:1}.wc-price{margin-top:auto;padding-top:6px}
+
+/* 合成スタジオ：スマホでプレビューと操作が重ならない配置 */ @media(max-width:900px){.studio{display:grid!important;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}.studio-canvas{position:static!important;top:auto!important;width:100%;min-width:0}.studio-canvas canvas{width:100%;max-width:520px;margin:0 auto}.studio-panel{display:grid!important;grid-template-columns:minmax(0,1fr);gap:20px;width:100%;min-width:0}.studio-panel>h2{margin-top:12px}.studio-panel>div[style*="display:flex"]{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important}.studio-panel .btn{width:100%;min-height:52px;white-space:normal}.studio-canvas .muted{font-size:14px;line-height:1.7;margin-top:12px!important}} @media(min-width:901px){.studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:40px;align-items:start}}
