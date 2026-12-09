@@ -155,10 +155,10 @@
       p.moveTo(X(346), Y(14));
       p.quadraticCurveTo(X(400), Y(78), X(454), Y(14));
       p.lineTo(X(500), Y(31)); p.lineTo(X(670), Y(73));
-      p.lineTo(X(740), Y(190)); p.lineTo(X(672), Y(300));
-      p.lineTo(X(600), Y(230)); p.lineTo(X(600), Y(580));
-      p.lineTo(X(200), Y(580)); p.lineTo(X(200), Y(230));
-      p.lineTo(X(128), Y(300)); p.lineTo(X(60), Y(190));
+      p.lineTo(X(740), Y(190)); p.lineTo(X(672), Y(350));
+      p.lineTo(X(600), Y(270)); p.lineTo(X(600), Y(580));
+      p.lineTo(X(200), Y(580)); p.lineTo(X(200), Y(270));
+      p.lineTo(X(128), Y(350)); p.lineTo(X(60), Y(190));
       p.lineTo(X(130), Y(73)); p.lineTo(X(300), Y(31));
       p.closePath(); return p;
     }
