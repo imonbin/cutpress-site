@@ -118,7 +118,7 @@
     var ctx = canvas.getContext('2d');
     var W = canvas.width, H = canvas.height;
     var st = { mode: 'text', text: 'MAKE SOME NOISE', font: 'heavy', ink: '#f7f5ed', inkName: 'ホワイト', shirt: '#171719', shirtName: 'ブラック',
-      face: 'front', size: 1, x: W / 2, y: H * 0.42, img: null, wear: '00085-CVT' };
+      face: 'front', size: 1, x: W / 2, y: H * 0.50, img: null, wear: '00085-CVT' };
     var q = function (n) { return document.querySelector('[data-studio="' + n + '"]'); };
     if (params.get('wear') && q('wear')) { q('wear').value = params.get('wear'); }
 
@@ -145,6 +145,23 @@
       p.closePath();
       return p;
     }
+    var shirtPhoto = new Image();
+    shirtPhoto.onload = function () { redraw(); };
+    shirtPhoto.src = 'assets/img/wear-085.jpg';
+    function productShirtPath() {
+      var p = new Path2D(), sx = W / 800, sy = H * 0.75 / 600, oy = H * 0.07;
+      function X(v) { return v * sx; }
+      function Y(v) { return oy + v * sy; }
+      p.moveTo(X(346), Y(14));
+      p.quadraticCurveTo(X(400), Y(78), X(454), Y(14));
+      p.lineTo(X(500), Y(31)); p.lineTo(X(670), Y(73));
+      p.lineTo(X(740), Y(190)); p.lineTo(X(672), Y(236));
+      p.lineTo(X(600), Y(195)); p.lineTo(X(600), Y(580));
+      p.lineTo(X(200), Y(580)); p.lineTo(X(200), Y(195));
+      p.lineTo(X(128), Y(236)); p.lineTo(X(60), Y(190));
+      p.lineTo(X(130), Y(73)); p.lineTo(X(300), Y(31));
+      p.closePath(); return p;
+    }
     function fontFor(base) {
       if (st.font === 'serif') return '700 ' + base + 'px "Times New Roman", "Hiragino Mincho ProN", serif';
       if (st.font === 'standard') return '500 ' + base + 'px "Noto Sans JP", sans-serif';
@@ -153,30 +170,29 @@
     function redraw() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#ECE9E1'; ctx.fillRect(0, 0, W, H);
-      var path = shirtPath();
-      ctx.save();
-      ctx.shadowColor = 'rgba(23,24,25,.12)'; ctx.shadowBlur = W * 0.012; ctx.shadowOffsetY = W * 0.008;
-      ctx.fillStyle = st.shirt; ctx.fill(path);
-      ctx.restore();
-      ctx.lineWidth = Math.max(1.5, W * 0.002); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.stroke(path);
-
-      // Collar rib, sleeve hems, side seams, and bottom stitching give the flat preview a wearable outline.
-      ctx.save();
-      ctx.strokeStyle = st.shirt.toLowerCase() === '#171719' ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.16)';
-      ctx.lineWidth = Math.max(1, W * 0.0018);
-      ctx.beginPath();
-      ctx.ellipse(W / 2, H * 0.18 + H * 0.035, W * 0.061, H * 0.041, 0, 0, Math.PI);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(W * 0.19, H * 0.18 + H * 0.205); ctx.lineTo(W * 0.255, H * 0.18 + H * 0.26);
-      ctx.moveTo(W * 0.81, H * 0.18 + H * 0.205); ctx.lineTo(W * 0.745, H * 0.18 + H * 0.26);
-      ctx.moveTo(W * 0.33, H * 0.88 - H * 0.018); ctx.lineTo(W * 0.67, H * 0.88 - H * 0.018);
-      ctx.stroke();
-      ctx.restore();
-
+      var photoMode = st.wear === '00085-CVT' && shirtPhoto.complete && shirtPhoto.naturalWidth > 0;
+      if (photoMode) {
+        ctx.drawImage(shirtPhoto, 0, H * 0.07, W, H * 0.75);
+        ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.88;
+        ctx.fillStyle = st.shirt; ctx.fill(productShirtPath()); ctx.restore();
+      } else {
+        var path = shirtPath();
+        ctx.save(); ctx.shadowColor = 'rgba(23,24,25,.12)'; ctx.shadowBlur = W * 0.012; ctx.shadowOffsetY = W * 0.008;
+        ctx.fillStyle = st.shirt; ctx.fill(path); ctx.restore();
+        ctx.lineWidth = Math.max(1.5, W * 0.002); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.stroke(path);
+        ctx.save(); ctx.strokeStyle = st.shirt.toLowerCase() === '#171719' ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.16)';
+        ctx.lineWidth = Math.max(1, W * 0.0018); ctx.beginPath();
+        ctx.ellipse(W / 2, H * 0.18 + H * 0.035, W * 0.061, H * 0.041, 0, 0, Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W * 0.19, H * 0.385); ctx.lineTo(W * 0.255, H * 0.44);
+        ctx.moveTo(W * 0.81, H * 0.385); ctx.lineTo(W * 0.745, H * 0.44);
+        ctx.moveTo(W * 0.33, H * 0.862); ctx.lineTo(W * 0.67, H * 0.862); ctx.stroke(); ctx.restore();
+      }
       // Keep print artwork inside the flat front/back panel, away from sleeves and seams.
       ctx.save();
-      ctx.beginPath(); ctx.rect(W * 0.325, H * 0.29, W * 0.35, H * 0.52); ctx.clip();
+      ctx.beginPath();
+      if (photoMode) ctx.rect(W * 0.25, H * 0.33, W * 0.50, H * 0.42);
+      else ctx.rect(W * 0.325, H * 0.29, W * 0.35, H * 0.52);
+      ctx.clip();
       if (st.mode === 'image' && st.img) {
         var w = W * 0.28 * st.size, h = w * st.img.height / st.img.width;
         ctx.drawImage(st.img, st.x - w / 2, st.y - h / 2, w, h);
@@ -229,7 +245,7 @@
     canvas.addEventListener('pointermove', function (e) { if (!drag) return; var p = point(e); st.x = p.x; st.y = p.y; redraw(); });
     canvas.addEventListener('pointerup', function () { drag = false; });
     var center = $('[data-studio-center]');
-    if (center) center.addEventListener('click', function () { st.x = W / 2; st.y = H * 0.42; redraw(); });
+    if (center) center.addEventListener('click', function () { st.x = W / 2; st.y = H * (st.wear === '00085-CVT' ? 0.50 : 0.42); redraw(); });
     var reset = $('[data-studio-reset]');
     if (reset) reset.addEventListener('click', function () { location.href = location.pathname; });
     var png = $('[data-studio-png]');
