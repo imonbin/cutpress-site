@@ -76,8 +76,7 @@
         '希望納期：' + (g('date') || '未定'),
         '希望のシート色：' + (g('printcolor') || '未定'),
         '', '相談したいこと：', g('message') || '（未記入）'];
-      return lines.join('
-');
+      return lines.join(String.fromCharCode(10));
     };
     var make = $('[data-make-inquiry]'), save = $('[data-save-inquiry]'), send = $('[data-send-inquiry]'), status = $('[data-send-status]');
     var openedAt = Date.now();
@@ -183,8 +182,7 @@
         ctx.drawImage(st.img, st.x - w / 2, st.y - h / 2, w, h);
       } else {
         ctx.fillStyle = st.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        var lines = (st.text || '').split('
-').slice(0, 4);
+        var lines = (st.text || '').split(String.fromCharCode(10)).slice(0, 4);
         var px = W * 0.075 * st.size, maxW = W * 0.31 * st.size;
         ctx.font = fontFor(px);
         var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }).concat([1]));
@@ -241,17 +239,7 @@
     });
     var memo = $('[data-studio-memo]');
     if (memo) memo.addEventListener('click', function () {
-      copyText('【CUTPRESS 仕様メモ】
-ウェア：' + st.wear + '
-Tシャツの色：' + st.shirtName + '
-シートの色（123プレミアム）：' + st.inkName +
-        '
-面：' + (st.face === 'front' ? '前面' : '背面') + '
-内容：' + (st.mode === 'image' ? 'アップロード画像' : (st.text || '').replace(/
-/g, ' / ')) +
-        '
-大きさ：' + Math.round(st.size * 100) + '%
-※合成画像はイメージです。');
+      copyText(['【CUTPRESS 仕様メモ】','ウェア：'+st.wear,'Tシャツの色：'+st.shirtName,'シートの色（123プレミアム）：'+st.inkName,'面：'+(st.face==='front'?'前面':'背面'),'内容：'+(st.mode==='image'?'アップロード画像':(st.text||'').replace(new RegExp(String.fromCharCode(10),'g'),' / ')),'大きさ：'+Math.round(st.size*100)+'%','※合成画像はイメージです。'].join(String.fromCharCode(10)))
     });
     sync();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
