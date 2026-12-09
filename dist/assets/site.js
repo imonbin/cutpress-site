@@ -76,7 +76,7 @@
         '希望納期：' + (g('date') || '未定'),
         '希望のシート色：' + (g('printcolor') || '未定'),
         '', '相談したいこと：', g('message') || '（未記入）'];
-      return lines.join('\n');
+      return lines.join(String.fromCharCode(10));
     };
     var make = $('[data-make-inquiry]'), save = $('[data-save-inquiry]'), send = $('[data-send-inquiry]'), status = $('[data-send-status]');
     var openedAt = Date.now();
@@ -160,18 +160,27 @@
       ctx.save();
       ctx.shadowColor = 'rgba(25,24,22,.18)'; ctx.shadowBlur = W * .016; ctx.shadowOffsetY = W * .012;
       ctx.fillStyle = st.shirt; ctx.fill(path); ctx.restore();
+
       // Gentle cloth shading, clipped to the single shirt silhouette.
       ctx.save(); ctx.clip(path);
       var fabric = ctx.createLinearGradient(W * .18, H * .18, W * .82, H * .82);
-      fabric.addColorStop(0, 'rgba(255,255,255,.16)'); fabric.addColorStop(.34, 'rgba(255,255,255,.035)');
-      fabric.addColorStop(.72, 'rgba(0,0,0,.045)'); fabric.addColorStop(1, 'rgba(0,0,0,.20)');
+      fabric.addColorStop(0, 'rgba(255,255,255,.16)');
+      fabric.addColorStop(.34, 'rgba(255,255,255,.035)');
+      fabric.addColorStop(.72, 'rgba(0,0,0,.045)');
+      fabric.addColorStop(1, 'rgba(0,0,0,.20)');
       ctx.fillStyle = fabric; ctx.fillRect(0, 0, W, H);
       var sideShade = ctx.createRadialGradient(W / 2, H * .48, W * .08, W / 2, H * .48, W * .50);
-      sideShade.addColorStop(0, 'rgba(255,255,255,.06)'); sideShade.addColorStop(.72, 'rgba(0,0,0,0)');
-      sideShade.addColorStop(1, 'rgba(0,0,0,.17)'); ctx.fillStyle = sideShade; ctx.fillRect(0, 0, W, H);
+      sideShade.addColorStop(0, 'rgba(255,255,255,.06)');
+      sideShade.addColorStop(.72, 'rgba(0,0,0,0)');
+      sideShade.addColorStop(1, 'rgba(0,0,0,.17)');
+      ctx.fillStyle = sideShade; ctx.fillRect(0, 0, W, H);
       ctx.restore();
-      ctx.save(); ctx.lineWidth = Math.max(1.5, W * .002); ctx.strokeStyle = 'rgba(0,0,0,.20)'; ctx.stroke(path);
-      var lightSeam = ['#171719','#1f2a44'].indexOf(st.shirt.toLowerCase()) >= 0 ? 'rgba(255,255,255,.25)' : 'rgba(35,35,35,.24)';
+
+      ctx.save();
+      ctx.lineWidth = Math.max(1.5, W * .002);
+      ctx.strokeStyle = 'rgba(0,0,0,.20)'; ctx.stroke(path);
+      var lightSeam = ['#171719','#1f2a44'].indexOf(st.shirt.toLowerCase()) >= 0
+        ? 'rgba(255,255,255,.25)' : 'rgba(35,35,35,.24)';
       ctx.strokeStyle = lightSeam; ctx.lineWidth = Math.max(1.2, W * .0018);
       // Collar rib, shoulder seams, sleeve joins and hem stitching.
       ctx.beginPath();
@@ -179,9 +188,11 @@
       ctx.moveTo(W * .424, H * .132); ctx.quadraticCurveTo(W * .5, H * .204, W * .576, H * .132);
       ctx.moveTo(W * .285, H * .161); ctx.quadraticCurveTo(W * .332, H * .181, W * .358, H * .238);
       ctx.moveTo(W * .715, H * .161); ctx.quadraticCurveTo(W * .668, H * .181, W * .642, H * .238);
-      ctx.moveTo(W * .267, H * .387); ctx.lineTo(W * .334, H * .434); ctx.moveTo(W * .733, H * .387); ctx.lineTo(W * .666, H * .434);
+      ctx.moveTo(W * .267, H * .387); ctx.lineTo(W * .334, H * .434);
+      ctx.moveTo(W * .733, H * .387); ctx.lineTo(W * .666, H * .434);
       ctx.moveTo(W * .252, H * .847); ctx.quadraticCurveTo(W * .5, H * .859, W * .748, H * .847);
       ctx.stroke(); ctx.restore();
+
       // Artwork stays inside the torso panel and away from sleeves and seams.
       ctx.save(); ctx.beginPath(); ctx.rect(W * .325, H * .285, W * .35, H * .51); ctx.clip();
       if (st.mode === 'image' && st.img) {
@@ -189,8 +200,9 @@
         ctx.drawImage(st.img, st.x - w / 2, st.y - h / 2, w, h);
       } else {
         ctx.fillStyle = st.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        var lines = (st.text || '').split('\n').slice(0, 4);
-        var px = W * .075 * st.size, maxW = W * .31 * st.size; ctx.font = fontFor(px);
+        var lines = (st.text || '').split(String.fromCharCode(10)).slice(0, 4);
+        var px = W * .075 * st.size, maxW = W * .31 * st.size;
+        ctx.font = fontFor(px);
         var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }).concat([1]));
         if (widest > maxW) { px = px * maxW / widest; ctx.font = fontFor(px); }
         var lh = px * 1.15;
@@ -235,7 +247,7 @@
     canvas.addEventListener('pointermove', function (e) { if (!drag) return; var p = point(e); st.x = p.x; st.y = p.y; redraw(); });
     canvas.addEventListener('pointerup', function () { drag = false; });
     var center = $('[data-studio-center]');
-    if (center) center.addEventListener('click', function () { st.x = W / 2; st.y = H * 0.50; redraw(); });
+    if (center) center.addEventListener('click', function () { st.x = W / 2; st.y = H * (st.wear === '00085-CVT' ? 0.50 : 0.42); redraw(); });
     var reset = $('[data-studio-reset]');
     if (reset) reset.addEventListener('click', function () { location.href = location.pathname; });
     var png = $('[data-studio-png]');
@@ -245,9 +257,7 @@
     });
     var memo = $('[data-studio-memo]');
     if (memo) memo.addEventListener('click', function () {
-      copyText('【CUTPRESS 仕様メモ】\nウェア：' + st.wear + '\nTシャツの色：' + st.shirtName + '\nシートの色（123プレミアム）：' + st.inkName +
-        '\n面：' + (st.face === 'front' ? '前面' : '背面') + '\n内容：' + (st.mode === 'image' ? 'アップロード画像' : (st.text || '').replace(/\n/g, ' / ')) +
-        '\n大きさ：' + Math.round(st.size * 100) + '%\n※合成画像はイメージです。');
+      copyText(['【CUTPRESS 仕様メモ】','ウェア：'+st.wear,'Tシャツの色：'+st.shirtName,'シートの色（123プレミアム）：'+st.inkName,'面：'+(st.face==='front'?'前面':'背面'),'内容：'+(st.mode==='image'?'アップロード画像':(st.text||'').replace(new RegExp(String.fromCharCode(10),'g'),' / ')),'大きさ：'+Math.round(st.size*100)+'%','※合成画像はイメージです。'].join(String.fromCharCode(10)))
     });
     sync();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
