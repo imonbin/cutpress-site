@@ -78,5 +78,15 @@
   "video": "anim-008.mp4",
   "poster": "anim-008.jpg",
   "poster_frame": 80
+ },
+ {
+  "no": 9,
+  "date": "2026-12-10",
+  "title": "カスが集まって",
+  "comp": "ScrapGather",
+  "note": "ちらばった小さなシートの切れはしが、ふわりと集まって稲妻の形になります。最後は一枚のシートのように仕上がります。",
+  "video": "anim-009.mp4",
+  "poster": "anim-009.jpg",
+  "poster_frame": 122
  }
 ]
