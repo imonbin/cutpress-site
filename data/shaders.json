@@ -52,5 +52,14 @@
   "file": "006.glsl",
   "thumb": "shader-006.jpg",
   "date": "2026-12-08"
+ },
+ {
+  "no": 7,
+  "title": "Seigaiha Tide",
+  "kind": "和柄",
+  "note": "青海波の波紋がゆっくり寄せては返す",
+  "file": "007.glsl",
+  "thumb": "shader-007.jpg",
+  "date": "2026-12-09"
  }
 ]
