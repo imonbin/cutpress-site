@@ -863,7 +863,7 @@ def media_youtube_html(n=12):
     for v in vs[:40]:
         cards.append(f'<a class="mc yt" data-kind="{esc(v["channel"])}" href="{esc(v["url"])}" target="_blank" rel="noopener">'
                      f'<span class="mc-img wide"><img src="{esc(v["thumb"])}" alt="{esc(v["title"])}" loading="lazy">'
-                     f'<span class="mc-kind">{"Shorts" if v.get("short") else "YouTube"}</span></span>'
+                     f'<span class="mc-kind">{"Shorts" if v.get("short") else "YouTube"}{"　NEW" if v.get("date", "") >= (TODAY - timedelta(days=7)).isoformat() else ""}</span></span>'
                      f'<span class="mc-t">{esc(v["title"])}</span><span class="mc-s">{esc(v["channel"])}　{v["date"].replace("-", ".")}</span></a>')
     return chips + '<div class="mc-grid yt-grid" id="yt">' + "".join(cards) + '</div>'
 
