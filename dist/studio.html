@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="assets/site.css?v=20261210190009">
-<link rel="stylesheet" href="assets/gallery.css?v=20261210190009">
+<link rel="stylesheet" href="assets/site.css?v=20261211054900">
+<link rel="stylesheet" href="assets/gallery.css?v=20261211054900">
 <link rel="canonical" href="https://cutpress.net/studio.html">
 <meta property="og:url" content="https://cutpress.net/studio.html">
 </head>
@@ -48,7 +48,7 @@
 <section class="section"><div class="wrap studio">
 <div class="studio-canvas">
 <canvas width="900" height="900" data-studio-canvas aria-label="写真のようなTシャツの前面または背面の合成イメージ。ドラッグでプリント位置を動かせます"></canvas>
-<p class="muted small" style="margin-top:8px" data-studio-face-hint>前面と背面を切り替えて、それぞれ別のデザインを配置できます。プリント範囲と大きさは目安です。実際の商品色や仕上がりはボディ・プリント方法により異なります。</p>
+<p class="muted small" style="margin-top:8px">前面と背面を切り替えて、それぞれ別のデザインを配置できます。プリント範囲と大きさは目安です。実際の商品色や仕上がりはボディ・プリント方法により異なります。</p>
 </div>
 <div class="studio-panel">
 <h2>1　ウェアを選ぶ</h2>
@@ -93,13 +93,13 @@
 <div class="field"><label for="st-shirt">Tシャツの色</label><select id="st-shirt" data-studio="shirt">
 <option value="#f4f3ef">ホワイト</option><option value="#171719" selected>ブラック</option><option value="#1f2a44">ネイビー</option><option value="#9a9b9d">杢グレー（近似）</option><option value="#d9cbb3">ライトベージュ（近似）</option><option value="#4f5a3c">アーミーグリーン（近似）</option><option value="#5a1f2b">バーガンディ（近似）</option><option value="#a9c6de">ライトブルー（近似）</option>
 </select></div>
-<div class="field"><label for="st-face">面</label><select id="st-face" data-studio="face"><option value="front">前面</option><option value="back">背面</option></select></div>
+<div class="field"><label for="st-face">表示する面</label><p class="hint" data-studio-face-hint>前面のデザインを設定しています。</p><select id="st-face" data-studio="face"><option value="front">前面</option><option value="back">背面</option></select></div>
 
 <h2>2　プリントを作る</h2>
 <div class="seg" role="group" aria-label="プリントの種類"><button type="button" data-studio-mode="text" aria-pressed="true">文字</button><button type="button" data-studio-mode="image" aria-pressed="false">画像</button></div>
 <div data-studio-pane="text">
 <div class="field"><label for="st-text">文字<span class="hint">改行できます。3行までがおすすめです。</span></label><textarea id="st-text" data-studio="text" rows="3">MAKE SOME NOISE</textarea></div>
-<div class="field" style="margin-top:16px"><label for="st-font">書体</label><select id="st-font" data-studio="font"><option value="heavy">太字</option><option value="standard">スタンダード</option><option value="pop">ポップ</option><option value="brush">筆文字</option><option value="impact">かっこいい太字</option><option value="slanted">斜めロゴ</option><option value="serif">クラシック</option></select></div>
+<div class="field" style="margin-top:16px"><label for="st-font">書体</label><select id="st-font" data-studio="font"><option value="heavy">太字</option><option value="standard">スタンダード</option><option value="pop">ポップ</option><option value="brush">筆文字</option><option value="impact">インパクト</option><option value="slanted">斜めロゴ</option><option value="serif">クラシック</option></select></div>
 </div>
 <div data-studio-pane="image" hidden>
 <div class="field"><label for="st-image">ロゴやイラストの画像<span class="hint">背景が透明なPNGがおすすめです。画像は送信されません。</span></label><input id="st-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-studio="image"></div>
@@ -117,6 +117,7 @@
 <p><a href="contact.html">この内容で制作を相談する</a></p>
 </div>
 </div></section>
+
 
 </main>
 <footer class="site-footer">
@@ -168,12 +169,12 @@
 </nav>
 </div>
 <div class="footer-bottom">
-<p>© CUTPRESS　2026.12.10 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<p>© CUTPRESS　2026.12.11 更新　掲載写真の一部はイメージです（AI生成）。</p>
 <div class="footer-legal"><a href="privacy.html">プライバシー</a><a href="terms.html">ご利用案内</a><a href="tokushoho.html">特定商取引法に基づく表記</a><a href="sitemap.html">サイトマップ</a></div>
 </div>
 </div>
 </footer>
-<script src="assets/site.js?v=20261210190009"></script>
-<script src="assets/gallery.js?v=20261210190009"></script>
+<script src="assets/site.js?v=20261211054900"></script>
+<script src="assets/gallery.js?v=20261211054900"></script>
 </body>
 </html>

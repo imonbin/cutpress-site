@@ -1,9 +1,8 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "source": "https://fourthfloor.jp/2nd/",
   "note": "高円寺 fourth floor II の公式日程から書き写しています。終わった公演はサイト表示時に自動で隠れます。毎朝の自動更新で最新になります。",
   "events": [
-    {"date": "2026-12-10", "title": "雀雀倶楽部", "genre": "", "time": "19:00開場　19:00開演", "price": "参加費3000yen", "url": "https://fourthfloor.jp/2nd/%e9%9b%80%e9%9b%80%e5%80%b6%e6%a5%bd%e9%83%a8-28/"},
     {"date": "2026-12-11", "title": "Cupid Cupid", "genre": "", "time": "19:00開場　19:30開演", "price": "2,500円＋1ドリンク", "url": "https://fourthfloor.jp/2nd/cupid-cupid-38/"},
     {"date": "2026-12-12", "title": "electric eels", "genre": "", "time": "18:30開場　18:30開演", "price": "2,000円＋1ドリンク", "url": "https://fourthfloor.jp/2nd/electric-eels-54/"},
     {"date": "2026-12-13", "title": "Shijima", "genre": "", "time": "19:00開場　19:30開演", "price": "2,500円＋1ドリンク", "url": "https://fourthfloor.jp/2nd/shijima-43/"},
