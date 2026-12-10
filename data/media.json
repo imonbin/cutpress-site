@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "TfZU4I5jSq8",
+   "title": "新宿くらい朝、午後からまた雨… #天気",
+   "date": "2026-12-09",
+   "url": "https://www.youtube.com/shorts/TfZU4I5jSq8",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/TfZU4I5jSq8/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-10"
+  },
+  {
    "id": "pePkV3Ev8ro",
    "title": "原宿雨 #天気",
    "date": "2026-12-08",
@@ -51,17 +62,6 @@
    "url": "https://www.youtube.com/shorts/dXzMWUjl3KA",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/dXzMWUjl3KA/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "RKI_MGCGaPQ",
-   "title": "新宿天気良くて最高！今日もよろしくお願いします。 #天気",
-   "date": "2026-11-26",
-   "url": "https://www.youtube.com/shorts/RKI_MGCGaPQ",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/RKI_MGCGaPQ/hqdefault.jpg",
    "channel": "tonytony",
    "handle": "tonytony-l1u",
    "seen": "2026-12-07"
@@ -308,5 +308,5 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-09 18:50"
+ "updated": "2026-12-10 09:24"
 }
