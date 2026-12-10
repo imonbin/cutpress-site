@@ -88,5 +88,15 @@
   "video": "anim-009.mp4",
   "poster": "anim-009.jpg",
   "poster_frame": 122
+ },
+ {
+  "no": 10,
+  "date": "2026-12-11",
+  "title": "重ねて貼る",
+  "comp": "LayerStack",
+  "note": "真上から見たデザインがななめに傾き、色ごとのシートが1枚ずつ宙に浮かびます。何枚重ねでできているかを見せてから、またぴたりと重なります。",
+  "video": "anim-010.mp4",
+  "poster": "anim-010.jpg",
+  "poster_frame": 110
  }
 ]
