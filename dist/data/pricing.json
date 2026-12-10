@@ -1,11 +1,11 @@
 {
  "margin": 0.3,
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "suzuri": {
   "name": "SUZURI",
   "url": "https://suzuri.jp/",
   "method": "インクジェットなど（SUZURIの方式）",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "days_min": 3,
   "days_max": 12,
   "items": [
@@ -277,8 +277,8 @@
     "id": 881,
     "name": "コットンフリル巾着（S）",
     "category": "バッグ",
-    "base_yen": 1386,
-    "price_yen": 1810,
+    "base_yen": 1413,
+    "price_yen": 1840,
     "colors": 4
    },
    {
@@ -930,6 +930,30 @@
     "colors": 1
    },
    {
+    "id": 1636,
+    "name": "アクリルアンブレラマーカー（丸）",
+    "category": "雑貨・文具",
+    "base_yen": 770,
+    "price_yen": 1010,
+    "colors": 8
+   },
+   {
+    "id": 1637,
+    "name": "アクリルアンブレラマーカー（四角）",
+    "category": "雑貨・文具",
+    "base_yen": 770,
+    "price_yen": 1010,
+    "colors": 8
+   },
+   {
+    "id": 1635,
+    "name": "アクリルアンブレラマーカー（モーテル）",
+    "category": "雑貨・文具",
+    "base_yen": 825,
+    "price_yen": 1080,
+    "colors": 8
+   },
+   {
     "id": 1368,
     "name": "スライドケース（L）",
     "category": "雑貨・文具",
@@ -1184,8 +1208,8 @@
   "name": "Printify",
   "url": "https://printify.com/",
   "method": "DTG・DTFなど（印刷業者ごとに異なる）",
-  "updated": "2026-12-09",
-  "usd_jpy": 160.66,
+  "updated": "2026-12-10",
+  "usd_jpy": 161.12,
   "usd_jpy_source": "open.er-api.com",
   "intl_days_min": 10,
   "intl_days_max": 30,
@@ -1197,9 +1221,9 @@
     "category": "Tシャツ",
     "provider": "Printify Choice",
     "production_days": 10,
-    "ship_yen": 1669,
-    "base_yen": 3483,
-    "price_yen": 4530,
+    "ship_yen": 1674,
+    "base_yen": 3493,
+    "price_yen": 4550,
     "blueprint_id": 12,
     "provider_id": 99,
     "order_sizes": [
@@ -1214,9 +1238,9 @@
     "category": "Tシャツ",
     "provider": "Printify Choice",
     "production_days": 10,
-    "ship_yen": 1669,
-    "base_yen": 3083,
-    "price_yen": 4010,
+    "ship_yen": 1674,
+    "base_yen": 3092,
+    "price_yen": 4020,
     "blueprint_id": 6,
     "provider_id": 99,
     "order_sizes": [
@@ -1231,9 +1255,9 @@
     "category": "Tシャツ",
     "provider": "Printify Choice",
     "production_days": 10,
-    "ship_yen": 1669,
-    "base_yen": 3730,
-    "price_yen": 4850,
+    "ship_yen": 1674,
+    "base_yen": 3741,
+    "price_yen": 4870,
     "blueprint_id": 80,
     "provider_id": 99,
     "order_sizes": [
@@ -1248,9 +1272,9 @@
     "category": "パーカー・スウェット",
     "provider": "Printify Choice",
     "production_days": 10,
-    "ship_yen": 2505,
-    "base_yen": 5972,
-    "price_yen": 7770,
+    "ship_yen": 2512,
+    "base_yen": 5989,
+    "price_yen": 7790,
     "blueprint_id": 77,
     "provider_id": 99,
     "order_sizes": [
@@ -1265,9 +1289,9 @@
     "category": "パーカー・スウェット",
     "provider": "Printify Choice",
     "production_days": 10,
-    "ship_yen": 2505,
-    "base_yen": 5000,
-    "price_yen": 6500,
+    "ship_yen": 2512,
+    "base_yen": 5014,
+    "price_yen": 6520,
     "blueprint_id": 49,
     "provider_id": 99,
     "order_sizes": [
@@ -1282,9 +1306,9 @@
     "category": "雑貨",
     "provider": "Monster Digital",
     "production_days": 10,
-    "ship_yen": 2505,
-    "base_yen": 3297,
-    "price_yen": 4290,
+    "ship_yen": 2512,
+    "base_yen": 3306,
+    "price_yen": 4300,
     "blueprint_id": 478,
     "provider_id": 29,
     "order_sizes": [
