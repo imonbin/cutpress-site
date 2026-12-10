@@ -43,12 +43,12 @@
 <section class="page-hero"><div class="wrap">
 <p class="eyebrow">合成スタジオ（無料）</p>
 <h1>作る前に、着た姿を見ておく。</h1>
-<p class="lead">Tシャツの色を選んで、文字やロゴを重ねてみてください。ドラッグで位置を動かせて、PNG画像で保存できます。画像はこの端末の中だけで処理され、どこにも送信されません。</p>
+<p class="lead">写真のようなTシャツ画像で、色とプリントの位置を確認できます。前面と背面を切り替え、それぞれ別の文字やロゴを配置してPNGで保存できます。画像はこの端末の中だけで処理され、どこにも送信されません。</p>
 </div></section>
 <section class="section"><div class="wrap studio">
 <div class="studio-canvas">
-<canvas width="900" height="900" data-studio-canvas aria-label="Tシャツの合成イメージ。ドラッグでプリントの位置を動かせます"></canvas>
-<p class="muted small" style="margin-top:8px">ドラッグで位置を調整できます。配置を確かめるためのイメージ図で、色や大きさの仕上がりを約束するものではありません。</p>
+<canvas width="900" height="900" data-studio-canvas aria-label="写真のようなTシャツの前面または背面の合成イメージ。ドラッグでプリント位置を動かせます"></canvas>
+<p class="muted small" style="margin-top:8px" data-studio-face-hint>前面と背面を切り替えて、それぞれ別のデザインを配置できます。プリント範囲と大きさは目安です。実際の商品色や仕上がりはボディ・プリント方法により異なります。</p>
 </div>
 <div class="studio-panel">
 <h2>1　ウェアを選ぶ</h2>
@@ -99,7 +99,7 @@
 <div class="seg" role="group" aria-label="プリントの種類"><button type="button" data-studio-mode="text" aria-pressed="true">文字</button><button type="button" data-studio-mode="image" aria-pressed="false">画像</button></div>
 <div data-studio-pane="text">
 <div class="field"><label for="st-text">文字<span class="hint">改行できます。3行までがおすすめです。</span></label><textarea id="st-text" data-studio="text" rows="3">MAKE SOME NOISE</textarea></div>
-<div class="field" style="margin-top:16px"><label for="st-font">書体</label><select id="st-font" data-studio="font"><option value="heavy">太字</option><option value="standard">シンプル</option><option value="serif">クラシック</option></select></div>
+<div class="field" style="margin-top:16px"><label for="st-font">書体</label><select id="st-font" data-studio="font"><option value="heavy">太字</option><option value="standard">スタンダード</option><option value="pop">ポップ</option><option value="brush">筆文字</option><option value="impact">かっこいい太字</option><option value="slanted">斜めロゴ</option><option value="serif">クラシック</option></select></div>
 </div>
 <div data-studio-pane="image" hidden>
 <div class="field"><label for="st-image">ロゴやイラストの画像<span class="hint">背景が透明なPNGがおすすめです。画像は送信されません。</span></label><input id="st-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-studio="image"></div>
@@ -109,7 +109,7 @@
 </select></div>
 
 <h2>3　大きさと位置</h2>
-<div class="field"><label for="st-size">プリントの大きさ <span data-studio-size>100%</span></label><input id="st-size" type="range" min="40" max="180" value="100" data-studio="size" style="width:100%"></div>
+<div class="field"><label for="st-size">プリントの大きさ <span data-studio-size>100%</span></label><input id="st-size" type="range" min="30" max="260" value="100" data-studio="size" style="width:100%"></div>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn btn-line btn-sm" data-studio-center>中央に戻す</button><button type="button" class="btn btn-line btn-sm" data-studio-reset>最初からやり直す</button></div>
 
 <h2>4　保存して相談する</h2>
