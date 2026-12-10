@@ -61,5 +61,14 @@
   "file": "007.glsl",
   "thumb": "shader-007.jpg",
   "date": "2026-12-09"
+ },
+ {
+  "no": 8,
+  "title": "Shallow Light",
+  "kind": "水面・コースティクス",
+  "note": "浅瀬の底でゆらめく光の網",
+  "file": "008.glsl",
+  "thumb": "shader-008.jpg",
+  "date": "2026-12-10"
  }
 ]
