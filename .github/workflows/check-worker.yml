@@ -1,0 +1,21 @@
+name: サーバーのプログラムの書き間違いを確かめる
+
+on:
+  push:
+    paths: ["src/**", "wrangler.jsonc"]
+  pull_request:
+    paths: ["src/**", "wrangler.jsonc"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 書き間違い（構文エラー）がないか
+        run: |
+          for f in src/*.js; do cp "$f" /tmp/check.mjs; node --check /tmp/check.mjs || { echo "::error file=$f::$f に書き間違いがあります（改行が消えていないか確認）"; exit 1; }; done
+      - name: Cloudflare 用に組み立てられるか
+        run: npx -y wrangler@4 deploy --dry-run --outdir /tmp/out
