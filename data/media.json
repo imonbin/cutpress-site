@@ -1,6 +1,39 @@
 {
  "youtube": [
   {
+   "id": "gtCaIxnNxdY",
+   "title": "2026年12月11日",
+   "date": "2026-12-11",
+   "url": "https://www.youtube.com/shorts/gtCaIxnNxdY",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/gtCaIxnNxdY/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-11"
+  },
+  {
+   "id": "nru8OkUU_pg",
+   "title": "2026年12月11日",
+   "date": "2026-12-11",
+   "url": "https://www.youtube.com/shorts/nru8OkUU_pg",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/nru8OkUU_pg/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-11"
+  },
+  {
+   "id": "hZT26URo_Uo",
+   "title": "2026年12月11日",
+   "date": "2026-12-11",
+   "url": "https://www.youtube.com/shorts/hZT26URo_Uo",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/hZT26URo_Uo/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-11"
+  },
+  {
    "id": "1nQB-HL3y5g",
    "title": "新宿は曇り、雨降らないだけマシだよね #天気",
    "date": "2026-12-10",
@@ -241,39 +274,6 @@
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-07"
-  },
-  {
-   "id": "ioWGO2J33Jw",
-   "title": "2023年3月16日蒲郡ボートレース 全レース三連単3点勝負！検証",
-   "date": "2023-03-16",
-   "url": "https://www.youtube.com/watch?v=ioWGO2J33Jw",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/ioWGO2J33Jw/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "YWdaM7Y3PCs",
-   "title": "2023年3月15日蒲郡ボートレース 全レース三連単2点勝負！検証",
-   "date": "2023-03-15",
-   "url": "https://www.youtube.com/watch?v=YWdaM7Y3PCs",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/YWdaM7Y3PCs/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "QyYCbECz_3U",
-   "title": "2023年3月14日ボートレース 全レース三連単2点勝負！検証",
-   "date": "2023-03-14",
-   "url": "https://www.youtube.com/watch?v=QyYCbECz_3U",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/QyYCbECz_3U/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
   }
  ],
  "booth": [
@@ -308,5 +308,5 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-11 11:56"
+ "updated": "2026-12-11 20:12"
 }
