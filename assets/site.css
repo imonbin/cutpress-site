@@ -352,3 +352,29 @@ a.row:hover .row-main strong{text-decoration:underline}
   .ds-compact .line-qr{display:none}
   .yt-grid.limit>.mc:nth-child(n+9){display:none}
 }
+
+/* Duststudio：たくさん並ぶものは横にスクロールする1列に */
+.ds-compact .line-sets,.ds-compact .mc-grid,.ds-compact .rows:has(.strudel-track){display:grid;grid-template-columns:none;grid-auto-flow:column;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:10px;gap:12px;margin-bottom:8px}
+.ds-compact .line-sets>*,.ds-compact .mc-grid>*,.ds-compact .rows:has(.strudel-track)>*{scroll-snap-align:start}
+.ds-compact .line-sets{grid-auto-columns:140px}
+.ds-compact .mc-grid{grid-auto-columns:170px}
+.ds-compact .yt-grid{grid-auto-columns:220px}
+.ds-compact .rows:has(.strudel-track){grid-auto-columns:260px}
+.ds-compact .line-all,.ds-compact .line-qr{display:none}
+.ds-compact .line-set h3{font-size:13px}
+.ds-compact .line-buy{min-height:34px;font-size:13px}
+.ds-compact .yt-grid.limit>.mc{display:flex}
+.ds-compact .more-btn{display:none}
+.ds-compact .brand-panel h3{margin:22px 0 8px}
+.ds-compact .brand-panel>p.muted,.ds-compact .brand-panel>.muted{font-size:13px;margin:0 0 8px}
+.ds-compact .rows{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.scroll-hint{font-size:12px;color:#8A877F;margin:0 0 6px}
+@media(max-width:600px){
+  .ds-compact .line-sets{grid-auto-columns:120px;gap:8px}
+  .ds-compact .mc-grid{grid-auto-columns:150px;gap:8px}
+  .ds-compact .yt-grid{grid-auto-columns:180px}
+  .ds-compact .rows:has(.strudel-track){grid-template-columns:none;grid-auto-columns:82%}
+  .ds-compact .yt-grid.limit>.mc{display:flex}
+  .ds-compact .rows:not(:has(.strudel-track)){grid-template-columns:1fr 1fr}
+  .ds-compact .rows:not(:has(.strudel-track)) .row-main .muted{display:none}
+}
