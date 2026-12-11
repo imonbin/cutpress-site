@@ -37,10 +37,26 @@
         var v = btn.getAttribute('data-value');
         $$('button', box).forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
         $$(target).forEach(function (el) {
+          if (el.parentNode && el.parentNode.classList) el.parentNode.classList.remove('limit');
           var k = el.getAttribute('data-kind') || '';
           el.style.display = (v === 'all' || k.indexOf(v) !== -1) ? '' : 'none';
         });
       });
+    });
+  });
+
+  // ---------- もっと見る ----------
+  $$('[data-more]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var g = $(btn.getAttribute('data-more'));
+      if (g) g.classList.remove('limit');
+      btn.remove();
+    });
+  });
+  $$('[data-filters] button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = $('[data-more="' + b.parentNode.getAttribute('data-filters').split(' ')[0] + '"]');
+      if (m) m.remove();
     });
   });
 

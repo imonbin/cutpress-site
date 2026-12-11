@@ -865,7 +865,8 @@ def media_youtube_html(n=12):
                      f'<span class="mc-img wide"><img src="{esc(v["thumb"])}" alt="{esc(v["title"])}" loading="lazy">'
                      f'<span class="mc-kind">{"Shorts" if v.get("short") else "YouTube"}{"　NEW" if v.get("date", "") >= (TODAY - timedelta(days=7)).isoformat() else ""}</span></span>'
                      f'<span class="mc-t">{esc(v["title"])}</span><span class="mc-s">{esc(v["channel"])}　{v["date"].replace("-", ".")}</span></a>')
-    return chips + '<div class="mc-grid yt-grid" id="yt">' + "".join(cards) + '</div>'
+    more = (f'<button type="button" class="btn more-btn" data-more="#yt">もっと見る（全{len(cards)}本）</button>' if len(cards) > 8 else "")
+    return chips + '<div class="mc-grid yt-grid limit" id="yt">' + "".join(cards) + '</div>' + more
 
 
 def media_new_html():

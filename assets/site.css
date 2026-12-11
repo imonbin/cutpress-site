@@ -316,3 +316,39 @@ a.row:hover .row-main strong{text-decoration:underline}
 .wc-body{flex:1}.wc-price{margin-top:auto;padding-top:6px}
 
 /* 合成スタジオ：スマホでプレビューと操作が重ならない配置 */ @media(max-width:900px){.studio{display:grid!important;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}.studio-canvas{position:static!important;top:auto!important;width:100%;min-width:0}.studio-canvas canvas{width:100%;max-width:520px;margin:0 auto}.studio-panel{display:grid!important;grid-template-columns:minmax(0,1fr);gap:20px;width:100%;min-width:0}.studio-panel>h2{margin-top:12px}.studio-panel>div[style*="display:flex"]{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important}.studio-panel .btn{width:100%;min-height:52px;white-space:normal}.studio-canvas .muted{font-size:14px;line-height:1.7;margin-top:12px!important}} @media(min-width:901px){.studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:40px;align-items:start}}
+
+/* ---------- Duststudio ページ：一覧を横に並べて縦を短く ---------- */
+.ds-compact .brand-panel h3{margin:28px 0 10px}
+.ds-compact .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;border:0}
+.ds-compact .row{flex-direction:column;align-items:stretch;gap:4px;padding:14px 16px;border:1px solid #D9D5CA;border-radius:8px;background:#fff;color:inherit}
+.ds-compact .brand-dark .row{background:#202224;border-color:#3a3c3f}
+.ds-compact .row-key{flex:none;font-size:11px;letter-spacing:.08em;color:#B4472A}
+.ds-compact .row-main{flex:none}
+.ds-compact .row-main strong{font-size:15px;line-height:1.45}
+.ds-compact .row-main .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.6}
+.ds-compact .row-side{font-size:12px;margin-top:auto}
+.ds-compact .rows:has(.strudel-track){grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.ds-compact .strudel-track{flex-wrap:nowrap}
+.ds-compact .strudel-track .st-player{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:auto;padding-top:8px}
+.ds-compact .strudel-track audio{flex:none;width:100%;height:36px}
+.ds-compact .strudel-track .play-btn{text-align:center;padding:7px 12px;font-size:12px}
+.ds-compact .line-sets{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ds-compact .line-set{padding:10px;gap:6px}
+.ds-compact .line-desc{display:none}
+.ds-compact .line-qr img{width:64px;height:64px}
+.ds-compact .line-qr figcaption{display:none}
+.yt-grid.limit>.mc:nth-child(n+13){display:none}
+.more-btn{display:block;margin:0 auto 24px}
+@media(max-width:600px){
+  .ds-compact .rows{grid-template-columns:1fr 1fr;gap:8px}
+  .ds-compact .row{padding:12px}
+  .ds-compact .row-side{display:none}
+  .ds-compact .rows:has(.strudel-track){grid-template-columns:1fr}
+  .ds-compact .strudel-track .row-main .muted{-webkit-line-clamp:1}
+  .ds-compact .strudel-track .st-player{flex-direction:row;align-items:center;padding-top:6px}
+  .ds-compact .strudel-track audio{flex:1 1 auto;min-width:0}
+  .ds-compact .strudel-track .play-btn{border:0;padding:4px;text-decoration:underline;font-size:11px}
+  .ds-compact .line-sets{grid-template-columns:1fr 1fr;gap:8px}
+  .ds-compact .line-qr{display:none}
+  .yt-grid.limit>.mc:nth-child(n+9){display:none}
+}
