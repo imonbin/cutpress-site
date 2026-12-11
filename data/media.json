@@ -1,6 +1,28 @@
 {
  "youtube": [
   {
+   "id": "1nQB-HL3y5g",
+   "title": "新宿は曇り、雨降らないだけマシだよね #天気",
+   "date": "2026-12-10",
+   "url": "https://www.youtube.com/shorts/1nQB-HL3y5g",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/1nQB-HL3y5g/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-11"
+  },
+  {
+   "id": "NAauQL1ZiRQ",
+   "title": "【メイキング】宮廷薬師の姫を描く｜鉛筆→ペン入れ→コピック→色鉛筆で完成まで【AIアニメーション】",
+   "date": "2026-12-10",
+   "url": "https://www.youtube.com/watch?v=NAauQL1ZiRQ",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/NAauQL1ZiRQ/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
+   "seen": "2026-12-11"
+  },
+  {
    "id": "TfZU4I5jSq8",
    "title": "新宿くらい朝、午後からまた雨… #天気",
    "date": "2026-12-09",
@@ -51,17 +73,6 @@
    "url": "https://www.youtube.com/shorts/KFnnwpFf34g",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/KFnnwpFf34g/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "dXzMWUjl3KA",
-   "title": "原宿12月の朝 #天気",
-   "date": "2026-12-01",
-   "url": "https://www.youtube.com/shorts/dXzMWUjl3KA",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/dXzMWUjl3KA/hqdefault.jpg",
    "channel": "tonytony",
    "handle": "tonytony-l1u",
    "seen": "2026-12-07"
@@ -199,17 +210,6 @@
    "seen": "2026-12-09"
   },
   {
-   "id": "HVJLeAnYXg0",
-   "title": "Juicyfriends 実写化　第一弾　#Juicyfriends#実写化#ジュシーフレンズ",
-   "date": "2025-10-08",
-   "url": "https://www.youtube.com/shorts/HVJLeAnYXg0",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/HVJLeAnYXg0/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-09"
-  },
-  {
    "id": "qs4A7f8WCGs",
    "title": "AI競馬予想させてみた！平安ステークスの結果",
    "date": "2023-05-21",
@@ -308,5 +308,5 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-10 19:00"
+ "updated": "2026-12-11 11:56"
 }
