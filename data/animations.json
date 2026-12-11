@@ -98,5 +98,15 @@
   "video": "anim-010.mp4",
   "poster": "anim-010.jpg",
   "poster_frame": 110
+ },
+ {
+  "no": 11,
+  "date": "2026-12-12",
+  "title": "形が変わる一枚",
+  "comp": "ShapeMorph",
+  "note": "紙の上の1枚のシートが、丸・しずく・星・ハート・花へとなめらかに形を変えます。形が決まるたびに、刃がその輪郭をなぞります。",
+  "video": "anim-011.mp4",
+  "poster": "anim-011.jpg",
+  "poster_frame": 112
  }
 ]
