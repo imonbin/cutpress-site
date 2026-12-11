@@ -70,5 +70,14 @@
   "file": "008.glsl",
   "thumb": "shader-008.jpg",
   "date": "2026-12-10"
+ },
+ {
+  "no": 9,
+  "title": "Quiet Aurora",
+  "kind": "オーロラ",
+  "note": "雪の稜線の上でゆっくり揺れる光のカーテン",
+  "file": "009.glsl",
+  "thumb": "shader-009.jpg",
+  "date": "2026-12-11"
  }
 ]
