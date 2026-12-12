@@ -378,3 +378,6 @@ a.row:hover .row-main strong{text-decoration:underline}
   .ds-compact .rows:not(:has(.strudel-track)){grid-template-columns:1fr 1fr}
   .ds-compact .rows:not(:has(.strudel-track)) .row-main .muted{display:none}
 }
+
+/* 背景のうすい模様（site.js が毎日入れかえる） */
+body.has-bg{background-color:#F5F3ED;background-repeat:repeat;background-attachment:fixed}

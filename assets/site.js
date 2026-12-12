@@ -3,6 +3,14 @@
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---------- 背景のうすい模様（日本時間の日付で毎日かわる） ----------
+  try {
+    var day = Math.floor((Date.now() + 9 * 3600e3) / 864e5);
+    var n = ('0' + (day % 14)).slice(-2);
+    document.body.style.backgroundImage = 'url(/assets/bg/bg-' + n + '.svg)';
+    document.body.classList.add('has-bg');
+  } catch (e) { /* 模様なしでも表示できる */ }
   var params = new URLSearchParams(location.search);
 
   // ---------- 小さな通知・コピー・保存 ----------
