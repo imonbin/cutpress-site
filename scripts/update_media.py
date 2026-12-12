@@ -188,8 +188,14 @@ def kindle():
         print("Amazonを読めませんでした:", e, file=sys.stderr)
         return None
     items = []
-    for block in re.split(r'(?=<div[^>]+data-asin="[A-Z0-9]{10}")', page)[1:]:
+    blocks = re.split(r'(?=<div[^>]+data-asin="[A-Z0-9]{10}")', page)[1:]
+    # 著者が自分の名義の本だけ（Amazon は関係ない本も混ぜて返すことがある）
+    names = [n.lower() for n in CONF.get("kindle_authors", ["Dust Studio", "ダスト・スタジオ", "Duststudio"])]
+    for block in blocks:
         asin = re.search(r'data-asin="([A-Z0-9]{10})"', block).group(1)
+        text = re.sub(r"<[^>]+>", " ", block).lower()
+        if not any(n in text for n in names):
+            continue
         t = re.search(r'<h2[^>]*>.*?<span[^>]*>([^<]+)</span>', block, re.S)
         im = re.search(r'<img[^>]+class="s-image"[^>]+src="([^"]+)"', block)
         if not t or any(x["id"] == asin for x in items):
@@ -198,7 +204,9 @@ def kindle():
                       "url": f"https://www.amazon.co.jp/dp/{asin}", "thumb": im.group(1) if im else ""})
         if len(items) >= CONF.get("max_items", 12):
             break
-    return items or None
+    if not blocks:
+        return None  # 読めなかった日は前回のまま
+    return items
 
 
 def main():
