@@ -1,6 +1,28 @@
 {
  "youtube": [
   {
+   "id": "am-8-UXyU9g",
+   "title": "中京全12レース存分解説！軍資金101,500円、勝負度Sはつわぶき賞＆中日新聞杯",
+   "date": "2026-12-12",
+   "url": "https://www.youtube.com/watch?v=am-8-UXyU9g",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/am-8-UXyU9g/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-12"
+  },
+  {
+   "id": "y7rQeLwv8aQ",
+   "title": "2026年12月12日",
+   "date": "2026-12-12",
+   "url": "https://www.youtube.com/shorts/y7rQeLwv8aQ",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/y7rQeLwv8aQ/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-12"
+  },
+  {
    "id": "aPuZeH4T5_Y",
    "title": "開始残高101,500円。",
    "date": "2026-12-12",
@@ -40,17 +62,6 @@
    "url": "https://www.youtube.com/shorts/nru8OkUU_pg",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/nru8OkUU_pg/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-11"
-  },
-  {
-   "id": "hZT26URo_Uo",
-   "title": "2026年12月11日",
-   "date": "2026-12-11",
-   "url": "https://www.youtube.com/shorts/hZT26URo_Uo",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/hZT26URo_Uo/hqdefault.jpg",
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-11"
@@ -263,17 +274,6 @@
    "channel": "アナキンちゃんねる",
    "handle": "anakinart",
    "seen": "2026-12-09"
-  },
-  {
-   "id": "qs4A7f8WCGs",
-   "title": "AI競馬予想させてみた！平安ステークスの結果",
-   "date": "2023-05-21",
-   "url": "https://www.youtube.com/watch?v=qs4A7f8WCGs",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/qs4A7f8WCGs/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
   }
  ],
  "booth": [
@@ -308,21 +308,6 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-12 14:27",
- "kindle": [
-  {
-   "id": "B0HSS26T2H",
-   "title": "Big Cleaning Trucks: Coloring Book for Kids Ages 2-6: 50 Bold & Easy Coloring Pages of Garbage Trucks, Street Sweepers, Construction Vehicles and More",
-   "url": "https://www.amazon.co.jp/dp/B0HSS26T2H",
-   "thumb": "https://m.media-amazon.com/images/I/71x0jRwTFdL._AC_UY218_.jpg",
-   "seen": "2026-12-12"
-  },
-  {
-   "id": "B0BKGF8FG9",
-   "title": "または",
-   "url": "https://www.amazon.co.jp/dp/B0BKGF8FG9",
-   "thumb": "",
-   "seen": "2026-12-12"
-  }
- ]
+ "updated": "2026-12-12 20:32",
+ "kindle": []
 }
