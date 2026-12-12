@@ -890,12 +890,12 @@ def media_new_html():
 def python_music_html():
     tracks = [
         ("NULL VECTOR", "128 BPM", "Dark Electro / IDM / 3:05", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/dac3c693-aaf1-461c-8a9a-d2c5caf1c53d.mp3"),
-        ("SUBTERRANEAN SIGNAL", "128 BPM", "Underground electronic music", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/78c71adc-300b-47c3-af83-a0155d0abc3a.mp3"),
+        ("SUBTERRANEAN SIGNAL", "Python", "Underground electronic music", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/78c71adc-300b-47c3-af83-a0155d0abc3a.mp3"),
     ]
     rows = []
     for title, bpm, note, url in tracks:
         rows.append(f'<div class="row strudel-track"><span class="row-key">{esc(bpm)}</span><span class="row-main"><strong>{esc(title)}</strong><span class="muted">{esc(note)}</span></span><div class="st-player"><audio controls preload="none" src="{esc(url)}"></audio></div></div>')
-    return '<h3 id="python-music">ORIGINAL ELECTRONIC MUSIC — Python</h3><p class="muted">デジタル音声合成によるオリジナル作品。制作ソースは確認後に掲載します。</p><div class="rows">' + "".join(rows) + '</div>'
+    return '<h3 id="python-music">Pythonで作った曲</h3><p class="muted">デジタル音声合成によるオリジナル作品。制作ソースは確認後に掲載します。</p><div class="rows">' + "".join(rows) + '</div>'
 
 
 def strudel_html():
