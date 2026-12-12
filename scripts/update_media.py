@@ -83,12 +83,20 @@ def youtube():
     ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
           "media": "http://search.yahoo.com/mrss/"}
     out, ok = [], False
+    prev = json.loads(OUT.read_text(encoding="utf-8")).get("youtube", []) if OUT.exists() else []
     for ch in CONF["youtube"]:
-        try:
-            cid = channel_id(ch)
-            root = ET.fromstring(get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"))
-        except Exception as e:  # noqa: BLE001
-            print("YouTubeを読めませんでした:", ch["name"], e, file=sys.stderr)
+        root = None
+        for attempt in range(4):
+            try:
+                cid = channel_id(ch)
+                root = ET.fromstring(get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"))
+                break
+            except Exception as e:  # noqa: BLE001
+                print("YouTubeを読めませんでした:", ch["name"], attempt + 1, "回目", e, file=sys.stderr)
+                time.sleep(4 + attempt * 6)
+        if root is None:
+            # 読めなかったチャンネルは前回の動画を残す（欄から消さない）
+            out.extend(v for v in prev if v.get("channel") == ch["name"])
             continue
         ok = True
         for en in root.findall("a:entry", ns)[: CONF.get("per_channel", 6)]:
