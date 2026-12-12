@@ -79,5 +79,14 @@
   "file": "009.glsl",
   "thumb": "shader-009.jpg",
   "date": "2026-12-11"
+ },
+ {
+  "no": 10,
+  "title": "Paper Tower",
+  "kind": "レイマーチング",
+  "note": "ねじれの波がゆっくり昇り降りする紙の塔",
+  "file": "010.glsl",
+  "thumb": "shader-010.jpg",
+  "date": "2026-12-12"
  }
 ]
