@@ -1,5 +1,14 @@
 [
  {
+  "title": "NULL VECTOR",
+  "slug": "null-vector",
+  "bpm": "128 BPM",
+  "note": "Dark electro / IDM / F minor / 96小節（3分）。合成ドラム、FMベース、冷たいアルペジオ、パッド。Strudel再構成版。",
+  "date": "2026-12-12",
+  "code": "strudel/null-vector.js",
+  "seconds": 180
+ },
+ {
   "title": "CHROMATIC GHOST",
   "slug": "chromatic-ghost",
   "bpm": "144 BPM",
