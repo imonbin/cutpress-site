@@ -10,6 +10,7 @@ import { WorkshopRhythm } from "./WorkshopRhythm";
 import { ScrapGather } from "./ScrapGather";
 import { LayerStack } from "./LayerStack";
 import { ShapeMorph } from "./ShapeMorph";
+import { SqueegeeBubbles } from "./SqueegeeBubbles";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -23,4 +24,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "ScrapGather", component: ScrapGather },
   { id: "LayerStack", component: LayerStack },
   { id: "ShapeMorph", component: ShapeMorph },
+  { id: "SqueegeeBubbles", component: SqueegeeBubbles },
 ];

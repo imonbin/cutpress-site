@@ -108,5 +108,15 @@
   "video": "anim-011.mp4",
   "poster": "anim-011.jpg",
   "poster_frame": 112
+ },
+ {
+  "no": 12,
+  "date": "2026-12-13",
+  "title": "ヘラで空気をぬく",
+  "comp": "SqueegeeBubbles",
+  "note": "シートの下に残った小さな空気の粒を、ヘラがゆっくり押し出していきます。最後は平らになったシートに、光がすっと通ります。",
+  "video": "anim-012.mp4",
+  "poster": "anim-012.jpg",
+  "poster_frame": 82
  }
 ]
