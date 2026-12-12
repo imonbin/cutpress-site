@@ -1,5 +1,14 @@
 [
  {
+  "title": "CHROMATIC GHOST",
+  "slug": "chromatic-ghost",
+  "bpm": "144 BPM",
+  "note": "IDM / F minor / 144小節（約4分）。FMシンセ、合成パーカッション、ポリリズム、叙情的なパッド。Strudelで再生。",
+  "date": "2026-12-12",
+  "code": "strudel/chromatic-ghost.js",
+  "seconds": 240
+ },
+ {
   "title": "FRACTAL MEMORY",
   "slug": "fractal-memory",
   "bpm": "156 BPM",
