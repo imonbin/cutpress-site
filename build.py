@@ -887,6 +887,17 @@ def media_new_html():
     return "".join(parts)
 
 
+def python_music_html():
+    tracks = [
+        ("NULL VECTOR", "128 BPM", "Dark Electro / IDM / 3:05", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/dac3c693-aaf1-461c-8a9a-d2c5caf1c53d.mp3"),
+        ("SUBTERRANEAN SIGNAL", "128 BPM", "Underground electronic music", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/78c71adc-300b-47c3-af83-a0155d0abc3a.mp3"),
+    ]
+    rows = []
+    for title, bpm, note, url in tracks:
+        rows.append(f'<div class="row strudel-track"><span class="row-key">{esc(bpm)}</span><span class="row-main"><strong>{esc(title)}</strong><span class="muted">{esc(note)}</span></span><div class="st-player"><audio controls preload="none" src="{esc(url)}"></audio></div></div>')
+    return '<h3 id="python-music">ORIGINAL ELECTRONIC MUSIC — Python</h3><p class="muted">デジタル音声合成によるオリジナル作品。制作ソースは確認後に掲載します。</p><div class="rows">' + "".join(rows) + '</div>'
+
+
 def strudel_html():
     """Strudel で作った曲（data/strudel.json）。URLがあるものだけ出す"""
     tr = _load("strudel.json")
@@ -909,7 +920,7 @@ def strudel_html():
                     '<span class="row-side"><span class="play-btn">▶ 聴く</span></span></a>')
         return f'<div class="row">{inner}<span class="row-side">まもなく公開</span></div>'
     rows = "".join(row(t) for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
-    return ('<h3 id="strudel">Strudel で作った曲</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
+    return python_music_html() + ('<h3 id="strudel">Strudel アーカイブ</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
             '▶ を押すと、このページでそのまま聴けます。「Strudel でコードを見る」を押すと、曲のコードを Strudel で開けます。</p>'
             f'<div class="rows">{rows}</div>')
 
