@@ -874,8 +874,14 @@ def media_new_html():
     parts = []
     if md.get("booth"):
         parts.append('<h3>BOOTH の新作</h3>' + _shop_cards(md["booth"], "BOOTH"))
+    L = _load("owner_links.json") if (ROOT / "data" / "owner_links.json").exists() else {}
     if md.get("kindle"):
         parts.append('<h3>Kindle・Amazon の本（絵本・ぬり絵）</h3>' + _shop_cards(md["kindle"], "本", local=False))
+    elif L.get("kindle"):
+        parts.append('<h3>Kindle・Amazon の本（絵本・ぬり絵）</h3>'
+                     f'<div class="rows"><a class="row" href="{esc(L["kindle"])}" target="_blank" rel="noopener">'
+                     '<span class="row-key">Amazon</span><span class="row-main"><strong>Dust Studio の本の一覧</strong>'
+                     '<span class="muted">ぬり絵の本「Big Cleaning Trucks」など。Amazon で見る</span></span></a></div>')
     if md.get("updated"):
         parts.append(f'<p class="muted small">最終更新 {esc(md["updated"])}（毎日 6:53 と 18:53 に自動更新）</p>')
     return "".join(parts)

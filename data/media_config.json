@@ -33,7 +33,11 @@
   ],
   "booth_shop": "https://duststudio.booth.pm",
   "gumroad": "",
-  "kindle_search": "https://www.amazon.co.jp/s?i=stripbooks&rh=p_27%3ADust+Studio&s=date-desc-rank",
+  "kindle_search": "https://www.amazon.co.jp/s?k=Dust+Studio&i=english-books&rh=p_27%3ADust+Studio",
   "per_channel": 6,
-  "max_items": 12
+  "max_items": 12,
+  "kindle_search_more": [
+    "https://www.amazon.co.jp/s?k=Dust+Studio&i=digital-text&rh=p_27%3ADust+Studio",
+    "https://www.amazon.co.jp/s?k=Dust+Studio&i=stripbooks&rh=p_27%3ADust+Studio"
+  ]
 }

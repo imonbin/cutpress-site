@@ -179,14 +179,18 @@ def gumroad():
 
 # ---------- Kindle ----------
 def kindle():
-    url = CONF.get("kindle_search")
-    if not url:
+    urls = [u for u in [CONF.get("kindle_search")] + CONF.get("kindle_search_more", []) if u]
+    if not urls:
         return None
-    try:
-        page = get(url)
-    except Exception as e:  # noqa: BLE001
-        print("Amazonを読めませんでした:", e, file=sys.stderr)
+    pages = []
+    for url in urls:
+        try:
+            pages.append(get(url))
+        except Exception as e:  # noqa: BLE001
+            print("Amazonを読めませんでした:", url, e, file=sys.stderr)
+    if not pages:
         return None
+    page = "\n".join(pages)
     items = []
     blocks = re.split(r'(?=<div[^>]+data-asin="[A-Z0-9]{10}")', page)[1:]
     # 著者が自分の名義の本だけ（Amazon は関係ない本も混ぜて返すことがある）
