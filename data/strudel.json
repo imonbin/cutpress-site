@@ -6,7 +6,8 @@
   "note": "IDM / F minor / 144小節（約4分）。FMシンセ、合成パーカッション、ポリリズム、叙情的なパッド。Strudelで再生。",
   "date": "2026-12-12",
   "code": "strudel/chromatic-ghost.js",
-  "seconds": 240
+  "seconds": 240,
+  "audio": "chromatic-ghost.mp3"
  },
  {
   "title": "FRACTAL MEMORY",
