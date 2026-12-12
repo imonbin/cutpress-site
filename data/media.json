@@ -1,6 +1,28 @@
 {
  "youtube": [
   {
+   "id": "aPuZeH4T5_Y",
+   "title": "開始残高101,500円。",
+   "date": "2026-12-12",
+   "url": "https://www.youtube.com/shorts/aPuZeH4T5_Y",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/aPuZeH4T5_Y/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-12"
+  },
+  {
+   "id": "gko4XBEGzRs",
+   "title": "2日目は投資12,000円に対して払戻11,150円で、**−850円**。残高は**101,500円**になりました。",
+   "date": "2026-12-12",
+   "url": "https://www.youtube.com/watch?v=gko4XBEGzRs",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/gko4XBEGzRs/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-12"
+  },
+  {
    "id": "gtCaIxnNxdY",
    "title": "2026年12月11日",
    "date": "2026-12-11",
@@ -252,28 +274,6 @@
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-07"
-  },
-  {
-   "id": "t7BVx3_oFzs",
-   "title": "NHKマイルカップ2023年5月7日京都大学競馬研究会様の予想にまるのっかり、ワイド2点勝負！　#nhkマイルc",
-   "date": "2023-05-07",
-   "url": "https://www.youtube.com/watch?v=t7BVx3_oFzs",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/t7BVx3_oFzs/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "x5YQe9NvQSY",
-   "title": "お願いします！2023年3月20日蒲郡ボートレース 全レースコンピューター予想にまるのっかり、三連単3点勝負！検証",
-   "date": "2023-03-21",
-   "url": "https://www.youtube.com/watch?v=x5YQe9NvQSY",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/x5YQe9NvQSY/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-07"
   }
  ],
  "booth": [
@@ -308,6 +308,6 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-12 11:55",
+ "updated": "2026-12-12 12:54",
  "kindle": []
 }
