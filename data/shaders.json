@@ -88,5 +88,14 @@
   "file": "010.glsl",
   "thumb": "shader-010.jpg",
   "date": "2026-12-12"
+ },
+ {
+  "no": 11,
+  "title": "Ink Interference",
+  "kind": "干渉縞",
+  "note": "漂う三つの波源が紙の上に描く墨と朱の干渉縞",
+  "file": "011.glsl",
+  "thumb": "shader-011.jpg",
+  "date": "2026-12-13"
  }
 ]
