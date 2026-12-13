@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "HvMG4nDTZTc",
+   "title": "2026年12月13日",
+   "date": "2026-12-13",
+   "url": "https://www.youtube.com/shorts/HvMG4nDTZTc",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/HvMG4nDTZTc/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-13"
+  },
+  {
    "id": "RRvT458Bw7Y",
    "title": "全会場36レース存分解説！軍資金99,300円からの巻き返し、勝負度Sは阪神ジュベナイルフィリーズ",
    "date": "2026-12-13",
@@ -51,17 +62,6 @@
    "url": "https://www.youtube.com/shorts/aPuZeH4T5_Y",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/aPuZeH4T5_Y/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-12"
-  },
-  {
-   "id": "gko4XBEGzRs",
-   "title": "2日目は投資12,000円に対して払戻11,150円で、**−850円**。残高は**101,500円**になりました。",
-   "date": "2026-12-12",
-   "url": "https://www.youtube.com/watch?v=gko4XBEGzRs",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/gko4XBEGzRs/hqdefault.jpg",
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-12"
@@ -308,7 +308,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-13 10:38",
+ "updated": "2026-12-13 18:19",
  "kindle": [
   {
    "id": "B0HSS26T2H",
