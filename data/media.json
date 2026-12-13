@@ -1,6 +1,28 @@
 {
  "youtube": [
   {
+   "id": "RRvT458Bw7Y",
+   "title": "全会場36レース存分解説！軍資金99,300円からの巻き返し、勝負度Sは阪神ジュベナイルフィリーズ",
+   "date": "2026-12-13",
+   "url": "https://www.youtube.com/watch?v=RRvT458Bw7Y",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/RRvT458Bw7Y/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-13"
+  },
+  {
+   "id": "wSMBeTHOnMs",
+   "title": "2026年12月12日",
+   "date": "2026-12-12",
+   "url": "https://www.youtube.com/watch?v=wSMBeTHOnMs",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/wSMBeTHOnMs/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-13"
+  },
+  {
    "id": "am-8-UXyU9g",
    "title": "中京全12レース存分解説！軍資金101,500円、勝負度Sはつわぶき賞＆中日新聞杯",
    "date": "2026-12-12",
@@ -43,28 +65,6 @@
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-12"
-  },
-  {
-   "id": "gtCaIxnNxdY",
-   "title": "2026年12月11日",
-   "date": "2026-12-11",
-   "url": "https://www.youtube.com/shorts/gtCaIxnNxdY",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/gtCaIxnNxdY/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-11"
-  },
-  {
-   "id": "nru8OkUU_pg",
-   "title": "2026年12月11日",
-   "date": "2026-12-11",
-   "url": "https://www.youtube.com/shorts/nru8OkUU_pg",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/nru8OkUU_pg/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-11"
   },
   {
    "id": "1nQB-HL3y5g",
@@ -308,6 +308,21 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-12 20:32",
- "kindle": []
+ "updated": "2026-12-13 10:38",
+ "kindle": [
+  {
+   "id": "B0HSS26T2H",
+   "title": "Big Cleaning Trucks: Coloring Book for Kids Ages 2-6: 50 Bold & Easy Coloring Pages of Garbage Trucks, Street Sweepers, Construction Vehicles and More",
+   "url": "https://www.amazon.co.jp/dp/B0HSS26T2H",
+   "thumb": "https://m.media-amazon.com/images/I/71x0jRwTFdL._AC_UY218_.jpg",
+   "seen": "2026-12-13"
+  },
+  {
+   "id": "B0BKGF8FG9",
+   "title": "または",
+   "url": "https://www.amazon.co.jp/dp/B0BKGF8FG9",
+   "thumb": "",
+   "seen": "2026-12-13"
+  }
+ ]
 }
