@@ -1,6 +1,28 @@
 {
  "youtube": [
   {
+   "id": "gMZv8-kDePc",
+   "title": "新宿雨。今年はほんと雨が多くてストレス #天気",
+   "date": "2026-12-13",
+   "url": "https://www.youtube.com/shorts/gMZv8-kDePc",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/gMZv8-kDePc/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-14"
+  },
+  {
+   "id": "1p85sajwBAU",
+   "title": "2026年12月13日",
+   "date": "2026-12-13",
+   "url": "https://www.youtube.com/shorts/1p85sajwBAU",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/1p85sajwBAU/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-14"
+  },
+  {
    "id": "HvMG4nDTZTc",
    "title": "2026年12月13日",
    "date": "2026-12-13",
@@ -51,17 +73,6 @@
    "url": "https://www.youtube.com/shorts/y7rQeLwv8aQ",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/y7rQeLwv8aQ/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-12"
-  },
-  {
-   "id": "aPuZeH4T5_Y",
-   "title": "開始残高101,500円。",
-   "date": "2026-12-12",
-   "url": "https://www.youtube.com/shorts/aPuZeH4T5_Y",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/aPuZeH4T5_Y/hqdefault.jpg",
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-12"
@@ -128,17 +139,6 @@
    "url": "https://www.youtube.com/shorts/GI5h1m_TwRo",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/GI5h1m_TwRo/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-07"
-  },
-  {
-   "id": "KFnnwpFf34g",
-   "title": "新宿、曇りー #天気",
-   "date": "2026-12-02",
-   "url": "https://www.youtube.com/shorts/KFnnwpFf34g",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/KFnnwpFf34g/hqdefault.jpg",
    "channel": "tonytony",
    "handle": "tonytony-l1u",
    "seen": "2026-12-07"
@@ -308,7 +308,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-13 18:19",
+ "updated": "2026-12-14 10:25",
  "kindle": [
   {
    "id": "B0HSS26T2H",
