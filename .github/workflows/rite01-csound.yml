@@ -1,24 +1,23 @@
-name: Render RITE_01 Csound tracks
+name: Validate RITE_01 Csound tracks
 
 on:
   push:
     paths:
       - "scripts/generate_rite01.py"
+      - ".github/workflows/rite01-csound.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: rite01-csound-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  render:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,7 +26,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           python -m pip install numpy scipy soundfile cycsound
-      - name: Render with Csound, NumPy and SciPy
+      - name: Render tracks
         run: python3 scripts/generate_rite01.py
       - name: Verify audio and build site
         run: |
@@ -37,11 +36,3 @@ jobs:
           done
           python3 build.py
           test -s dist/music.html
-      - name: Commit generated audio
-        run: |
-          git config user.name "cutpress-bot"
-          git config user.email "cutpress-bot@users.noreply.github.com"
-          git add assets/audio/rite01-*.mp3
-          if git diff --cached --quiet; then echo "No audio changes"; exit 0; fi
-          git commit -m "Add rendered RITE_01 audio"
-          git push origin "HEAD:${{ github.ref_name }}"
