@@ -1,6 +1,39 @@
 {
  "youtube": [
   {
+   "id": "T3P31bKeJT4",
+   "title": "2026年YouTube流行語3選！全部わかったら天才",
+   "date": "2026-12-15",
+   "url": "https://www.youtube.com/shorts/T3P31bKeJT4",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/T3P31bKeJT4/hqdefault.jpg",
+   "channel": "tony chan",
+   "handle": "tony2love",
+   "seen": "2026-12-16"
+  },
+  {
+   "id": "VN3oT9D_7C0",
+   "title": "川崎全12レース存分解説！軍資金85,950円、準重賞11Rはマイケルマキシマス",
+   "date": "2026-12-15",
+   "url": "https://www.youtube.com/watch?v=VN3oT9D_7C0",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/VN3oT9D_7C0/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-16"
+  },
+  {
+   "id": "hzn7olu4rLc",
+   "title": "川崎11R準重賞予想 勝負度S公開",
+   "date": "2026-12-15",
+   "url": "https://www.youtube.com/shorts/hzn7olu4rLc",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/hzn7olu4rLc/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-16"
+  },
+  {
    "id": "p-3M8Uqtgyc",
    "title": "12月15日（火）東京の天気｜くもりのち晴れ 最高10℃ 傘いらず #Shorts",
    "date": "2026-12-14",
@@ -76,28 +109,6 @@
    "channel": "tonytony",
    "handle": "tonytony-l1u",
    "seen": "2026-12-14"
-  },
-  {
-   "id": "1p85sajwBAU",
-   "title": "軍資金99,300円→90,650円、阪神は勝ったが中山で沈んだ4日目 #shorts",
-   "date": "2026-12-13",
-   "url": "https://www.youtube.com/shorts/1p85sajwBAU",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/1p85sajwBAU/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-14"
-  },
-  {
-   "id": "HvMG4nDTZTc",
-   "title": "阪神JF 勝負度Sはプルヴィナ、WIN5本命5頭も発表",
-   "date": "2026-12-13",
-   "url": "https://www.youtube.com/shorts/HvMG4nDTZTc",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/HvMG4nDTZTc/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-13"
   },
   {
    "id": "1nQB-HL3y5g",
@@ -232,17 +243,6 @@
    "seen": "2026-12-09"
   },
   {
-   "id": "7lzCbQ0tu9I",
-   "title": "【battle】ア○デバランVS戸○呂弟【対結 #aiパロディ #aiバトル",
-   "date": "2026-02-04",
-   "url": "https://www.youtube.com/shorts/7lzCbQ0tu9I",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/7lzCbQ0tu9I/hqdefault.jpg",
-   "channel": "tony chan",
-   "handle": "tony2love",
-   "seen": "2026-12-09"
-  },
-  {
    "id": "gq3G9dz09Wo",
    "title": "ジューシーフレンズ第四弾#ジューシーフレンズ",
    "date": "2025-10-12",
@@ -308,7 +308,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-15 16:12",
+ "updated": "2026-12-16 00:47",
  "kindle": [
   {
    "id": "B0HSS26T2H",
