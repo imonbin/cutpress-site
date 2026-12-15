@@ -97,5 +97,14 @@
   "file": "011.glsl",
   "thumb": "shader-011.jpg",
   "date": "2026-12-13"
+ },
+ {
+  "no": 12,
+  "title": "Riso Swell",
+  "kind": "ドット・ハーフトーン",
+  "note": "墨と朱の二版刷りの網点が、うねりに合わせて膨らみ縮む",
+  "file": "012.glsl",
+  "thumb": "shader-012.jpg",
+  "date": "2026-12-15"
  }
 ]
