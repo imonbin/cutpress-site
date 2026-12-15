@@ -14,22 +14,27 @@
    "date": "2026-12-14",
    "kind": "design",
    "no": 26
+  },
+  {
+   "date": "2026-12-15",
+   "kind": "anim",
+   "no": 12
   }
  ],
  "today": {
-  "date": "2026-12-14",
-  "kind": "design",
-  "no": 26,
-  "title": "倒れていく柱",
-  "file": "promo-20261214.mp4",
+  "date": "2026-12-15",
+  "kind": "anim",
+  "no": 12,
+  "title": "ヘラで空気をぬく",
+  "file": "promo-20261215.mp4",
   "captions": {
-   "threads": "今日のTシャツ案「倒れていく柱」\n\n同じ大きさの5本の長方形が、左から少しずつ傾いて倒れていくように並んでいます。抜きのない長方形を5枚切って並べて貼るだけなので作りやすい…\n\nこのデザインで、カッティングシートのTシャツを作れます。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：FRACTAL MEMORY（Strudel で作曲）\n※AIを使って制作しています",
-   "instagram": "今日のTシャツ案「倒れていく柱」\n\n同じ大きさの5本の長方形が、左から少しずつ傾いて倒れていくように並んでいます。抜きのない長方形を5枚切って並べて貼るだけなので作りやすい案です。\n\nこのデザインで、カッティングシートのTシャツを作れます。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：FRACTAL MEMORY（Strudel で作曲）\n※AIを使って制作しています\n\n#オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
-   "x": "今日のTシャツ案「倒れていく柱」\n同じ大きさの5本の長方形が、左から少しずつ傾いて倒れていくように並んでいます。抜きのない長方形を…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
-   "tiktok": "今日のTシャツ案「倒れていく柱」　同じ大きさの5本の長方形が、左から少しずつ傾いて倒れていくように並んでいます。抜きのない長方形を5枚切って並べて貼るだけなので作りやすい…　サイトはプロフィールから #オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
+   "threads": "今日のアニメーション「ヘラで空気をぬく」\n\nシートの下に残った小さな空気の粒を、ヘラがゆっくり押し出していきます。最後は平らになったシートに、光がすっと通ります。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：GLOW v2（アーカイブ）（Strudel で作曲）",
+   "instagram": "今日のアニメーション「ヘラで空気をぬく」\n\nシートの下に残った小さな空気の粒を、ヘラがゆっくり押し出していきます。最後は平らになったシートに、光がすっと通ります。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：GLOW v2（アーカイブ）（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「ヘラで空気をぬく」\nシートの下に残った小さな空気の粒を、ヘラがゆっくり押し出していきます。最後は平らになったシートに…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「ヘラで空気をぬく」　シートの下に残った小さな空気の粒を、ヘラがゆっくり押し出していきます。最後は平らになったシートに、光がすっと通ります。　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": true,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261214.mp4"
+   "ai": false,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261215.mp4"
   },
   "posted": {}
  }
