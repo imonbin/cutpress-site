@@ -118,5 +118,15 @@
   "video": "anim-012.mp4",
   "poster": "anim-012.jpg",
   "poster_frame": 82
+ },
+ {
+  "no": 13,
+  "date": "2026-12-15",
+  "title": "折って切って広げる",
+  "comp": "FoldCut",
+  "note": "丸いシートを扇のように折りたたみ、刃で小さな形を切りぬきます。広げると、折り目をはさんで形がつながり、レースのような模様になります。",
+  "video": "anim-013.mp4",
+  "poster": "anim-013.jpg",
+  "poster_frame": 182
  }
 ]
