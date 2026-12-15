@@ -1050,23 +1050,50 @@ def fill_tokens(text, arts):
 SITE = "https://cutpress.net"
 
 
+def pretty(rel):
+    """ファイルの場所 → 公開URLの道（.html を付けない。index.html はフォルダの道）"""
+    if rel == "index.html":
+        return ""
+    if rel.endswith("/index.html"):
+        return rel[: -len("index.html")]
+    return rel[:-5] if rel.endswith(".html") else rel
+
+
+_HREF = re.compile(r'(href|action)="(?!https?:|//|#|mailto:|tel:|data:|javascript:)([^"#?]*?)\.html((?:[#?][^"]*)?)"')
+
+
+def _fix_links(html):
+    def rep(m):
+        path = m.group(2)
+        if path == "index" or path.endswith("/index"):
+            path = path[:-5] or "./"
+        return f'{m.group(1)}="{path}{m.group(3)}"'
+    return _HREF.sub(rep, html)
+
+
 def seo_files():
-    """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る"""
+    """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る。
+    Cloudflare は /xxx.html を /xxx へ転送するので、URL は .html なしにそろえる（Google の「リダイレクトあり」「正規ページ違い」対策）"""
     urls = []
-    for f in sorted(list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html"))):
+    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html"))
+    for f in sorted(files):
         rel = f.relative_to(DIST).as_posix()
         html = f.read_text(encoding="utf-8")
-        if 'http-equiv="refresh"' in html or 'name="robots" content="noindex' in html:
-            continue
-        loc = SITE + "/" + ("" if rel == "index.html" else rel)
-        if 'rel="canonical"' not in html:
+        html = _fix_links(html)
+        loc = SITE + "/" + pretty(rel)
+        stub = 'http-equiv="refresh"' in html or 'name="robots" content="noindex' in html
+        html = re.sub(r'<link rel="canonical"[^>]*>\n?', "", html)
+        html = re.sub(r'<meta property="og:url"[^>]*>\n?', "", html)
+        if not stub:
             html = html.replace("</head>", f'<link rel="canonical" href="{loc}">\n<meta property="og:url" content="{loc}">\n</head>', 1)
-            f.write_text(html, encoding="utf-8")
+        f.write_text(html, encoding="utf-8")
+        if stub:
+            continue
         pri = "1.0" if rel == "index.html" else "0.8" if "/" not in rel else "0.6"
         urls.append(f"<url><loc>{loc}</loc><lastmod>{TODAY:%Y-%m-%d}</lastmod><priority>{pri}</priority></url>")
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "\n".join(urls) + "\n</urlset>\n", encoding="utf-8")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /img/\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
 def build():

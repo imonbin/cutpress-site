@@ -44,6 +44,14 @@ export default {
     if (/(^|\.)cuttpress\.net$/.test(url.hostname)) {
       return Response.redirect("https://cutpress.net" + url.pathname + url.search, 301);
     }
+    // 古い「.html 付き」のURLは、.html なしのURLへ恒久的に転送する（検索エンジン向け）
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname.endsWith(".html")) {
+      let p = url.pathname.slice(0, -5);
+      if (p === "/index" || p.endsWith("/index")) p = p.slice(0, -5);
+      if (p === "/journal") p = "/journal/";
+      return Response.redirect("https://" + url.host + p + url.search, 301);
+    }
+    if (url.pathname === "/journal") return Response.redirect("https://" + url.host + "/journal/" + url.search, 301);
     return env.ASSETS.fetch(request);
   },
 };
