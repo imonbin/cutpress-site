@@ -1,5 +1,35 @@
 [
  {
+  "title": "PHASE LOCK",
+  "slug": "rite01-phase-lock",
+  "bpm": "126 BPM",
+  "note": "Electro-techno / F minor。シンコペーションするFMベースと硬いキック。Python（NumPy）でパターン生成、Csoundで合成、SciPyでEQ処理。",
+  "date": "2026-12-15",
+  "code": "strudel/rite01-phase-lock.js",
+  "seconds": 122,
+  "audio": "rite01-phase-lock.mp3"
+ },
+ {
+  "title": "BLACK ICE PROTOCOL",
+  "slug": "rite01-black-ice",
+  "bpm": "123 BPM",
+  "note": "Electro / D minor。跳ねるベース、ブロークンなキック、冷たいコード進行。Python（NumPy）でパターン生成、Csoundで合成、SciPyでEQ処理。",
+  "date": "2026-12-15",
+  "code": "strudel/rite01-black-ice.js",
+  "seconds": 125,
+  "audio": "rite01-black-ice.mp3"
+ },
+ {
+  "title": "AFTERIMAGE ENGINE",
+  "slug": "rite01-afterimage",
+  "bpm": "130 BPM",
+  "note": "Intelligent techno / A minor。ポリリズムと空間系パッド、ブレイクから再構築する展開。Python（NumPy）で生成、Csoundで合成、SciPyでEQ処理。",
+  "date": "2026-12-15",
+  "code": "strudel/rite01-afterimage.js",
+  "seconds": 118,
+  "audio": "rite01-afterimage.mp3"
+ },
+ {
   "title": "NULL VECTOR",
   "slug": "null-vector",
   "bpm": "128 BPM",
