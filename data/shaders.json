@@ -106,5 +106,14 @@
   "file": "012.glsl",
   "thumb": "shader-012.jpg",
   "date": "2026-12-15"
+ },
+ {
+  "no": 13,
+  "title": "Slow Contours",
+  "kind": "等高線",
+  "note": "生成りの紙の上で、墨の等高線と朱の一本がゆっくり形を変える地図",
+  "file": "013.glsl",
+  "thumb": "shader-013.jpg",
+  "date": "2026-12-16"
  }
 ]
