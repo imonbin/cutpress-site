@@ -13,6 +13,7 @@ import { ShapeMorph } from "./ShapeMorph";
 import { SqueegeeBubbles } from "./SqueegeeBubbles";
 import { FoldCut } from "./FoldCut";
 import { RollOut } from "./RollOut";
+import { HangerRack } from "./HangerRack";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -29,4 +30,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SqueegeeBubbles", component: SqueegeeBubbles },
   { id: "FoldCut", component: FoldCut, frames: 210 },
   { id: "RollOut", component: RollOut, frames: 210 },
+  { id: "HangerRack", component: HangerRack, frames: 210 },
 ];

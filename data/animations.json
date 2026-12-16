@@ -138,5 +138,15 @@
   "video": "anim-014.mp4",
   "poster": "anim-014.jpg",
   "poster_frame": 128
+ },
+ {
+  "no": 15,
+  "date": "2026-12-17",
+  "title": "ハンガーラック",
+  "comp": "HangerRack",
+  "note": "できあがったTシャツが、ハンガーにかかって横に流れていきます。止まるたびにふわりとゆれて、最後はロゴ入りの一枚が真ん中に来ます。",
+  "video": "anim-015.mp4",
+  "poster": "anim-015.jpg",
+  "poster_frame": 186
  }
 ]
