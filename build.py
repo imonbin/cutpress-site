@@ -1096,6 +1096,79 @@ def seo_files():
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /img/\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
+
+def ticker_html(days=7, limit=24):
+    """トップのバナー下に流す「更新情報」。毎日増えるデータから、最近の更新を新しい順に集める。"""
+    from datetime import timedelta
+    since = (TODAY - timedelta(days=days)).isoformat()
+    today = TODAY.isoformat()
+    items = []  # (date, 並び順, 区分, 本文, リンク)
+
+    def add(date, order, tag, text, href):
+        d = (date or "")[:10]
+        if d and since <= d <= today and text:
+            items.append((d, order, tag, text, href))
+
+    def lst(name):
+        try:
+            v = _load(name)
+        except Exception:
+            return []
+        return v if isinstance(v, list) else []
+
+    for a in lst("art.json"):
+        add(a.get("date"), 1, "ギャラリー", f"AIアート「{a.get('title', '')}」を追加", "/gallery")
+    for d in lst("designs.json"):
+        if not d.get("archived"):
+            add(d.get("date"), 2, "ギャラリー", f"Tシャツ案「{d.get('title', '')}」を追加", "/designs")
+    for a in lst("animations.json"):
+        add(a.get("date"), 3, "ギャラリー", f"アニメーション「{a.get('title', '')}」を追加", "/animations")
+    for x in lst("shaders.json"):
+        add(x.get("date"), 4, "ギャラリー", f"シェーダー「{x.get('title', '')}」を追加", "/shaders")
+    for b in lst("banners.json"):
+        add(b.get("date"), 5, "トップ", f"今日のバナー（No.{b.get('no')}）を公開", "/")
+    for m in lst("strudel.json"):
+        add(m.get("date"), 6, "音楽", f"新曲「{m.get('title', '')}」を公開", "/music")
+    for g in lst("games.json"):
+        add(g.get("date"), 7, "Dust Studio", f"ゲーム「{g.get('title', '')}」を公開", "/games")
+    try:
+        media = _load("media.json")
+    except Exception:
+        media = {}
+    for y in media.get("youtube", []) if isinstance(media, dict) else []:
+        add(y.get("date"), 8, "Dust Studio", f"{y.get('channel', 'YouTube')}：{y.get('title', '')}", "/duststudio#new")
+    for b in media.get("booth", []) if isinstance(media, dict) else []:
+        add(b.get("date"), 9, "Dust Studio", f"BOOTHに新商品「{b.get('title', '')}」", "/duststudio#new")
+    try:
+        ev = _load("events.json")
+        add((ev.get("updated") or "")[:10], 10, "イベント", "fourth floor II などのイベント日程を更新", "/events")
+    except Exception:
+        pass
+    for a in load_articles():
+        add(str(a.get("date", "")), 0, "ブログ", f"記事「{a.get('title', '')}」を公開", f"/journal/{a['slug']}")
+
+    items.sort(key=lambda t: (t[0], -t[1]), reverse=True)
+    items = items[:limit]
+    if not items:
+        return ""
+    n_today = sum(1 for t in items if t[0] == today)
+    head = f"今日 {n_today}件 更新" if n_today else "毎日更新中"
+
+    def one(t):
+        d, _, tag, text, href = t
+        label = "今日" if d == today else f"{int(d[5:7])}/{int(d[8:10])}"
+        cls = " is-ds" if tag == "Dust Studio" else ""
+        text = text if len(text) <= 48 else text[:47] + "…"
+        return (f'<a class="tk-item" href="{esc(href)}"><span class="tk-date">{label}</span>'
+                f'<span class="tk-tag{cls}">{esc(tag)}</span>{esc(text)}</a>')
+
+    row = "".join(one(t) for t in items)
+    # 同じ並びを2回つなげて、右から左へ切れ目なく流す（2つ目は読み上げない）
+    secs = max(30, len(items) * 6)
+    return (f'<section class="ticker" aria-label="更新情報"><p class="tk-head"><span class="tk-dot"></span>毎日更新<b>{head}</b></p>'
+            f'<div class="tk-view"><div class="tk-track" style="--tk-dur:{secs}s"><div class="tk-row">{row}</div>'
+            f'<div class="tk-row" aria-hidden="true">{row.replace("<a ", "<a tabindex=\"-1\" ")}</div></div></div></section>')
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -1124,6 +1197,7 @@ def build():
     banners.sort(key=lambda b: b["no"], reverse=True)
     top = top.replace("<!--BANNER_FIRST-->", banners[0]["image"] if banners else "hero.jpg")
     top = top.replace("<!--BANNERS_JSON-->", json.dumps([{"image": b["image"]} for b in banners]))
+    top = top.replace("<!--TICKER-->", ticker_html())
     top = top.replace("<!--UPDATED-->", f"{TODAY:%Y.%m.%d} 更新")
     (DIST / "index.html").write_text(top, encoding="utf-8")
 
