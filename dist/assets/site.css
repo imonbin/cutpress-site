@@ -381,3 +381,15 @@ a.row:hover .row-main strong{text-decoration:underline}
 
 /* 背景のうすい模様（site.js が毎日入れかえる） */
 body.has-bg{background-color:#F5F3ED;background-repeat:repeat;background-attachment:fixed}
+
+/* Duststudio：毎回かわるトップ画像と活動の一覧 */
+.hero-split>.ds-hero{flex:1 1 380px;min-width:0;margin:0;position:relative}
+.ds-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block;background:#E4E0D6}
+.ds-hero figcaption{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:3px;background:rgba(23,24,25,.78);color:#F5F3ED;font-size:13px;font-weight:700}
+.act-title{margin:0 0 16px}
+.act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.act{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid #D9D5CA;border-radius:6px;background:#FBFAF6;text-decoration:none;color:#171819;min-height:44px}
+.act b{font-size:15px}.act span{font-size:13px;color:#55524B}
+a.act:hover{border-color:#171819}
+.act.is-soon{opacity:.6;border-style:dashed}
+@media (max-width:640px){.act-grid{grid-template-columns:1fr 1fr}.act{padding:12px}}

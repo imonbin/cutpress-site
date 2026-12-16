@@ -31,6 +31,35 @@
 .hero-cta{text-decoration:none;display:inline-flex;align-items:center;min-height:56px;padding:0 32px;background:#B4472A;color:#fff;border-radius:4px;font-size:17px;font-weight:700}
 .hero-sub{color:#F5F3ED;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
 .hero-credit{position:absolute;right:clamp(12px,3vw,32px);bottom:12px;margin:0;font-size:12px;color:#D9D5CA}
+.ticker{display:flex;align-items:stretch;background:#171819;color:#F5F3ED;border-top:1px solid #2B2C2E;font-size:14px;line-height:1}
+.tk-head{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:0 16px;background:#B4472A;font-weight:700;white-space:nowrap;font-size:13px}
+.tk-head b{font-weight:700;padding-left:8px;border-left:1px solid rgba(255,255,255,.5)}
+.tk-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:tk-blink 1.6s ease-in-out infinite}
+.tk-view{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tk-track{display:flex;width:max-content;animation:tk-run var(--tk-dur,60s) linear infinite}
+.ticker:hover .tk-track,.ticker:focus-within .tk-track{animation-play-state:paused}
+.tk-row{display:flex}
+.tk-item{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 28px 0 0;margin-left:28px;color:#F5F3ED;text-decoration:none;white-space:nowrap;border-right:1px solid #3A3B3D}
+.tk-item:hover{color:#fff;text-decoration:underline}
+.tk-date{font-variant-numeric:tabular-nums;color:#E8A08B;font-weight:700}
+.tk-tag{font-size:11px;padding:3px 7px;border-radius:3px;background:#3A3B3D;color:#F5F3ED;font-weight:700;letter-spacing:.04em}
+.tk-tag.is-ds{background:#2F6F8F}
+@keyframes tk-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tk-blink{50%{opacity:.25}}
+@media (max-width:640px){.tk-head{padding:0 10px;font-size:12px}.tk-head b{display:none}.ticker{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.tk-track{animation:none}.tk-view{overflow-x:auto}.tk-row[aria-hidden]{display:none}.tk-dot{animation:none}}
+.side-works{background:#EDEAE1;border-top:1px solid #D9D5CA}
+.side-in{max-width:1200px;margin:0 auto;padding:clamp(40px,5vw,72px) clamp(20px,5vw,64px)}
+.side-eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;color:#B4472A}
+.side-works h2{margin:0 0 20px;font-size:clamp(22px,2.4vw,30px)}
+.side-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.side-card{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:6px;background:#171819;color:#F5F3ED;text-decoration:none;min-height:150px}
+.side-card.is-game{background:#2F3A6B}
+.side-card b{font-size:24px}
+.side-card span{font-size:14px;color:#D9D5CA}
+.side-card .side-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:#E8A08B}
+.side-card .side-go{margin-top:auto;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.side-card:hover{color:#fff;filter:brightness(1.12)}
 .badge-ai{display:inline-block;padding:2px 8px;border-radius:3px;background:#B4472A;color:#F5F3ED;font-size:12px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
 .design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:40px 28px}
 .design-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block;margin:0 0 12px}
@@ -42,7 +71,7 @@ h1,h2{text-wrap:balance}
 a{color:#171819;text-underline-offset:4px}
 a:hover{color:#55524B}
 </style>
-<link rel="stylesheet" href="assets/gallery.css?v=20261216183827">
+<link rel="stylesheet" href="assets/gallery.css?v=20261216210719">
 <link rel="canonical" href="https://cutpress.net/">
 <meta property="og:url" content="https://cutpress.net/">
 </head>
@@ -64,6 +93,7 @@ a:hover{color:#55524B}
 <a href="order" style="text-decoration: none">作り方</a>
 <a href="music" style="text-decoration: none">音楽</a>
 <a href="journal/" style="text-decoration: none">ブログ</a>
+<a href="duststudio" style="text-decoration: none">ほかの活動</a>
 <a href="contact" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid #171819; border-radius: 4px; font-weight: 500">制作を相談する</a>
 </nav>
 </div>
@@ -86,6 +116,8 @@ a:hover{color:#55524B}
 <p class="hero-credit"><span class="badge-ai">AIで生成</span> 今日のバナー</p>
 </section>
 
+<section class="ticker" aria-label="更新情報"><p class="tk-head"><span class="tk-dot"></span>毎日更新<b>今日 7件 更新</b></p><div class="tk-view"><div class="tk-track" style="--tk-dur:144s"><div class="tk-row"><a class="tk-item" href="/gallery"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>AIアート「屋上の物干し」を追加</a><a class="tk-item" href="/designs"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>Tシャツ案「ほどける三角」を追加</a><a class="tk-item" href="/animations"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>アニメーション「ロールを転がす」を追加</a><a class="tk-item" href="/shaders"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>シェーダー「Slow Contours」を追加</a><a class="tk-item" href="/"><span class="tk-date">今日</span><span class="tk-tag">トップ</span>今日のバナー（No.13）を公開</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">今日</span><span class="tk-tag is-ds">Dust Studio</span>tonytony：12月16日（水）東京の天気｜一日くもり 最高10℃ 傘いらず #Shorts</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">今日</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：全日本2歳優駿 重賞予想 勝負度S</a><a class="tk-item" href="/gallery"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>AIアート「障子の冬木立」を追加</a><a class="tk-item" href="/designs"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>Tシャツ案「めくれた正方形」を追加</a><a class="tk-item" href="/animations"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>アニメーション「折って切って広げる」を追加</a><a class="tk-item" href="/shaders"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>シェーダー「Riso Swell」を追加</a><a class="tk-item" href="/"><span class="tk-date">12/15</span><span class="tk-tag">トップ</span>今日のバナー（No.12）を公開</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>tony chan：2026年YouTube流行語3選！全部わかったら天才</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎6日目、軍資金は81,750円に #shorts</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎全12レース存分解説！軍資金85,950円、準重賞11Rはマイケルマキ…</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎11R準重賞予想 勝負度S公開</a><a class="tk-item" href="/events"><span class="tk-date">12/15</span><span class="tk-tag">イベント</span>fourth floor II などのイベント日程を更新</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>tonytony：12月15日（火）東京の天気｜くもりのち晴れ 最高10℃ 傘いらず #Sho…</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>tony chan：AIの使い方、まだ仕事だけ？遊びに使うと最高すぎた😂【AIでできるおもしろ…</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：軍資金90,650円→85,950円、雨の川崎で前半3連敗した5日目 #s…</a><a class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎11R特別 勝負度Sはファリードゥーン！</a><a class="tk-item" href="/journal/2026-12-13-kirie-technique"><span class="tk-date">12/13</span><span class="tk-tag">ブログ</span>記事「切り絵の技法から考える、カッティングのデザイン」を公開</a><a class="tk-item" href="/gallery"><span class="tk-date">12/13</span><span class="tk-tag">ギャラリー</span>AIアート「截金の霜」を追加</a><a class="tk-item" href="/designs"><span class="tk-date">12/13</span><span class="tk-tag">ギャラリー</span>Tシャツ案「浮かんだ欠片」を追加</a></div><div class="tk-row" aria-hidden="true"><a tabindex="-1" class="tk-item" href="/gallery"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>AIアート「屋上の物干し」を追加</a><a tabindex="-1" class="tk-item" href="/designs"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>Tシャツ案「ほどける三角」を追加</a><a tabindex="-1" class="tk-item" href="/animations"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>アニメーション「ロールを転がす」を追加</a><a tabindex="-1" class="tk-item" href="/shaders"><span class="tk-date">今日</span><span class="tk-tag">ギャラリー</span>シェーダー「Slow Contours」を追加</a><a tabindex="-1" class="tk-item" href="/"><span class="tk-date">今日</span><span class="tk-tag">トップ</span>今日のバナー（No.13）を公開</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">今日</span><span class="tk-tag is-ds">Dust Studio</span>tonytony：12月16日（水）東京の天気｜一日くもり 最高10℃ 傘いらず #Shorts</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">今日</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：全日本2歳優駿 重賞予想 勝負度S</a><a tabindex="-1" class="tk-item" href="/gallery"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>AIアート「障子の冬木立」を追加</a><a tabindex="-1" class="tk-item" href="/designs"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>Tシャツ案「めくれた正方形」を追加</a><a tabindex="-1" class="tk-item" href="/animations"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>アニメーション「折って切って広げる」を追加</a><a tabindex="-1" class="tk-item" href="/shaders"><span class="tk-date">12/15</span><span class="tk-tag">ギャラリー</span>シェーダー「Riso Swell」を追加</a><a tabindex="-1" class="tk-item" href="/"><span class="tk-date">12/15</span><span class="tk-tag">トップ</span>今日のバナー（No.12）を公開</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>tony chan：2026年YouTube流行語3選！全部わかったら天才</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎6日目、軍資金は81,750円に #shorts</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎全12レース存分解説！軍資金85,950円、準重賞11Rはマイケルマキ…</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/15</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎11R準重賞予想 勝負度S公開</a><a tabindex="-1" class="tk-item" href="/events"><span class="tk-date">12/15</span><span class="tk-tag">イベント</span>fourth floor II などのイベント日程を更新</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>tonytony：12月15日（火）東京の天気｜くもりのち晴れ 最高10℃ 傘いらず #Sho…</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>tony chan：AIの使い方、まだ仕事だけ？遊びに使うと最高すぎた😂【AIでできるおもしろ…</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：軍資金90,650円→85,950円、雨の川崎で前半3連敗した5日目 #s…</a><a tabindex="-1" class="tk-item" href="/duststudio#new"><span class="tk-date">12/14</span><span class="tk-tag is-ds">Dust Studio</span>ヨシコフちゃんねる：川崎11R特別 勝負度Sはファリードゥーン！</a><a tabindex="-1" class="tk-item" href="/journal/2026-12-13-kirie-technique"><span class="tk-date">12/13</span><span class="tk-tag">ブログ</span>記事「切り絵の技法から考える、カッティングのデザイン」を公開</a><a tabindex="-1" class="tk-item" href="/gallery"><span class="tk-date">12/13</span><span class="tk-tag">ギャラリー</span>AIアート「截金の霜」を追加</a><a tabindex="-1" class="tk-item" href="/designs"><span class="tk-date">12/13</span><span class="tk-tag">ギャラリー</span>Tシャツ案「浮かんだ欠片」を追加</a></div></div></div></section>
+
 <section aria-label="カットプレスについて" style="max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(20px, 5vw, 64px)">
 <p style="margin: 0 0 12px; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.7; font-weight: 700">デザインが決まっていなくても大丈夫。<br>枚数と用途だけで、制作の相談ができます。</p>
 <p style="margin: 0 0 24px; color: #55524B; max-width: 34em">好きな音楽、仲間との時間、ふと浮かんだアイデア。カットプレスは、それを着られる形にする小さな工房です。</p>
@@ -100,6 +132,17 @@ a:hover{color:#55524B}
   img.src = "assets/img/" + pick.image; img.alt = "";
 })();
 </script>
+
+<section aria-labelledby="side-title" class="side-works">
+<div class="side-in">
+<p class="side-eyebrow">SIDE WORKS</p>
+<h2 id="side-title">Tシャツのほかに、つくっているもの</h2>
+<div class="side-grid">
+<a class="side-card" href="duststudio"><span class="side-label">STUDIO</span><b>Duststudio</b><span>本・LINEスタンプ・音楽・ゲーム・iPhoneアプリなど、オーナーのもうひとつの制作</span><span class="side-go">ほかの活動を見る →</span></a>
+<a class="side-card is-game" href="games"><span class="side-label">GAMES</span><b>ゲーム</b><span>ブラウザですぐ遊べる、Duststudio のミニゲーム</span><span class="side-go">ゲームで遊ぶ →</span></a>
+</div>
+</div>
+</section>
 
 <section aria-label="できること" style="border-top: 1px solid #D9D5CA; border-bottom: 1px solid #D9D5CA">
 <div style="max-width: 1200px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px">
@@ -314,6 +357,8 @@ a:hover{color:#55524B}
 <a href="event-ideas" style="color: #D9D5CA; text-decoration: none">イベント企画</a>
 <a href="music" style="color: #D9D5CA; text-decoration: none">音楽</a>
 <a href="ai" style="color: #D9D5CA; text-decoration: none">AIとデザイン</a>
+<a href="duststudio" style="color: #D9D5CA; text-decoration: none">ほかの活動（Duststudio）</a>
+<a href="games" style="color: #D9D5CA; text-decoration: none">ゲーム</a>
 </nav>
 <nav aria-label="カットプレスについて" style="display: flex; flex-direction: column; gap: 10px">
 <p style="margin: 0 0 4px; font-weight: 700; color: #F5F3ED">カットプレスについて</p>
@@ -337,6 +382,6 @@ a:hover{color:#55524B}
 </footer>
 
 </div>
-<script src="assets/gallery.js?v=20261216183827"></script>
+<script src="assets/gallery.js?v=20261216210719"></script>
 </body>
 </html>
