@@ -14,6 +14,7 @@ import { SqueegeeBubbles } from "./SqueegeeBubbles";
 import { FoldCut } from "./FoldCut";
 import { RollOut } from "./RollOut";
 import { HangerRack } from "./HangerRack";
+import { TwoAxisCut } from "./TwoAxisCut";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -31,4 +32,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "FoldCut", component: FoldCut, frames: 210 },
   { id: "RollOut", component: RollOut, frames: 210 },
   { id: "HangerRack", component: HangerRack, frames: 210 },
+  { id: "TwoAxisCut", component: TwoAxisCut, frames: 240 },
 ];
