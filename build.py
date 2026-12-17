@@ -889,13 +889,23 @@ def media_new_html():
 
 def python_music_html():
     tracks = [
+        ("DEEP RELAY", "124 BPM", "Deep Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/03d23c61-6fb9-4fe1-b768-811e560aa3d6.mp3"),
+        ("GHOST SOCKET", "126 BPM", "Minimal Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/4793b78e-95d4-4cb3-9c49-16d67c027183.mp3"),
+        ("DUB MATRIX", "122 BPM", "Dub Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/df5404a5-a38a-4e31-a5bb-0974c9ea496d.mp3"),
+        ("MOTION INDEX", "128 BPM", "Tech House / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/df3b7bb8-2d11-4f8f-9f99-65681b65fae9.mp3"),
+        ("SUBLEVEL", "130 BPM", "Underground Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/126a7912-a243-4d4f-b5c3-69d6608a1a28.mp3"),
+        ("AFTER HOURS", "125 BPM", "Deep Minimal / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/bcacb37c-f5f6-4111-a753-f4805ae068e9.mp3"),
+        ("PHASE LOCK", "136 BPM", "Electro Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/2dccfd95-842f-4c08-b4d0-4e49fc1c5dd2.mp3"),
+        ("CHROME RITUAL", "142 BPM", "Industrial Techno / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/89453869-69d2-42c9-8d76-12877fbdcd57.mp3"),
+        ("BODY SIGNAL", "150 BPM", "Hardgroove / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/d936c40c-75d3-4569-9ef8-51f6f02fe8a5.mp3"),
+        ("FRACTAL ROOM", "134 BPM", "Electronica / IDM / UNDERGROUND SESSIONS VOL.01", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/c9257344-5b77-41a2-928d-e34337753e2e.mp3"),
         ("NULL VECTOR", "128 BPM", "Dark Electro / IDM / 3:05", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/dac3c693-aaf1-461c-8a9a-d2c5caf1c53d.mp3"),
         ("SUBTERRANEAN SIGNAL", "Python", "Underground electronic music", "https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/78c71adc-300b-47c3-af83-a0155d0abc3a.mp3"),
     ]
     rows = []
     for title, bpm, note, url in tracks:
         rows.append(f'<div class="row strudel-track"><span class="row-key">{esc(bpm)}</span><span class="row-main"><strong>{esc(title)}</strong><span class="muted">{esc(note)}</span></span><div class="st-player"><audio controls preload="none" src="{esc(url)}"></audio></div></div>')
-    return '<h3 id="python-music">Pythonで作った曲</h3><p class="muted">デジタル音声合成によるオリジナル作品。制作ソースは確認後に掲載します。</p><div class="rows">' + "".join(rows) + '</div>'
+    return '<h3 id="python-music">Pythonで作った曲</h3><p class="muted">デジタル音声合成によるオリジナル作品。UNDERGROUND SESSIONS VOL.01（10曲）の <a href="https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/7a865d6a-6943-466a-9d2e-e51f006a2a02.py" target="_blank" rel="noopener">Python制作コード</a> を公開。</p><div class="rows">' + "".join(rows) + '</div>'
 
 
 def strudel_html():
