@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "vn9TUgdRsdU",
+   "title": "12月17日（木）東京の天気｜朝から雨☔ 最高8℃ 傘を忘れずに #Shorts",
+   "date": "2026-12-16",
+   "url": "https://www.youtube.com/shorts/vn9TUgdRsdU",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/vn9TUgdRsdU/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-17"
+  },
+  {
    "id": "RUNnxaZTcFg",
    "title": "12月16日（水）東京の天気｜一日くもり 最高10℃ 傘いらず #Shorts",
    "date": "2026-12-16",
@@ -10,6 +21,17 @@
    "channel": "tonytony",
    "handle": "tonytony-l1u",
    "seen": "2026-12-16"
+  },
+  {
+   "id": "ogP2ngDJM4s",
+   "title": "スクイーズが大人気のワケ3選！大人もハマる理由がすごい",
+   "date": "2026-12-16",
+   "url": "https://www.youtube.com/shorts/ogP2ngDJM4s",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/ogP2ngDJM4s/hqdefault.jpg",
+   "channel": "tony chan",
+   "handle": "tony2love",
+   "seen": "2026-12-17"
   },
   {
    "id": "X9Zx5y3ia2I",
@@ -177,17 +199,6 @@
    "seen": "2026-12-10"
   },
   {
-   "id": "pePkV3Ev8ro",
-   "title": "原宿雨 #天気",
-   "date": "2026-12-08",
-   "url": "https://www.youtube.com/shorts/pePkV3Ev8ro",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/pePkV3Ev8ro/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-09"
-  },
-  {
    "id": "PXfa4Rg-1cM",
    "title": "マーチンゲール法系：「倍プッシュはいつか必ず首を絞める。」",
    "date": "2026-11-26",
@@ -249,17 +260,6 @@
    "url": "https://www.youtube.com/shorts/UGlRwkY1XXY",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/UGlRwkY1XXY/hqdefault.jpg",
-   "channel": "tony chan",
-   "handle": "tony2love",
-   "seen": "2026-12-09"
-  },
-  {
-   "id": "T-Y1Xd04VHk",
-   "title": "UFOキャッチャー #aiパロディ",
-   "date": "2026-02-06",
-   "url": "https://www.youtube.com/shorts/T-Y1Xd04VHk",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/T-Y1Xd04VHk/hqdefault.jpg",
    "channel": "tony chan",
    "handle": "tony2love",
    "seen": "2026-12-09"
@@ -330,7 +330,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-17 04:41",
+ "updated": "2026-12-17 10:56",
  "kindle": [
   {
    "id": "B0HSS26T2H",
