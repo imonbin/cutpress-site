@@ -115,5 +115,14 @@
   "file": "013.glsl",
   "thumb": "shader-013.jpg",
   "date": "2026-12-16"
+ },
+ {
+  "no": 14,
+  "title": "Breathing Stripes",
+  "kind": "オプアート",
+  "note": "墨と生成りの縞が、見えない球に押されてゆっくりふくらみ、朱の一筋が波に乗る",
+  "file": "014.glsl",
+  "thumb": "shader-014.jpg",
+  "date": "2026-12-17"
  }
 ]
