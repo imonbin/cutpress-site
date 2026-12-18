@@ -15,6 +15,7 @@ import { FoldCut } from "./FoldCut";
 import { RollOut } from "./RollOut";
 import { HangerRack } from "./HangerRack";
 import { TwoAxisCut } from "./TwoAxisCut";
+import { PressSection } from "./PressSection";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -33,4 +34,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "RollOut", component: RollOut, frames: 210 },
   { id: "HangerRack", component: HangerRack, frames: 210 },
   { id: "TwoAxisCut", component: TwoAxisCut, frames: 240 },
+  { id: "PressSection", component: PressSection, frames: 240 },
 ];
