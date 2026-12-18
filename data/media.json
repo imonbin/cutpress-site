@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "IYM60iPILwM",
+   "title": "ダランベール法を1000人で試したら破産率92.8%だった",
+   "date": "2026-12-18",
+   "url": "https://www.youtube.com/watch?v=IYM60iPILwM",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/IYM60iPILwM/hqdefault.jpg",
+   "channel": "ベット法検証ラボ",
+   "handle": "ベット法検証ラボ",
+   "seen": "2026-12-19"
+  },
+  {
    "id": "PnkUkiyK4kk",
    "title": "2026年、東京は150年でいちばん雨が降った",
    "date": "2026-12-17",
@@ -341,7 +352,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-18 10:01",
+ "updated": "2026-12-19 00:58",
  "kindle": [
   {
    "id": "B0HSS26T2H",
@@ -351,11 +362,11 @@
    "seen": "2026-12-13"
   },
   {
-   "id": "B0DQKD7X3V",
-   "title": "または",
-   "url": "https://www.amazon.co.jp/dp/B0DQKD7X3V",
-   "thumb": "",
-   "seen": "2026-12-16"
+   "id": "B07D7L73R9",
+   "title": "Dust (The Richard Jury Mysteries Book 1) (English Edition)",
+   "url": "https://www.amazon.co.jp/dp/B07D7L73R9",
+   "thumb": "https://m.media-amazon.com/images/I/81-OXlsFbKL._AC_UY218_.jpg",
+   "seen": "2026-12-19"
   }
  ]
 }
