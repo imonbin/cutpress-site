@@ -34,22 +34,27 @@
    "date": "2026-12-18",
    "kind": "shader",
    "no": 14
+  },
+  {
+   "date": "2026-12-19",
+   "kind": "anim",
+   "no": 16
   }
  ],
  "today": {
-  "date": "2026-12-18",
-  "kind": "shader",
-  "no": 14,
-  "title": "Breathing Stripes",
-  "file": "promo-20261218.mp4",
+  "date": "2026-12-19",
+  "kind": "anim",
+  "no": 16,
+  "title": "たてとよこで切る",
+  "file": "promo-20261219.mp4",
   "captions": {
-   "threads": "今日のシェーダー「Breathing Stripes」\n\n墨と生成りの縞が、見えない球に押されてゆっくりふくらみ、朱の一筋が波に乗る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nhttps://cutpress.net/shaders.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：SATELLITE SOUL（Strudel で作曲）",
-   "instagram": "今日のシェーダー「Breathing Stripes」\n\n墨と生成りの縞が、見えない球に押されてゆっくりふくらみ、朱の一筋が波に乗る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：SATELLITE SOUL（Strudel で作曲）\n\n\n#シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "x": "今日のシェーダー「Breathing Stripes」\n墨と生成りの縞が、見えない球に押されてゆっくりふくらみ、朱の一筋が波に乗る\nhttps://cutpress.net/shaders.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のシェーダー「Breathing Stripes」　墨と生成りの縞が、見えない球に押されてゆっくりふくらみ、朱の一筋が波に乗る　サイトはプロフィールから #シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "link": "https://cutpress.net/shaders.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
+   "threads": "今日のアニメーション「たてとよこで切る」\n\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：SATELLITE SOUL（Strudel で作曲）",
+   "instagram": "今日のアニメーション「たてとよこで切る」\n\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：SATELLITE SOUL（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「たてとよこで切る」\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさ…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「たてとよこで切る」　カッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
    "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261218.mp4"
+   "video_url": "https://cutpress.net/assets/promo/promo-20261219.mp4"
   },
   "posted": {}
  }
