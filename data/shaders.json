@@ -124,5 +124,14 @@
   "file": "014.glsl",
   "thumb": "shader-014.jpg",
   "date": "2026-12-17"
+ },
+ {
+  "no": 15,
+  "title": "Slow Star Trails",
+  "kind": "粒子・星空",
+  "note": "北の空を巡る星の軌跡が、朱に染まる山の端の上をゆっくり回る",
+  "file": "015.glsl",
+  "thumb": "shader-015.jpg",
+  "date": "2026-12-18"
  }
 ]
