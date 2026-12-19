@@ -941,7 +941,20 @@ def media_gumroad_html():
     head = ('<h3 id="gumroad">Gumroad の音素材・プリセット</h3>'
             '<p class="muted">Shyko-ne の制作から生まれた、テクノ・IDM 向けのループやワンショット、ベースのプリセットなどを Gumroad で販売しています。</p>')
     if md.get("gumroad"):
-        return head + _shop_cards(md["gumroad"], "Gumroad") + (f'<p><a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Gumroad のショップを見る</a></p>' if url else "")
+        def tidy(x):
+            x = dict(x)
+            name, _, rest = x.get("title", "").partition(" — ")
+            x["title"] = name.strip() or x.get("title", "")
+            pr = str(x.get("price") or "")
+            m = re.match(r"USD\s*([\d.]+)", pr)
+            pr = (f"${float(m.group(1)):g}" if m else pr)
+            rest = rest.strip()
+            if len(rest) > 40:
+                rest = rest[:39] + "…"
+            x["category"] = rest
+            x["price"] = pr
+            return x
+        return head + _shop_cards([tidy(x) for x in md["gumroad"]], "Gumroad", n=12) + (f'<p><a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Gumroad のショップを見る</a></p>' if url else "")
     if url:
         return head + f'<div class="rows"><a class="row" href="{esc(url)}" target="_blank" rel="noopener"><span class="row-key">Gumroad</span><span class="row-main"><strong>Shyko-ne の Gumroad ショップ</strong><span class="muted">ループ・ワンショット・プリセット</span></span><span class="row-side">Gumroad</span></a></div>'
     return ""
