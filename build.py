@@ -930,7 +930,7 @@ def strudel_html():
                     '<span class="row-side"><span class="play-btn">▶ 聴く</span></span></a>')
         return f'<div class="row">{inner}<span class="row-side">まもなく公開</span></div>'
     rows = "".join(row(t) for t in sorted(tr, key=lambda t: t.get("date", ""), reverse=True))
-    return python_music_html() + ('<h3 id="strudel">Strudel アーカイブ</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
+    return python_music_html() + "<h3 id=\"session-extra\">SESSION EXTRA — ABLETON LIVE 11 DRUM SAMPLES</h3><p class=\"muted\">shyko-ne / Ableton Live 11 Suite × Python</p><div class=\"rows\"><div class=\"row strudel-track\"><span class=\"row-key\">132 BPM</span><span class=\"row-main\"><strong>WAREHOUSE PRESSURE</strong><span class=\"muted\">Minimal / Hypnotic Techno</span></span><div class=\"st-player\"><audio controls preload=\"none\" src=\"https://d2ol7oe51mr4n9.cloudfront.net/user_2yCQzeyfU7SUjIQUaUNY3TRLUYB/7459116f-e0f8-409d-beed-04f2afb8e2a5.mp3\"></audio></div></div></div>" + ('<h3 id="strudel">Strudel アーカイブ</h3><p class="muted">ブラウザで動く音楽ツール Strudel で、コードを書いて作った曲です。'
             '▶ を押すと、このページでそのまま聴けます。「Strudel でコードを見る」を押すと、曲のコードを Strudel で開けます。</p>'
             f'<div class="rows">{rows}</div>')
 
