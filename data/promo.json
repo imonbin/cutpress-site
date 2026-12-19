@@ -39,22 +39,27 @@
    "date": "2026-12-19",
    "kind": "anim",
    "no": 16
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "design",
+   "no": 32
   }
  ],
  "today": {
-  "date": "2026-12-19",
-  "kind": "anim",
-  "no": 16,
-  "title": "たてとよこで切る",
-  "file": "promo-20261219.mp4",
+  "date": "2026-12-20",
+  "kind": "design",
+  "no": 32,
+  "title": "風車の余白",
+  "file": "promo-20261220.mp4",
   "captions": {
-   "threads": "今日のアニメーション「たてとよこで切る」\n\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：SATELLITE SOUL（Strudel で作曲）",
-   "instagram": "今日のアニメーション「たてとよこで切る」\n\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：SATELLITE SOUL（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
-   "x": "今日のアニメーション「たてとよこで切る」\nカッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさ…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のアニメーション「たてとよこで切る」　カッティングマシンを真上から見ています。刃は左右に、シートは前後に動くだけなのに、ふたつが合わさるとハートの形が切れていきます。　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "threads": "今日のTシャツ案「風車の余白」\n\n同じ大きさの4本の長方形を風車のように回して組み、まん中に正方形の余白が生まれるようにしました。抜きのない長方形を4枚切って並べて貼るだ…\n\nこのデザインで、カッティングシートのTシャツを作れます。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：STATIC ORACLE（Strudel で作曲）\n※AIを使って制作しています",
+   "instagram": "今日のTシャツ案「風車の余白」\n\n同じ大きさの4本の長方形を風車のように回して組み、まん中に正方形の余白が生まれるようにしました。抜きのない長方形を4枚切って並べて貼るだけなので作りやすい案です。\n\nこのデザインで、カッティングシートのTシャツを作れます。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：STATIC ORACLE（Strudel で作曲）\n※AIを使って制作しています\n\n#オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
+   "x": "今日のTシャツ案「風車の余白」\n同じ大きさの4本の長方形を風車のように回して組み、まん中に正方形の余白が生まれるようにしました。…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
+   "tiktok": "今日のTシャツ案「風車の余白」　同じ大きさの4本の長方形を風車のように回して組み、まん中に正方形の余白が生まれるようにしました。抜きのない長方形を4枚切って並べて貼るだ…　サイトはプロフィールから #オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261219.mp4"
+   "ai": true,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261220.mp4"
   },
   "posted": {}
  }
