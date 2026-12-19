@@ -168,5 +168,15 @@
   "video": "anim-017.mp4",
   "poster": "anim-017.jpg",
   "poster_frame": 196
+ },
+ {
+  "no": 18,
+  "date": "2026-12-20",
+  "title": "むだなく並べる",
+  "comp": "NestingTiles",
+  "note": "四分円とその残りの角の形が、コマ撮りのような動きで飛びこみ、1枚のシートにすき間なくはまります。そろうと曲線がつながった柄になり、マスが波のようにくるりと回ります。",
+  "video": "anim-018.mp4",
+  "poster": "anim-018.jpg",
+  "poster_frame": 150
  }
 ]
