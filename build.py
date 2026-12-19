@@ -938,12 +938,12 @@ def strudel_html():
 def media_gumroad_html():
     md, L = _media(), json.loads((ROOT / "data" / "owner_links.json").read_text(encoding="utf-8"))
     url = L.get("gumroad", "")
-    head = ('<h3 id="gumroad">Ableton・Max for Live のインストゥルメント</h3>'
-            '<p class="muted">Shyko-ne の制作から生まれた、Ableton Live 用のインストゥルメントやラック、Max for Live デバイスを Gumroad で販売しています。</p>')
+    head = ('<h3 id="gumroad">Gumroad の音素材・プリセット</h3>'
+            '<p class="muted">Shyko-ne の制作から生まれた、テクノ・IDM 向けのループやワンショット、ベースのプリセットなどを Gumroad で販売しています。</p>')
     if md.get("gumroad"):
         return head + _shop_cards(md["gumroad"], "Gumroad") + (f'<p><a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Gumroad のショップを見る</a></p>' if url else "")
     if url:
-        return head + f'<div class="rows"><a class="row" href="{esc(url)}" target="_blank" rel="noopener"><span class="row-key">Gumroad</span><span class="row-main"><strong>Shyko-ne の Ableton / M4L ショップ</strong><span class="muted">インストゥルメント・ラック・Max for Live デバイス</span></span><span class="row-side">Gumroad</span></a></div>'
+        return head + f'<div class="rows"><a class="row" href="{esc(url)}" target="_blank" rel="noopener"><span class="row-key">Gumroad</span><span class="row-main"><strong>Shyko-ne の Gumroad ショップ</strong><span class="muted">ループ・ワンショット・プリセット</span></span><span class="row-side">Gumroad</span></a></div>'
     return ""
 
 
