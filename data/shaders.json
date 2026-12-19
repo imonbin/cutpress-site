@@ -133,5 +133,14 @@
   "file": "015.glsl",
   "thumb": "shader-015.jpg",
   "date": "2026-12-18"
+ },
+ {
+  "no": 16,
+  "title": "Turing Garden",
+  "kind": "反応拡散風",
+  "note": "生成りの紙の上で、墨の迷路模様が朱の斑点へとゆっくりほどけては結び直る",
+  "file": "016.glsl",
+  "thumb": "shader-016.jpg",
+  "date": "2026-12-19"
  }
 ]
