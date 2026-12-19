@@ -1,6 +1,50 @@
 {
  "youtube": [
   {
+   "id": "aSy6kGpnZtw",
+   "title": "12月19日（土）東京の天気｜くもり時々晴れ 最高14℃ 傘いらず #Shorts",
+   "date": "2026-12-18",
+   "url": "https://www.youtube.com/shorts/aSy6kGpnZtw",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/aSy6kGpnZtw/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-19"
+  },
+  {
+   "id": "L9BnaqVitSk",
+   "title": "子どもが選ぶ今年の漢字3選",
+   "date": "2026-12-18",
+   "url": "https://www.youtube.com/shorts/L9BnaqVitSk",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/L9BnaqVitSk/hqdefault.jpg",
+   "channel": "tony chan",
+   "handle": "tony2love",
+   "seen": "2026-12-19"
+  },
+  {
+   "id": "hwrADPdrXg8",
+   "title": "バラを一輪、あなたに🌹 小さな吸血鬼のメイキング #Shorts",
+   "date": "2026-12-18",
+   "url": "https://www.youtube.com/shorts/hwrADPdrXg8",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/hwrADPdrXg8/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
+   "seen": "2026-12-19"
+  },
+  {
+   "id": "OTO5XQTYuLg",
+   "title": "白紙から60秒で星の魔法少女が完成するまで✨ #イラスト #メイキング #Shorts",
+   "date": "2026-12-18",
+   "url": "https://www.youtube.com/shorts/OTO5XQTYuLg",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/OTO5XQTYuLg/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
+   "seen": "2026-12-19"
+  },
+  {
    "id": "IYM60iPILwM",
    "title": "ダランベール法を1000人で試したら破産率92.8%だった",
    "date": "2026-12-18",
@@ -221,17 +265,6 @@
    "seen": "2026-12-14"
   },
   {
-   "id": "1nQB-HL3y5g",
-   "title": "新宿は曇り、雨降らないだけマシだよね #天気",
-   "date": "2026-12-10",
-   "url": "https://www.youtube.com/shorts/1nQB-HL3y5g",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/1nQB-HL3y5g/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-11"
-  },
-  {
    "id": "NAauQL1ZiRQ",
    "title": "【メイキング】宮廷薬師の姫を描く｜鉛筆→ペン入れ→コピック→色鉛筆で完成まで【AIアニメーション】",
    "date": "2026-12-10",
@@ -276,45 +309,12 @@
    "seen": "2026-12-09"
   },
   {
-   "id": "RW4g04TTIr0",
-   "title": "廃スタジオに放置されたドラゴンボール戦士たち",
-   "date": "2026-02-12",
-   "url": "https://www.youtube.com/shorts/RW4g04TTIr0",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/RW4g04TTIr0/hqdefault.jpg",
-   "channel": "tony chan",
-   "handle": "tony2love",
-   "seen": "2026-12-09"
-  },
-  {
    "id": "gq3G9dz09Wo",
    "title": "ジューシーフレンズ第四弾#ジューシーフレンズ",
    "date": "2025-10-12",
    "url": "https://www.youtube.com/shorts/gq3G9dz09Wo",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/gq3G9dz09Wo/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-09"
-  },
-  {
-   "id": "SY76Taw0mvQ",
-   "title": "ジューシーフレンズの実写化第三弾#ジューシーフレンズ #友達#好奇心",
-   "date": "2025-10-10",
-   "url": "https://www.youtube.com/shorts/SY76Taw0mvQ",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/SY76Taw0mvQ/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-09"
-  },
-  {
-   "id": "mUMSTVjJ5I8",
-   "title": "ジューシーフレンズを実写化してみた！第二弾#ジューシーフレンズ #実写化チャレンジ #aiアート",
-   "date": "2025-10-09",
-   "url": "https://www.youtube.com/shorts/mUMSTVjJ5I8",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/mUMSTVjJ5I8/hqdefault.jpg",
    "channel": "アナキンちゃんねる",
    "handle": "anakinart",
    "seen": "2026-12-09"
@@ -352,7 +352,7 @@
    "seen": "2026-12-07"
   }
  ],
- "updated": "2026-12-19 00:58",
+ "updated": "2026-12-19 09:55",
  "kindle": [
   {
    "id": "B0HSS26T2H",
