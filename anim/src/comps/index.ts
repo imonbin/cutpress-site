@@ -17,6 +17,7 @@ import { HangerRack } from "./HangerRack";
 import { TwoAxisCut } from "./TwoAxisCut";
 import { PressSection } from "./PressSection";
 import { NestingTiles } from "./NestingTiles";
+import { ShirtGrid } from "./ShirtGrid";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -37,4 +38,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "TwoAxisCut", component: TwoAxisCut, frames: 240 },
   { id: "PressSection", component: PressSection, frames: 240 },
   { id: "NestingTiles", component: NestingTiles, frames: 240 },
+  { id: "ShirtGrid", component: ShirtGrid, frames: 240 },
 ];

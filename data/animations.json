@@ -178,5 +178,15 @@
   "video": "anim-018.mp4",
   "poster": "anim-018.jpg",
   "poster_frame": 150
+ },
+ {
+  "no": 19,
+  "date": "2026-12-21",
+  "title": "色の組み合わせ見本",
+  "comp": "ShirtGrid",
+  "note": "9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わります。",
+  "video": "anim-019.mp4",
+  "poster": "anim-019.jpg",
+  "poster_frame": 160
  }
 ]
