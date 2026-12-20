@@ -142,5 +142,14 @@
   "file": "016.glsl",
   "thumb": "shader-016.jpg",
   "date": "2026-12-19"
+ },
+ {
+  "no": 17,
+  "title": "Folding Squares",
+  "kind": "幾何アニメ",
+  "note": "入れ子の正方形が内側から順に四分の一回転し、朱の一枚が波のように通り抜ける",
+  "file": "017.glsl",
+  "thumb": "shader-017.jpg",
+  "date": "2026-12-20"
  }
 ]
