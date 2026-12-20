@@ -1197,6 +1197,21 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "journal").mkdir(parents=True)
     shutil.copytree(ROOT / "assets", DIST / "assets")
+    # Assemble the original full-length MP3s from binary parts.
+    import hashlib
+    audio_dir = DIST / "assets" / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    for name, digest in {
+        "INK_CURRENT": "1c9237a13f3b2ef24ef9e4e1deac85019702776a61aaa12b3e13ec4cdf23482a",
+        "AFTERPRINT": "b39b26426efa01cc79d059dd880eca1e7c03252416fcc6071a43af6bef47f767",
+        "AFTERPRINT_Offset": "6a8b5f4590e6f6eebc3b5600b2b86c1bf19d58f3d20c8efc518e58f8e44624dc",
+    }.items():
+        parts = sorted((ROOT / "content" / "audio").glob(name + ".mp3.??"))
+        data = b"".join(part.read_bytes() for part in parts)
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Incomplete audio: {name}")
+        (audio_dir / (name + ".mp3")).write_bytes(data)
+
     for name in ("favicon.ico", "site.webmanifest"):
         src = ROOT / "assets" / "brand" / name if name == "favicon.ico" else ROOT / name
         if src.exists():
