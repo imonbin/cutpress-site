@@ -1,11 +1,11 @@
 {
  "margin": 0.3,
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "suzuri": {
   "name": "SUZURI",
   "url": "https://suzuri.jp/",
   "method": "インクジェットなど（SUZURIの方式）",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "days_min": 3,
   "days_max": 12,
   "items": [
@@ -1208,7 +1208,7 @@
   "name": "Printify",
   "url": "https://printify.com/",
   "method": "DTG・DTFなど（印刷業者ごとに異なる）",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "usd_jpy": 161.7,
   "usd_jpy_source": "open.er-api.com",
   "intl_days_min": 10,
