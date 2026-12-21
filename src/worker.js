@@ -1,6 +1,7 @@
 // CUTPRESS サイトの入り口。
 // ・/api/contact … お問い合わせフォームの送信を受けて、メールで届ける
 // ・/api/order ほか … 注文の受付と管理（src/orders.js）
+// ・/admin/studio  … Vast.ai の GPU と ComfyUI を操作するスタジオ（src/studio.js）
 // ・それ以外     … dist/ の公開ファイルをそのまま返す
 //
 // 届け先のメールアドレスは、コードには書かず、Cloudflare の
@@ -9,6 +10,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { handleOrder, handleStatus, handleImage, handleAdmin } from "./orders.js";
 import { handlePrinteezRequest, handlePrinteezArt } from "./printeez.js";
+import { handleStudio, studioScheduled } from "./studio.js";
 
 const FROM_ADDRESS = "form@cutpress.net";
 const FROM_NAME = "CUTPRESS お問い合わせフォーム";
@@ -31,10 +33,12 @@ export default {
       // 設定が入っているかだけを返す（中身は出さない）
       const has = (k) => !!env[k];
       return json({ ADMIN_KEY: has("ADMIN_KEY"), BANK_INFO: has("BANK_INFO"), PRINTIFY_TOKEN: has("PRINTIFY_TOKEN"),
-        CONTACT_TO: has("CONTACT_TO"), ORDERS: has("ORDERS"), SEND_EMAIL: has("SEND_EMAIL") });
+        CONTACT_TO: has("CONTACT_TO"), ORDERS: has("ORDERS"), SEND_EMAIL: has("SEND_EMAIL"),
+        VAST_API_KEY: has("VAST_API_KEY"), COMFY_URL: has("COMFY_URL") });
     }
     if (url.pathname === "/api/order-status") return handleStatus(request, env, url);
     if (url.pathname.startsWith("/img/")) return handleImage(request, env, url);
+    if (url.pathname === "/admin/studio" || url.pathname.startsWith("/admin/studio/")) return handleStudio(request, env, url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env, url);
     // http で来たら https へ
     if (url.protocol === "http:" && /cutpress\.net$/.test(url.hostname)) {
@@ -53,6 +57,10 @@ export default {
     }
     if (url.pathname === "/journal") return Response.redirect("https://" + url.host + "/journal/" + url.search, 301);
     return env.ASSETS.fetch(request);
+  },
+  // 10分ごと：スタジオの GPU サーバーを使っていなければ止める（src/studio.js）
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(studioScheduled(env));
   },
 };
 
