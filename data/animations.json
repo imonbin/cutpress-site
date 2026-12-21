@@ -188,5 +188,15 @@
   "video": "anim-019.mp4",
   "poster": "anim-019.jpg",
   "poster_frame": 160
+ },
+ {
+  "no": 20,
+  "date": "2026-12-22",
+  "title": "水玉の波",
+  "comp": "HalftonePunch",
+  "note": "赤いシートの真ん中をポンチがトンと打つと、波のように穴がぬけていきます。大きさのちがう水玉がそろうと、ハートの形が浮かびます。",
+  "video": "anim-20.mp4",
+  "poster": "anim-20.jpg",
+  "poster_frame": 160
  }
 ]
