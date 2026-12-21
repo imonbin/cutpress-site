@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# CUTPRESS の「理想の ComfyUI」セットアップ（Vast.ai の ComfyUI テンプレート用）
+#
+# Vast のターミナルで：
+#   curl -fsSL https://raw.githubusercontent.com/imonbin/cutpress-site/main/ops/comfy/provision.sh | bash
+#
+# 何度実行しても大丈夫（入っているものは飛ばす）。やること：
+#   1. スタジオ用の部品（cutpress_tools：サイトからモデル・LoRA を入れる機能）を入れる
+#   2. よく使うノード（GGUF・VideoHelperSuite・KJNodes・10S ノード）を入れる
+#   3. FLUX.2 Klein（画像・速い）のモデルが無ければ入れる
+#   4. ComfyUI を再起動する
+#   5. トンネル（comfy.cutpress.net）が止まっていれば動かす（トークンがあるときだけ）
+#
+# トークン類は /workspace/.cutpress_env に「名前=値」で置く（このスクリプトが聞く）。
+#   HF_TOKEN / CIVITAI_TOKEN / CF_TUNNEL_TOKEN
+# Vast の「Account → Environment Variables」に入れておけば、借り直しても聞かれない。
+set -uo pipefail
+
+CUI="${COMFYUI_DIR:-/workspace/ComfyUI}"
+ENVF=/workspace/.cutpress_env
+RAW=https://raw.githubusercontent.com/imonbin/cutpress-site/main/ops/comfy
+PY="$(command -v python3)"
+[ -x /venv/main/bin/python ] && PY=/venv/main/bin/python
+
+say(){ printf '\n\033[1m== %s\033[0m\n' "$*"; }
+[ -d "$CUI" ] || { echo "ComfyUI が $CUI にありません（COMFYUI_DIR=... で場所を指定）"; exit 1; }
+
+# ---- トークン ----
+touch "$ENVF"; chmod 600 "$ENVF"
+getv(){ grep -E "^$1=" "$ENVF" 2>/dev/null | tail -1 | cut -d= -f2-; }
+setv(){ grep -vE "^$1=" "$ENVF" > "$ENVF.tmp" 2>/dev/null; echo "$1=$2" >> "$ENVF.tmp"; mv "$ENVF.tmp" "$ENVF"; chmod 600 "$ENVF"; }
+for k in HF_TOKEN CIVITAI_TOKEN CF_TUNNEL_TOKEN; do
+  v="${!k:-}"; [ -z "$v" ] && v="$(getv $k)"
+  if [ -z "$v" ] && [ -r /dev/tty ]; then
+    read -r -s -p "$k（無ければ Enter で飛ばす。画面には出ません）: " v < /dev/tty; echo
+  fi
+  [ -n "$v" ] && setv "$k" "$v"
+done
+set -a; . "$ENVF"; set +a
+
+# ---- 1. スタジオ用の部品 ----
+say "スタジオ用の部品（cutpress_tools）"
+mkdir -p "$CUI/custom_nodes/cutpress_tools"
+curl -fsSL "$RAW/cutpress_tools/__init__.py" -o "$CUI/custom_nodes/cutpress_tools/__init__.py" && echo "OK"
+
+# ---- 2. ノード ----
+say "ノード"
+node(){ local name="$1" url="$2"; local d="$CUI/custom_nodes/$name"
+  if [ -d "$d/.git" ]; then git -C "$d" pull -q --ff-only || true; echo "更新: $name"
+  else git clone -q --depth 1 "$url" "$d" && echo "追加: $name"; fi
+  [ -f "$d/requirements.txt" ] && "$PY" -m pip install -q -r "$d/requirements.txt" || true; }
+node ComfyUI-GGUF https://github.com/city96/ComfyUI-GGUF
+node ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+node ComfyUI-KJNodes https://github.com/kijai/ComfyUI-KJNodes
+node 10S-Comfy-nodes https://github.com/TenStrip/10S-Comfy-nodes
+"$PY" -m pip install -q -U "huggingface_hub[hf_xet]" || true
+
+# ---- 3. 基本モデル（FLUX.2 Klein 4B） ----
+say "基本モデル（FLUX.2 Klein）"
+M="$CUI/models"; mkdir -p "$M/diffusion_models" "$M/text_encoders" "$M/vae" "$M/loras" "$M/checkpoints"
+get(){ local url="$1" dest="$2"; [ -s "$dest" ] && { echo "あり: $(basename "$dest")"; return; }
+  local h=(); [ -n "${HF_TOKEN:-}" ] && h=(-H "Authorization: Bearer $HF_TOKEN")
+  curl -fL --retry 3 "${h[@]}" -o "$dest.part" "$url" && mv "$dest.part" "$dest" && echo "入れた: $(basename "$dest")"; }
+get https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors "$M/diffusion_models/flux-2-klein-4b-fp8.safetensors"
+get https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors "$M/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
+get https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors "$M/vae/flux2-vae.safetensors"
+# それ以外（LTX-2.5・SDXL・LoRA・10Eros など）は、サイトの「モデル」タブから URL で入れる
+
+# ---- 4. ComfyUI を再起動 ----
+say "ComfyUI を再起動"
+if command -v supervisorctl >/dev/null && supervisorctl status 2>/dev/null | grep -qi comfy; then
+  svc="$(supervisorctl status | awk 'tolower($1) ~ /comfy/ {print $1; exit}')"
+  supervisorctl restart "$svc" && echo "再起動しました（$svc）。1〜2分で使えます"
+else
+  echo "自動で再起動できませんでした。Vast の画面でインスタンスを再起動してください"
+fi
+
+# ---- 5. トンネル ----
+say "トンネル（comfy.cutpress.net）"
+if pgrep -f "cloudflared.*tunnel" >/dev/null; then echo "動いています"
+elif [ -n "${CF_TUNNEL_TOKEN:-}" ]; then
+  CF="$(command -v cloudflared || echo /opt/instance-tools/bin/cloudflared)"
+  nohup "$CF" tunnel --no-autoupdate run --token "$CF_TUNNEL_TOKEN" > /workspace/cloudflared.log 2>&1 &
+  echo "動かしました（ログ: /workspace/cloudflared.log）"
+else echo "CF_TUNNEL_TOKEN が無いので飛ばしました"; fi
+
+say "完了。サイトの「モデル」タブで中身を確認できます"
+df -h /workspace | tail -1

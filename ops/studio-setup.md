@@ -62,3 +62,15 @@ ComfyUIを再起動して comfyui-preflight で足りないものがゼロにな
 - 停止中もディスク代はかかる。しばらく使わないなら Vast で Destroy する
 - 動画のひな形（LTX-2.5）のライセンスは OSI 承認のオープンソースではない。商用で使う前にモデルの条件を確認する
 - 「自分のワークフローを追加する」から、ComfyUI で書き出した API 形式の JSON（`{{PROMPT}}`・`{{SEED}}` 入り）を足せる
+
+## スタジオ v2（参照・GPT Image・SD/LoRA・モデル管理）
+
+- GPT Image を使うには、Cloudflare の「変数とシークレット」に `OPENAI_API_KEY`（シークレット）を追加する。
+- サイトからモデルや LoRA を入れるには、Vast のターミナルで次を1回実行する（借り直したときも同じ）：
+
+  ```
+  curl -fsSL https://raw.githubusercontent.com/imonbin/cutpress-site/main/ops/comfy/provision.sh | bash
+  ```
+
+  HF_TOKEN / CIVITAI_TOKEN / CF_TUNNEL_TOKEN を聞かれたら貼る（画面には出ない。/workspace/.cutpress_env に保存）。
+- 自作ワークフローの目印：`{{PROMPT}}` `{{SEED}}` `{{NEGATIVE}}` `{{IMAGE1}}`〜 `{{VIDEO1}}`〜 `{{WIDTH}}` `{{HEIGHT}}` `{{FRAMES}}`

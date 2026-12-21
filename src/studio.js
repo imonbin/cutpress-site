@@ -1,6 +1,7 @@
 // CUTPRESS スタジオ（/admin/studio）
-// Vast.ai の GPU サーバーのオン・オフと、その上の ComfyUI での画像・動画の生成を、
-// カットプレスのサイトから操作する。管理ページと同じ合言葉（ADMIN_KEY）で入る。
+// Vast.ai の GPU サーバーのオン・オフ、その上の ComfyUI と OpenAI の GPT Image での
+// 画像・動画の生成、参照画像・動画、モデルと LoRA の管理を、カットプレスのサイト（iPhone）から行う。
+// 管理ページと同じ合言葉（ADMIN_KEY）で入る。
 //
 // Cloudflare の「変数とシークレット」に登録するもの（コードには書かない）
 //   VAST_API_KEY        … Vast.ai の API キー（必須）
@@ -10,57 +11,153 @@
 //   CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET
 //                       … ComfyUI の URL に Cloudflare Access をかけたときのサービストークン（推奨）
 //   COMFY_TOKEN         … ComfyUI 側がトークン認証のときだけ（Authorization: Bearer で送る）
+//   OPENAI_API_KEY      … GPT Image を使うとき
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
 //
-// 生成した画像・動画は KV（ORDERS）に studio: で始まる名前で保存するので、
-// Vast を止めたり作り直したりしても、サイトの一覧に残る。
+// 生成した画像・動画と、参照用にアップした写真・動画は KV（ORDERS）に studio: で始まる名前で
+// 保存するので、Vast を止めたり作り直したりしても、サイトに残る。
+// サーバー側の準備（モデル管理の部品など）は ops/comfy/provision.sh。
 
-import { FLUX2_KLEIN_LEAN, LTX25_T2V } from "./studio-workflows.js";
+import { FLUX2_KLEIN_LEAN, LTX25_T2V, LTX25_I2V } from "./studio-workflows.js";
 
 const VAST_HOST = "https://console.vast.ai";
 const VAST = VAST_HOST + "/api/v0";
 const P = "studio:";
 const MAX_FILE = 24 * 1024 * 1024; // KV の1件の上限（25MiB）より少し小さく
+const MAX_REFS = 16;
 
 // ---------- 生成のひな形 ----------
 const SIZES = {
   image: { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] },
+  sdxl: { wide: [1344, 768], tall: [768, 1344], square: [1024, 1024] },
   video: { wide: [672, 384], tall: [384, 672], square: [512, 512] },
+  gpt: { wide: "1536x1024", tall: "1024x1536", square: "1024x1024" },
 };
+const GPT_MODELS = { flare: "gpt-image-2.5-flare", sunburst: "gpt-image-2.5-sunburst", g2: "gpt-image-2" };
 
+// opts は画面に出す項目：refs（参照）/ negative / ckpt / loras / seconds / gpt / steps / cfg / denoise
 const PRESETS = {
+  gpt: {
+    label: "GPT Image（OpenAI）", kind: "image", engine: "openai",
+    opts: ["refs", "gpt"], refs: { image: 16, video: 0 },
+    hint: "文字だけでも、参照画像を付けて「この人物で」「この服を着せて」などの編集もできます。サーバーを起動しなくても使えます。",
+  },
   image: {
-    label: "画像（FLUX.2 Klein 4B・速い）",
-    kind: "image",
+    label: "FLUX.2 Klein（画像・速い）", kind: "image", engine: "comfy",
+    opts: ["refs", "loras", "steps"], refs: { image: 4, video: 0 },
+    hint: "参照画像を付けると、その人物・服・雰囲気を引き継ぎます（最大4枚）。",
     build(o) {
       const w = clone(FLUX2_KLEIN_LEAN);
-      const [x, y] = SIZES.image[o.aspect] || SIZES.image.wide;
+      const [x, y] = SIZES.image[o.aspect];
       w["74"].inputs.text = o.prompt;
       w["73"].inputs.noise_seed = o.seed;
-      w["62"].inputs.width = x; w["62"].inputs.height = y;
+      w["62"].inputs.width = x; w["62"].inputs.height = y; w["62"].inputs.steps = o.steps || 4;
       w["66"].inputs.width = x; w["66"].inputs.height = y;
+      w["63"].inputs.model = modelLoras(w, ["70", 0], o.loras, 800);
+      let pos = ["74", 0];
+      o.images.forEach((name, i) => {
+        const L = String(820 + i * 3), E = String(821 + i * 3), R = String(822 + i * 3);
+        w[L] = { class_type: "LoadImage", inputs: { image: name } };
+        w[E] = { class_type: "VAEEncode", inputs: { pixels: [L, 0], vae: ["72", 0] } };
+        w[R] = { class_type: "ReferenceLatent", inputs: { conditioning: pos, latent: [E, 0] } };
+        pos = [R, 0];
+      });
+      w["63"].inputs.positive = pos;
       w["9"].inputs.filename_prefix = "cutpress/img";
       return w;
     },
   },
+  sdxl: {
+    label: "Stable Diffusion（SDXL など・LoRA）", kind: "image", engine: "comfy",
+    opts: ["refs", "ckpt", "loras", "negative", "steps", "cfg", "denoise"], refs: { image: 1, video: 0 },
+    hint: "モデル（チェックポイント）と LoRA を選んで作ります。参照画像を1枚付けると、それを元に描き直します（変化の強さで調整）。",
+    build(o) {
+      need(o.ckpt, "モデル（チェックポイント）を選んでください。無ければ「モデル」タブから入れます");
+      const [x, y] = SIZES.sdxl[o.aspect];
+      const w = { "1": { class_type: "CheckpointLoaderSimple", inputs: { ckpt_name: o.ckpt } } };
+      let model = ["1", 0], clip = ["1", 1];
+      o.loras.forEach((l, i) => {
+        const id = String(10 + i);
+        w[id] = { class_type: "LoraLoader", inputs: { model, clip, lora_name: l.name, strength_model: l.strength, strength_clip: l.strength } };
+        model = [id, 0]; clip = [id, 1];
+      });
+      w["2"] = { class_type: "CLIPTextEncode", inputs: { text: o.prompt, clip } };
+      w["3"] = { class_type: "CLIPTextEncode", inputs: { text: o.negative || "lowres, bad anatomy, blurry, watermark, text", clip } };
+      let latent, denoise = 1;
+      if (o.images[0]) {
+        w["20"] = { class_type: "LoadImage", inputs: { image: o.images[0] } };
+        w["21"] = { class_type: "ImageScale", inputs: { image: ["20", 0], upscale_method: "lanczos", width: x, height: y, crop: "center" } };
+        w["22"] = { class_type: "VAEEncode", inputs: { pixels: ["21", 0], vae: ["1", 2] } };
+        latent = ["22", 0]; denoise = o.denoise;
+      } else {
+        w["4"] = { class_type: "EmptyLatentImage", inputs: { width: x, height: y, batch_size: 1 } };
+        latent = ["4", 0];
+      }
+      w["5"] = { class_type: "KSampler", inputs: { model, seed: o.seed, steps: o.steps || 28, cfg: o.cfg || 6, sampler_name: "dpmpp_2m", scheduler: "karras", positive: ["2", 0], negative: ["3", 0], latent_image: latent, denoise } };
+      w["6"] = { class_type: "VAEDecode", inputs: { samples: ["5", 0], vae: ["1", 2] } };
+      w["7"] = { class_type: "SaveImage", inputs: { images: ["6", 0], filename_prefix: "cutpress/sd" } };
+      return w;
+    },
+  },
   video: {
-    label: "動画（LTX-2.5・音付き）",
-    kind: "video",
+    label: "動画 LTX-2.5（文字から・音付き）", kind: "video", engine: "comfy",
+    opts: ["loras", "seconds"], refs: { image: 0, video: 0 },
+    hint: "文字だけで動画を作ります。音も一緒にできます。",
     build(o) {
       const w = clone(LTX25_T2V);
-      const [x, y] = SIZES.video[o.aspect] || SIZES.video.wide;
-      const sec = [3, 5, 8].includes(o.seconds) ? o.seconds : 5;
-      const frames = sec * 24 + 1;
-      w["900"].inputs.string_a = o.prompt;
-      w["338"].inputs.noise_seed = o.seed;
-      w["339"].inputs.noise_seed = (o.seed + 1) % 2147483647;
-      w["356"].inputs.width = x; w["356"].inputs.height = y; w["356"].inputs.length = frames;
-      w["366"].inputs.frames_number = frames;
-      w["75"].inputs.filename_prefix = "cutpress/video";
+      ltxCommon(w, o);
+      return w;
+    },
+  },
+  i2v: {
+    label: "動画 LTX-2.5（画像から・音付き）", kind: "video", engine: "comfy",
+    opts: ["refs", "loras", "seconds"], refs: { image: 2, video: 0, min: 1 },
+    hint: "参照1枚目を最初のコマにして動かします。2枚目を付けると、最後のコマをそれに寄せます。",
+    build(o) {
+      need(o.images[0], "最初のコマにする画像を、参照に1枚付けてください");
+      const w = clone(LTX25_I2V);
+      ltxCommon(w, o);
+      w["401"].inputs.image = o.images[0];
+      if (o.images[1]) {
+        w["402"].inputs.image = o.images[1];
+      } else {
+        // 最後のコマの指定を外す
+        for (const k of ["402", "403", "404", "460", "462", "463", "465"]) delete w[k];
+        w["377"].inputs.video_latent = ["357", 0];
+        w["388"].inputs.positive = ["365", 0]; w["388"].inputs.negative = ["365", 1];
+        w["348"].inputs.samples = ["367", 0];
+        w["340"].inputs.video_latent = ["349", 0];
+        w["391"].inputs.positive = ["365", 0]; w["391"].inputs.negative = ["365", 1];
+        w["374"].inputs.samples = ["369", 0];
+      }
       return w;
     },
   },
 };
+
+function ltxCommon(w, o) {
+  const [x, y] = SIZES.video[o.aspect];
+  const sec = [3, 5, 8, 10].includes(o.seconds) ? o.seconds : 5;
+  const frames = sec * 24 + 1;
+  w["900"].inputs.string_a = o.prompt;
+  w["338"].inputs.noise_seed = o.seed;
+  w["339"].inputs.noise_seed = (o.seed + 1) % 2147483647;
+  w["356"].inputs.width = x; w["356"].inputs.height = y; w["356"].inputs.length = frames;
+  w["366"].inputs.frames_number = frames;
+  const m = modelLoras(w, ["384", 0], o.loras, 800);
+  w["388"].inputs.model = m; w["391"].inputs.model = m;
+  w["75"].inputs.filename_prefix = "cutpress/video";
+}
+
+// モデルだけにかける LoRA をつなげる（FLUX・LTX）。最後のつなぎ先を返す
+function modelLoras(w, model, loras, base) {
+  loras.forEach((l, i) => {
+    const id = String(base + i);
+    w[id] = { class_type: "LoraLoaderModelOnly", inputs: { model, lora_name: l.name, strength_model: l.strength } };
+    model = [id, 0];
+  });
+  return model;
+}
 
 // ---------- 入口 ----------
 export async function handleStudio(request, env, url) {
@@ -71,23 +168,32 @@ export async function handleStudio(request, env, url) {
   if (request.method !== "GET" && !sameOrigin(request, url)) return json({ ok: false, error: "origin" }, 403);
 
   const path = url.pathname.slice("/admin/studio".length) || "/";
+  const M = request.method;
   try {
-    if (path === "/" && request.method === "GET") return html(studioPage());
+    if (path === "/" && M === "GET") return html(studioPage());
     if (path === "/api/status") return json(await status(env, url.searchParams.has("credit")));
-    if (path === "/api/power" && request.method === "POST") return json(await power(env, await body(request)));
-    if (path === "/api/settings" && request.method === "POST") return json(await settings(env, await body(request)));
-    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env) });
-    if (path === "/api/workflow" && request.method === "POST") return json(await saveWorkflow(env, await body(request)));
-    if (path === "/api/workflow" && request.method === "DELETE") return json(await deleteWorkflow(env, url.searchParams.get("id")));
-    if (path === "/api/generate" && request.method === "POST") return json(await generate(env, await body(request)));
+    if (path === "/api/power" && M === "POST") return json(await power(env, await body(request)));
+    if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
+    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: !!env.OPENAI_API_KEY });
+    if (path === "/api/workflow" && M === "POST") return json(await saveWorkflow(env, await body(request)));
+    if (path === "/api/workflow" && M === "DELETE") return json(await deleteWorkflow(env, url.searchParams.get("id")));
+    if (path === "/api/generate" && M === "POST") return json(await generate(env, await body(request)));
     if (path === "/api/job") return json(await job(env, url.searchParams.get("id")));
     if (path === "/api/jobs") return json(await jobs(env));
-    if (path === "/api/cancel" && request.method === "POST") return json(await cancel(env, await body(request)));
-    if (path === "/api/delete" && request.method === "POST") return json(await deleteJob(env, await body(request)));
+    if (path === "/api/cancel" && M === "POST") return json(await cancel(env, await body(request)));
+    if (path === "/api/delete" && M === "POST") return json(await deleteJob(env, await body(request)));
+    if (path === "/api/upload" && M === "POST") return json(await upload(env, request));
+    if (path === "/api/library") return json(await library(env));
+    if (path === "/api/library/delete" && M === "POST") return json(await deleteUpload(env, await body(request)));
+    if (path === "/api/models") return json(await models(env));
+    if (path === "/api/models/download" && M === "POST") return json(await comfyTool(env, "/cutpress/download", await body(request)));
+    if (path === "/api/models/downloads") return json(await comfyTool(env, "/cutpress/downloads"));
+    if (path === "/api/models/cancel" && M === "POST") return json(await comfyTool(env, "/cutpress/cancel", await body(request)));
+    if (path === "/api/models/delete" && M === "POST") return json(await comfyTool(env, "/cutpress/delete", await body(request)));
     if (path.startsWith("/file/")) return file(env, path.slice(6));
   } catch (e) {
     console.error("studio:", e && e.stack || e);
-    return json({ ok: false, error: "fail", detail: String(e && e.message || e).slice(0, 300) }, 502);
+    return json({ ok: false, error: "fail", detail: String(e && e.message || e).slice(0, 400) }, 502);
   }
   return json({ ok: false, error: "notfound" }, 404);
 }
@@ -122,7 +228,7 @@ async function status(env, withCredit) {
   const st = await getState(env);
   const out = {
     ok: true,
-    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS },
+    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS, openai: !!env.OPENAI_API_KEY },
     autoStop: st.autoStop !== false,
     idleMin: idleMs(env) / 60000,
     lastActive: st.lastActive || null,
@@ -230,13 +336,24 @@ async function comfyQueue(env) {
   } catch { return null; }
 }
 
-// ---------- 生成 ----------
+
+// ---------- ひな形 ----------
 async function presetList(env) {
-  const out = Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label, kind: p.kind, builtin: true }));
+  const out = Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, builtin: true }));
   const list = await env.ORDERS.list({ prefix: P + "wf:" });
-  for (const k of list.keys) out.push({ id: k.name.slice(P.length + 3), label: k.metadata?.label || "カスタム", kind: k.metadata?.kind || "image", builtin: false });
+  for (const k of list.keys) {
+    const m = k.metadata || {};
+    const opts = ["seconds"].filter(() => m.kind === "video" && m.seconds);
+    if ((m.images || 0) + (m.videos || 0) > 0) opts.unshift("refs");
+    if (m.negative) opts.push("negative");
+    out.push({ id: k.name.slice(P.length + 3), label: m.label || "カスタム", kind: m.kind || "image", engine: "comfy", opts,
+      refs: { image: m.images || 0, video: m.videos || 0, min: (m.images || 0) + (m.videos || 0) },
+      hint: "自作のワークフロー" + ((m.images || m.videos) ? `（参照：画像${m.images || 0}枚・動画${m.videos || 0}本）` : ""), builtin: false });
+  }
   return out;
 }
+
+const countSlots = (text, name) => { let n = 0; for (let i = 1; i <= 9; i++) if (text.includes(`{{${name}${i}}}`)) n = i; return n; };
 
 async function saveWorkflow(env, b) {
   const label = String(b.label || "").trim().slice(0, 60);
@@ -248,7 +365,9 @@ async function saveWorkflow(env, b) {
   if (!text.includes("{{PROMPT}}")) throw new Error("プロンプトを入れる場所に {{PROMPT}} と書いてください（シードは {{SEED}}）");
   if (text.length > 1_000_000) throw new Error("大きすぎます");
   const id = "c" + Date.now().toString(36);
-  await env.ORDERS.put(P + "wf:" + id, text, { metadata: { label, kind } });
+  const meta = { label, kind, images: countSlots(text, "IMAGE"), videos: countSlots(text, "VIDEO"),
+    negative: text.includes("{{NEGATIVE}}"), seconds: text.includes("{{FRAMES}}") || text.includes("{{SECONDS}}") };
+  await env.ORDERS.put(P + "wf:" + id, text, { metadata: meta });
   return { ok: true, id };
 }
 
@@ -258,37 +377,134 @@ async function deleteWorkflow(env, id) {
   return { ok: true };
 }
 
-async function buildWorkflow(env, preset, o) {
-  if (PRESETS[preset]) return { wf: PRESETS[preset].build(o), kind: PRESETS[preset].kind, label: PRESETS[preset].label };
-  const got = await env.ORDERS.getWithMetadata(P + "wf:" + preset);
+async function customWorkflow(env, id, o) {
+  const got = await env.ORDERS.getWithMetadata(P + "wf:" + id);
   if (!got.value) throw new Error("ひな形が見つかりません");
-  // JSON の文字列の中に安全に入れる（引用符や改行をエスケープ）
-  const p = JSON.stringify(o.prompt).slice(1, -1);
-  const text = got.value.replace(/"\{\{SEED\}\}"/g, String(o.seed)).replace(/\{\{SEED\}\}/g, String(o.seed)).replace(/\{\{PROMPT\}\}/g, p);
-  return { wf: JSON.parse(text), kind: got.metadata?.kind || "image", label: got.metadata?.label || "カスタム" };
+  const m = got.metadata || {};
+  if (o.images.length < (m.images || 0)) throw new Error(`参照画像を${m.images}枚付けてください（今 ${o.images.length}枚）`);
+  if (o.videos.length < (m.videos || 0)) throw new Error(`参照動画を${m.videos}本付けてください（今 ${o.videos.length}本）`);
+  const s = (v) => JSON.stringify(String(v)).slice(1, -1); // JSON の文字列の中に安全に入れる
+  const [x, y] = (m.kind === "video" ? SIZES.video : SIZES.image)[o.aspect];
+  const sec = o.seconds || 5;
+  const nums = { SEED: o.seed, WIDTH: x, HEIGHT: y, SECONDS: sec, FRAMES: sec * 24 + 1 };
+  let text = got.value;
+  for (const [k, v] of Object.entries(nums)) text = text.replace(new RegExp(`"\\{\\{${k}\\}\\}"`, "g"), String(v)).replace(new RegExp(`\\{\\{${k}\\}\\}`, "g"), String(v));
+  text = text.replace(/\{\{PROMPT\}\}/g, s(o.prompt)).replace(/\{\{NEGATIVE\}\}/g, s(o.negative || ""))
+    .replace(/\{\{IMAGE([1-9])\}\}/g, (_, n) => s(o.images[n - 1] || ""))
+    .replace(/\{\{VIDEO([1-9])\}\}/g, (_, n) => s(o.videos[n - 1] || ""));
+  return { wf: JSON.parse(text), kind: m.kind || "image", label: m.label || "カスタム" };
+}
+
+// ---------- 生成 ----------
+function options(b) {
+  const n = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+  const seed = Number.isInteger(b.seed) && b.seed >= 0 ? b.seed % 2147483647 : crypto.getRandomValues(new Uint32Array(1))[0] % 2147483647;
+  const loras = (Array.isArray(b.loras) ? b.loras : []).slice(0, 6)
+    .filter((l) => l && typeof l.name === "string" && l.name && !l.name.includes(".."))
+    .map((l) => ({ name: l.name.slice(0, 200), strength: n(l.strength, -2, 3, 1) }));
+  return {
+    preset: String(b.preset || "image").slice(0, 40),
+    prompt: String(b.prompt || "").trim().slice(0, 6000),
+    negative: String(b.negative || "").trim().slice(0, 2000),
+    seed, aspect: ["wide", "tall", "square"].includes(b.aspect) ? b.aspect : "wide",
+    seconds: [3, 5, 8, 10].includes(Number(b.seconds)) ? Number(b.seconds) : 5,
+    loras, ckpt: typeof b.ckpt === "string" ? b.ckpt.slice(0, 200) : "",
+    steps: b.steps ? n(b.steps, 1, 80, 0) : 0, cfg: b.cfg ? n(b.cfg, 1, 20, 0) : 0, denoise: n(b.denoise, 0.05, 1, 0.6),
+    gptModel: GPT_MODELS[b.gptModel] ? b.gptModel : "flare", quality: ["low", "medium", "high"].includes(b.quality) ? b.quality : "medium",
+    refs: (Array.isArray(b.refs) ? b.refs : []).filter((id) => typeof id === "string" && /^[0-9a-f-]{3,40}$/i.test(id)).slice(0, MAX_REFS),
+  };
 }
 
 async function generate(env, b) {
-  const prompt = String(b.prompt || "").trim().slice(0, 4000);
-  if (!prompt) throw new Error("プロンプトを入れてください");
-  const seed = Number.isInteger(b.seed) && b.seed >= 0 ? b.seed % 2147483647 : crypto.getRandomValues(new Uint32Array(1))[0] % 2147483647;
-  const o = { prompt, seed, aspect: ["wide", "tall", "square"].includes(b.aspect) ? b.aspect : "wide", seconds: Number(b.seconds) || 5 };
-  const { wf, kind, label } = await buildWorkflow(env, String(b.preset || "image"), o);
+  const o = options(b);
+  if (!o.prompt) throw new Error("プロンプトを入れてください");
+  const builtin = PRESETS[o.preset];
+
+  // 参照（KV に保存してある写真・動画）を読む
+  const refs = [];
+  for (const id of o.refs) {
+    const got = await env.ORDERS.getWithMetadata(P + "file:" + id, { type: "arrayBuffer" });
+    if (!got.value) throw new Error("参照が見つかりません（消された可能性）");
+    refs.push({ id, buf: got.value, type: got.metadata?.type || "application/octet-stream", name: got.metadata?.name || id });
+  }
+  const imgRefs = refs.filter((r) => r.type.startsWith("image/")), vidRefs = refs.filter((r) => r.type.startsWith("video/"));
+  if (builtin) {
+    const lim = builtin.refs || { image: 0, video: 0 };
+    if (imgRefs.length > lim.image) throw new Error(`このひな形の参照画像は${lim.image}枚までです（今 ${imgRefs.length}枚）`);
+    if (vidRefs.length > lim.video) throw new Error(lim.video ? `参照動画は${lim.video}本までです` : "このひな形は参照動画を使えません");
+  }
+
+  const now = Date.now();
+  const params = { ...o, refItems: refs.map((r) => ({ id: r.id, type: r.type })) }; delete params.seed;
+  if (builtin && builtin.engine === "openai") return openaiGenerate(env, o, imgRefs, params, now);
+
+  // ComfyUI：参照をサーバーにアップしてから、ワークフローを組み立てる
+  o.images = []; o.videos = [];
+  for (const r of imgRefs) o.images.push(await comfyUpload(env, r));
+  for (const r of vidRefs) o.videos.push(await comfyUpload(env, r));
+  const built = builtin ? { wf: builtin.build(o), kind: builtin.kind, label: builtin.label } : await customWorkflow(env, o.preset, o);
 
   let r;
   try {
-    r = await comfyJson(env, "/prompt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: wf, client_id: "cutpress-studio" }) });
+    r = await comfyJson(env, "/prompt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: built.wf, client_id: "cutpress-studio" }) });
   } catch (e) {
     if (e.data) return { ok: false, error: "comfy", detail: summarizeComfyError(e.data) };
     throw e;
   }
   if (!r.prompt_id) return { ok: false, error: "comfy", detail: summarizeComfyError(r) };
 
-  const now = Date.now();
-  const key = `${(9999999999999 - now).toString().padStart(13, "0")}-${r.prompt_id}`;
-  const rec = { key, prompt_id: r.prompt_id, preset: b.preset || "image", label, kind, prompt, seed, aspect: o.aspect, seconds: kind === "video" ? o.seconds : null, created: now, status: "queued", files: [] };
+  const rec = { key: jobKey(now, r.prompt_id), engine: "comfy", prompt_id: r.prompt_id, preset: o.preset, label: built.label, kind: built.kind,
+    prompt: o.prompt, seed: o.seed, aspect: o.aspect, seconds: built.kind === "video" ? o.seconds : null, refs: o.refs, params,
+    created: now, status: "queued", files: [] };
   await putJob(env, rec);
   const st = await getState(env); st.lastActive = now; await putState(env, st);
+  return { ok: true, job: rec };
+}
+
+const jobKey = (now, id) => `${(9999999999999 - now).toString().padStart(13, "0")}-${id}`;
+const hexId = (n = 12) => [...crypto.getRandomValues(new Uint8Array(n / 2))].map((x) => x.toString(16).padStart(2, "0")).join("");
+
+async function comfyUpload(env, ref) {
+  const ext = (ref.type.split("/")[1] || "bin").replace("jpeg", "jpg").replace("quicktime", "mov").replace(/[^a-z0-9]/g, "");
+  const fd = new FormData();
+  fd.append("image", new Blob([ref.buf], { type: ref.type }), `cp_${ref.id}.${ext}`);
+  fd.append("overwrite", "true");
+  fd.append("type", "input");
+  const r = await comfy(env, "/upload/image", { method: "POST", body: fd }, 120000);
+  if (r.status >= 300 && r.status < 400) throw new Error("ComfyUI がログイン画面に転送しました（Cloudflare Access のサービストークンを確認）");
+  if (!r.ok) throw new Error(`参照を ComfyUI に送れませんでした（${r.status}）`);
+  const j = await r.json();
+  return j.subfolder ? `${j.subfolder}/${j.name}` : j.name;
+}
+
+// GPT Image（OpenAI）：その場で作って、できた画像を保存する
+async function openaiGenerate(env, o, imgRefs, params, now) {
+  need(env.OPENAI_API_KEY, "OPENAI_API_KEY が登録されていません（Cloudflare の「変数とシークレット」に追加してください）");
+  const model = GPT_MODELS[o.gptModel];
+  const size = SIZES.gpt[o.aspect];
+  const auth = { Authorization: `Bearer ${env.OPENAI_API_KEY}` };
+  let res;
+  if (imgRefs.length) {
+    const fd = new FormData();
+    fd.append("model", model); fd.append("prompt", o.prompt); fd.append("size", size); fd.append("quality", o.quality); fd.append("n", "1");
+    imgRefs.forEach((r, i) => fd.append("image[]", new Blob([r.buf], { type: r.type }), `ref${i + 1}.${r.type.includes("png") ? "png" : "jpg"}`));
+    res = await fetch("https://api.openai.com/v1/images/edits", { method: "POST", headers: auth, body: fd });
+  } else {
+    res = await fetch("https://api.openai.com/v1/images/generations", { method: "POST", headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, prompt: o.prompt, size, quality: o.quality, n: 1 }) });
+  }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: "openai", detail: `GPT Image ${res.status}：${j.error?.message || "失敗しました"}`.slice(0, 600) };
+  const b64 = j.data && j.data[0] && j.data[0].b64_json;
+  if (!b64) return { ok: false, error: "openai", detail: "画像が返ってきませんでした" };
+  const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const type = j.output_format ? mime("x." + j.output_format) : "image/png";
+  const fid = hexId(8) + "-0";
+  await env.ORDERS.put(P + "file:" + fid, bin, { metadata: { type, name: `gpt-${now}.${type.split("/")[1]}` } });
+  const rec = { key: jobKey(now, "gpt" + hexId(10)), engine: "openai", preset: "gpt", label: `${PRESETS.gpt.label}・${model.replace("gpt-image-", "")}`, kind: "image",
+    prompt: o.prompt, seed: null, aspect: o.aspect, seconds: null, refs: o.refs, params, created: now, finished: Date.now(), status: "done",
+    files: [{ id: fid, name: `gpt-${now}.png`, type, size: bin.byteLength }] };
+  await putJob(env, rec);
   return { ok: true, job: rec };
 }
 
@@ -299,13 +515,13 @@ function summarizeComfyError(d) {
     for (const e of ne.errors || []) out.push(`ノード${node}（${ne.class_type || ""}）：${e.message || ""} ${e.details || ""}`.trim());
   }
   const s = out.join("\n").slice(0, 1200) || "ComfyUI が受け付けませんでした";
-  return /not found|does not exist|value_not_in_list|missing/i.test(s) ? s + "\n→ モデルかノードが足りません。サーバーで comfyui-preflight を実行してください" : s;
+  return /not found|does not exist|value_not_in_list|missing/i.test(s) ? s + "\n→ モデルかノードが足りません。「モデル」タブで入っているか確認してください" : s;
 }
 
 async function job(env, key) {
   const rec = await getJob(env, key);
   if (!rec) throw new Error("見つかりません");
-  if (rec.status === "done" || rec.status === "error" || rec.status === "cancelled") return { ok: true, job: rec };
+  if (rec.status === "done" || rec.status === "error" || rec.status === "cancelled" || rec.engine === "openai") return { ok: true, job: rec };
 
   let h;
   try { h = await comfyJson(env, "/history/" + encodeURIComponent(rec.prompt_id)); }
@@ -355,24 +571,26 @@ async function job(env, key) {
     files.push({ id, name: f.filename, type, size: buf.byteLength });
   }
   rec.files = files;
-  rec.status = files.length ? "done" : "error";
-  if (!files.length) rec.error = "出力ファイルが見つかりません（SaveImage / SaveVideo があるか確認）";
+  rec.status = files.some((f) => f.id) ? "done" : "error";
+  if (rec.status === "error") rec.error = files.length ? "できたファイルが大きすぎて保存できません（24MB まで）。短く・小さくしてください" : "出力ファイルが見つかりません（SaveImage / SaveVideo があるか確認）";
   rec.finished = Date.now();
   await putJob(env, rec);
   return { ok: true, job: rec };
 }
 
 async function jobs(env) {
-  const list = await env.ORDERS.list({ prefix: P + "job:", limit: 40 });
+  const list = await env.ORDERS.list({ prefix: P + "job:", limit: 60 });
   return { ok: true, jobs: list.keys.map((k) => ({ key: k.name.slice(P.length + 4), ...(k.metadata || {}) })) };
 }
 
 async function cancel(env, b) {
   const rec = await getJob(env, String(b.key || ""));
   if (!rec) throw new Error("見つかりません");
-  const q = await comfyJson(env, "/queue").catch(() => null);
-  if (q && (q.queue_running || []).some((x) => x[1] === rec.prompt_id)) await comfy(env, "/interrupt", { method: "POST" });
-  else await comfy(env, "/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ delete: [rec.prompt_id] }) });
+  if (rec.engine !== "openai") {
+    const q = await comfyJson(env, "/queue").catch(() => null);
+    if (q && (q.queue_running || []).some((x) => x[1] === rec.prompt_id)) await comfy(env, "/interrupt", { method: "POST" });
+    else await comfy(env, "/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ delete: [rec.prompt_id] }) });
+  }
   rec.status = "cancelled"; await putJob(env, rec);
   return { ok: true, job: rec };
 }
@@ -396,13 +614,78 @@ async function file(env, id) {
   } });
 }
 
+// ---------- 参照（写真・動画のアップロード） ----------
+async function upload(env, request) {
+  const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (!/^(image\/(png|jpeg|webp|gif)|video\/(mp4|quicktime|webm))$/.test(type)) throw new Error("写真（JPEG・PNG・WebP）か動画（MP4・MOV）を選んでください");
+  const len = Number(request.headers.get("Content-Length") || 0);
+  if (len > MAX_FILE) throw new Error("24MB までです。動画は短くしてください");
+  const buf = await request.arrayBuffer();
+  if (!buf.byteLength) throw new Error("空のファイルです");
+  if (buf.byteLength > MAX_FILE) throw new Error("24MB までです。動画は短くしてください");
+  let name = "upload"; try { name = decodeURIComponent(request.headers.get("X-Name") || "upload"); } catch { /* そのまま */ }
+  name = name.replace(/[^\w.\-ぁ-んァ-ヶ一-龠 ]/g, "_").slice(0, 80);
+  const id = hexId(12);
+  const now = Date.now();
+  await env.ORDERS.put(P + "file:" + id, buf, { metadata: { type, name } });
+  await env.ORDERS.put(P + "upl:" + jobKey(now, id), "", { metadata: { id, type, name, created: now, size: buf.byteLength } });
+  return { ok: true, item: { id, type, name, created: now, source: "upload" } };
+}
+
+async function library(env) {
+  const [u, j] = await Promise.all([
+    env.ORDERS.list({ prefix: P + "upl:", limit: 80 }),
+    env.ORDERS.list({ prefix: P + "job:", limit: 80 }),
+  ]);
+  const items = u.keys.map((k) => ({ ...(k.metadata || {}), key: k.name.slice(P.length + 4), source: "upload" }));
+  for (const k of j.keys) for (const f of (k.metadata?.files || [])) items.push({ id: f.id, type: f.type, created: k.metadata.created, prompt: k.metadata.prompt, source: "output" });
+  items.sort((a, b) => (b.created || 0) - (a.created || 0));
+  return { ok: true, items: items.slice(0, 120) };
+}
+
+async function deleteUpload(env, b) {
+  const key = String(b.key || "");
+  if (!/^\d{13}-[0-9a-f]{12}$/.test(key)) throw new Error("消せません");
+  await env.ORDERS.delete(P + "file:" + key.split("-")[1]);
+  await env.ORDERS.delete(P + "upl:" + key);
+  return { ok: true };
+}
+
+// ---------- モデル・LoRA（ComfyUI 側の cutpress_tools 経由） ----------
+async function models(env) {
+  try {
+    const r = await comfyJson(env, "/cutpress/models");
+    return { ok: true, tools: true, folders: r.folders, disk: r.disk, tokens: r.tokens };
+  } catch (e) {
+    if (!/404/.test(e.message)) return { ok: false, error: "offline", detail: "ComfyUI に接続できません（サーバーを起動してください）：" + e.message };
+    // 部品がまだ入っていない：ComfyUI 標準の一覧だけ返す
+    const folders = {};
+    for (const [folder, node, input] of [["checkpoints", "CheckpointLoaderSimple", "ckpt_name"], ["loras", "LoraLoader", "lora_name"]]) {
+      try {
+        const info = await comfyJson(env, "/object_info/" + node);
+        folders[folder] = ((info[node]?.input?.required?.[input] || [[]])[0] || []).map((name) => ({ name, size: null }));
+      } catch { folders[folder] = []; }
+    }
+    return { ok: true, tools: false, folders };
+  }
+}
+
+async function comfyTool(env, path, payload) {
+  const init = payload ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } : {};
+  try { return await comfyJson(env, path, init); }
+  catch (e) {
+    if (e.data) return { ok: false, error: "tool", detail: e.data.error || e.message };
+    if (/ComfyUI 404/.test(e.message)) return { ok: false, error: "tool", detail: "サーバーに cutpress_tools が入っていません。「サーバー」タブのセットアップを実行してください" };
+    throw e;
+  }
+}
 // ---------- 保存 ----------
 async function getJob(env, key) {
   if (!/^\d{13}-[\w-]{8,64}$/.test(key || "")) return null;
   return env.ORDERS.get(P + "job:" + key, { type: "json" });
 }
 async function putJob(env, rec) {
-  const meta = { label: rec.label, kind: rec.kind, aspect: rec.aspect, prompt: rec.prompt.slice(0, 120), status: rec.status, created: rec.created,
+  const meta = { label: rec.label, kind: rec.kind, aspect: rec.aspect, prompt: rec.prompt.slice(0, 120), status: rec.status, created: rec.created, preset: rec.preset,
     files: (rec.files || []).filter((f) => f.id).map((f) => ({ id: f.id, type: f.type })).slice(0, 4) };
   await env.ORDERS.put(P + "job:" + rec.key, JSON.stringify(rec), { metadata: meta });
 }
@@ -446,169 +729,388 @@ async function isAdmin(request, env) {
 }
 
 // ---------- 画面 ----------
+const PROVISION = "curl -fsSL https://raw.githubusercontent.com/imonbin/cutpress-site/main/ops/comfy/provision.sh | bash";
+
 function studioPage() {
   return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#171819"><title>スタジオ｜CUTPRESS</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#171819"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="STUDIO"><title>スタジオ｜CUTPRESS</title>
 <style>
-:root{--ink:#171819;--paper:#F5F3ED;--line:#D9D5CA;--mute:#55524B;--red:#B4472A;--ok:#2F6B3A}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:880px;margin:0 auto;padding:20px 16px calc(80px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}h1{font-size:22px;margin:8px 0 16px;letter-spacing:.04em}
-header a{color:var(--ink);font-size:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 0 16px}
+:root{--ink:#171819;--paper:#F5F3ED;--line:#D9D5CA;--mute:#55524B;--red:#B4472A;--ok:#2F6B3A;--nav:64px}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:880px;margin:0 auto;padding:12px 14px calc(var(--nav) + 96px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:var(--paper);padding:8px 0 10px;z-index:5}
+h1{font-size:20px;margin:0;letter-spacing:.06em}header a{color:var(--ink);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 14px}
 h2{font-size:15px;margin:0 0 10px;letter-spacing:.04em}
-.muted{color:var(--mute);font-size:13px;line-height:1.6}.err{color:#8a1c1c;font-size:13px;white-space:pre-wrap}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#eee;font-size:13px;font-weight:600}
+.muted{color:var(--mute);font-size:13px;line-height:1.6;margin:6px 0}.err{color:#8a1c1c;font-size:13px;white-space:pre-wrap;margin:8px 0 0}.okmsg{color:var(--ok);font-size:13px;margin:8px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#eae7df;font-size:12px;font-weight:600;border:0;color:var(--ink);min-height:0}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#999}
 .pill.running::before{background:var(--ok)}.pill.starting::before,.pill.scheduling::before,.pill.stopping::before{background:#D9A400;animation:b 1s infinite}
 .pill.offline::before{background:var(--red)}@keyframes b{50%{opacity:.2}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:12px 0 0;font-size:14px}.grid2 b{display:block;font-size:12px;color:var(--mute);font-weight:500}
-button{min-height:48px;padding:0 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:16px;font-weight:600}
+button{min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:15px;font-weight:600;font-family:inherit}
 button.sub{background:#fff;color:var(--ink)}button.danger{background:var(--red);border-color:var(--red)}button:disabled{opacity:.4}
+button.small{min-height:34px;font-size:13px;padding:0 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-textarea,select,input[type=text],input[type=number]{width:100%;font-size:16px;padding:10px 12px;border:1px solid #A8A397;border-radius:4px;background:#fff;color:var(--ink);font-family:inherit}
-textarea{min-height:110px;resize:vertical}label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}
-.seg{display:flex;border:1px solid #A8A397;border-radius:4px;overflow:hidden}.seg button{flex:1;min-height:44px;border:0;border-right:1px solid #A8A397;background:#fff;color:var(--ink);font-weight:500;font-size:14px;padding:0 6px}
+textarea,select,input[type=text],input[type=number],input[type=url]{width:100%;font-size:16px;padding:10px 12px;border:1px solid #A8A397;border-radius:6px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:110px;resize:vertical}label{display:block;font-size:12px;color:var(--mute);margin:14px 0 5px;font-weight:600}
+.seg{display:flex;border:1px solid #A8A397;border-radius:6px;overflow:hidden}.seg button{flex:1;min-height:42px;border:0;border-radius:0;border-right:1px solid #A8A397;background:#fff;color:var(--ink);font-weight:500;font-size:14px;padding:0 6px}
 .seg button:last-child{border-right:0}.seg button.on{background:var(--ink);color:#fff}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.go{width:100%;margin-top:16px;font-size:17px}
-.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-items:start}
-.job{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:420px){.opts{grid-template-columns:1fr}}
+.refs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.ref{position:relative;flex:0 0 84px;height:84px;border-radius:6px;overflow:hidden;background:#E8E5DC;border:1px solid var(--line)}
+.ref img,.ref video{width:100%;height:100%;object-fit:cover;display:block}
+.ref .n{position:absolute;left:4px;top:4px;background:var(--ink);color:#fff;font-size:11px;border-radius:4px;padding:1px 5px}
+.ref .x{all:unset;position:absolute;right:2px;top:2px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;text-align:center;line-height:26px;font-size:15px;cursor:pointer}
+.ref .v{position:absolute;left:4px;bottom:4px;color:#fff;font-size:11px;text-shadow:0 0 3px #000}
+.add{all:unset;flex:0 0 84px;height:84px;border-radius:6px;border:1.5px dashed #A8A397;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute);text-align:center;cursor:pointer;line-height:1.3}
+.add b{font-size:22px;color:var(--ink);font-weight:400}
+.lora{display:grid;grid-template-columns:1fr 92px 40px;gap:6px;align-items:center;margin:0 0 8px}
+.lora input[type=range]{width:100%}.lora .x{min-height:40px;padding:0;background:#fff;color:var(--ink)}
+.lora .val{grid-column:2;font-size:12px;color:var(--mute);text-align:center;margin-top:-6px}
+.gobar{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%);padding:14px 14px 8px;z-index:6}
+.gobar div{max-width:880px;margin:0 auto}.gobar button{width:100%;font-size:17px;min-height:52px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:7}
+nav button{all:unset;flex:1;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mute);cursor:pointer}
+nav button i{font-style:normal;font-size:20px;line-height:1}nav button.on{color:var(--ink);font-weight:700}
+.tab[hidden]{display:none}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-items:start}
+.job{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
 .job .media{aspect-ratio:16/9;background:#E8E5DC;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
 .job .media.tall{aspect-ratio:9/16}.job .media.square{aspect-ratio:1}
 .job img,.job video{width:100%;height:100%;object-fit:cover;display:block}
 .job .meta{padding:8px 10px;font-size:12px;line-height:1.5}.job .meta p{margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.job .acts{display:flex;gap:10px;font-size:12px}.job .acts a,.job .acts button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.toggle{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:12px}.toggle input{width:22px;height:22px}
-details summary{cursor:pointer;font-size:14px;font-weight:600}
+.job .acts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:4px}.job .acts a,.job .acts button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:12px;font-weight:400;color:var(--ink)}.toggle input{width:22px;height:22px}
+details summary{cursor:pointer;font-size:14px;font-weight:600;padding:4px 0}
 .warn{background:#FFF4E5;border-color:#E8C48A}
+code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.cmd{background:#171819;color:#F5F3ED;border-radius:6px;padding:10px;margin:8px 0}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84vh}dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.pickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;overflow:auto;max-height:70vh}
+.pickgrid button{all:unset;position:relative;aspect-ratio:1;background:#E8E5DC;border-radius:6px;overflow:hidden;cursor:pointer}
+.pickgrid img,.pickgrid video{width:100%;height:100%;object-fit:cover}.pickgrid .tag{position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:1px 4px}
+.pickgrid button.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ink)}
+.flist{list-style:none;margin:6px 0 0;padding:0}.flist li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #eee;padding:7px 0;font-size:13px}
+.flist li span{word-break:break-all}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
 </style></head><body><main>
-<header><h1>STUDIO</h1><a href="/admin">注文の管理へ</a></header>
+<header><h1>STUDIO</h1><div class="row"><button id="pill" class="pill" type="button">確認中…</button><a href="/admin">注文</a></div></header>
 
 <div id="setup" class="card warn" hidden></div>
 
-<section class="card">
-  <h2>GPUサーバー（Vast.ai）</h2>
-  <div class="row" style="justify-content:space-between">
-    <span id="pill" class="pill">確認中…</span>
-    <span class="row"><button id="on" class="sub" disabled>起動</button><button id="off" class="danger" disabled>停止</button></span>
+<!-- つくる -->
+<section class="tab" id="t-make">
+  <div class="card">
+    <label for="preset" style="margin-top:0">つくるもの</label>
+    <select id="preset"></select>
+    <p id="hint" class="muted"></p>
+
+    <div id="refBox">
+      <label>参照 <span id="refRule" style="font-weight:400"></span></label>
+      <div class="refs" id="refs"></div>
+      <input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
+    </div>
+
+    <label for="prompt">プロンプト</label>
+    <textarea id="prompt" placeholder="例：a young woman in a red coat walks through neon Tokyo at night, cinematic"></textarea>
+    <div id="negBox"><label for="neg">入れたくないもの（ネガティブ）</label><textarea id="neg" style="min-height:60px" placeholder="lowres, bad anatomy, watermark"></textarea></div>
+
+    <div class="opts">
+      <div><label>向き</label><div class="seg" id="aspect"><button data-v="wide" class="on">横</button><button data-v="tall">縦</button><button data-v="square">正方</button></div></div>
+      <div id="secWrap"><label>長さ</label><div class="seg" id="sec"><button data-v="3">3秒</button><button data-v="5" class="on">5秒</button><button data-v="8">8秒</button><button data-v="10">10秒</button></div></div>
+    </div>
+
+    <div id="gptBox" class="opts">
+      <div><label>GPT のモデル</label><div class="seg" id="gptModel"><button data-v="flare" class="on">速い</button><button data-v="sunburst">編集に強い</button></div></div>
+      <div><label>画質</label><div class="seg" id="quality"><button data-v="low">軽い</button><button data-v="medium" class="on">ふつう</button><button data-v="high">高い</button></div></div>
+    </div>
+
+    <div id="ckptBox"><label for="ckpt">モデル（チェックポイント）</label><select id="ckpt"></select></div>
+    <div id="loraBox"><label>LoRA</label><div id="loras"></div><button class="sub small" id="addLora" type="button">＋ LoRA を足す</button></div>
+
+    <details id="adv" style="margin-top:14px"><summary>細かい設定</summary>
+      <div class="opts">
+        <div><label for="seed">シード（空ならランダム）</label><input id="seed" type="number" inputmode="numeric" min="0"></div>
+        <div id="stepsBox"><label for="steps">ステップ数（空なら標準）</label><input id="steps" type="number" inputmode="numeric" min="1" max="80"></div>
+        <div id="cfgBox"><label for="cfg">CFG（空なら 6）</label><input id="cfg" type="number" inputmode="decimal" min="1" max="20" step="0.5"></div>
+        <div id="denoiseBox"><label for="denoise">参照からの変化の強さ <span id="denoiseV">0.60</span></label><input id="denoise" type="range" min="0.05" max="1" step="0.05" value="0.6" style="width:100%"></div>
+      </div>
+    </details>
   </div>
-  <div class="grid2" id="facts"></div>
-  <p id="vmsg" class="muted"></p>
-  <label class="toggle"><input type="checkbox" id="auto"> <span id="autoLabel">使っていなければ自動で停止</span></label>
+  <div class="gobar"><div><button id="go">生成する</button><p id="gmsg" class="err"></p></div></div>
 </section>
 
-<section class="card">
-  <h2>つくる</h2>
-  <label for="preset">ひな形</label>
-  <select id="preset"></select>
-  <label for="prompt">プロンプト（英語がおすすめ）</label>
-  <textarea id="prompt" placeholder="geometric surreal poster, bold shapes, risograph texture"></textarea>
-  <div class="opts">
-    <div><label>向き</label><div class="seg" id="aspect"><button data-v="wide" class="on">横</button><button data-v="tall">縦</button><button data-v="square">正方</button></div></div>
-    <div id="secWrap" hidden><label>長さ</label><div class="seg" id="sec"><button data-v="3">3秒</button><button data-v="5" class="on">5秒</button><button data-v="8">8秒</button></div></div>
-    <div><label for="seed">シード（空ならランダム）</label><input id="seed" type="number" inputmode="numeric" min="0"></div>
-  </div>
-  <button id="go" class="go">生成する</button>
-  <p id="gmsg" class="err"></p>
-</section>
-
-<section>
-  <div class="row" style="justify-content:space-between;margin:8px 0 12px"><h2 style="margin:0">できたもの</h2><button class="sub" id="reload" style="min-height:36px;font-size:13px">更新</button></div>
+<!-- できたもの -->
+<section class="tab" id="t-list" hidden>
+  <div class="row" style="justify-content:space-between;margin:4px 0 12px"><div class="seg" id="filter" style="flex:1;max-width:280px"><button data-v="all" class="on">すべて</button><button data-v="image">画像</button><button data-v="video">動画</button></div><button class="sub small" id="reload">更新</button></div>
   <div class="jobs" id="jobs"></div>
 </section>
 
-<section class="card" style="margin-top:24px">
-  <details><summary>自分のワークフローを追加する</summary>
-  <p class="muted">ComfyUI の「Export (API)」で書き出した JSON を貼ります。プロンプトを入れる場所を <code>{{PROMPT}}</code>、シードを <code>{{SEED}}</code> に書き換えておいてください。</p>
-  <label for="wfName">名前</label><input id="wfName" type="text" maxlength="60" placeholder="例：縦型ショート用">
-  <label>種類</label><div class="seg" id="wfKind"><button data-v="image" class="on">画像</button><button data-v="video">動画</button></div>
-  <label for="wfJson">JSON</label><textarea id="wfJson" style="min-height:160px;font-family:ui-monospace,monospace;font-size:13px"></textarea>
-  <div class="row" style="margin-top:12px"><button id="wfSave" class="sub">保存</button><button id="wfDel" class="sub" hidden>選んでいるひな形を消す</button></div>
-  <p id="wfMsg" class="err"></p></details>
+<!-- モデル -->
+<section class="tab" id="t-models" hidden>
+  <div id="mNote" class="card warn" hidden></div>
+  <div class="card">
+    <h2>モデル・LoRA を入れる</h2>
+    <p class="muted">Hugging Face や Civitai のファイルの URL を貼ります。ファイルはGPUサーバーに直接ダウンロードされます。</p>
+    <label for="dlUrl">URL</label><input id="dlUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://huggingface.co/…/xxx.safetensors">
+    <div class="opts">
+      <div><label for="dlFolder">種類</label><select id="dlFolder"></select></div>
+      <div><label for="dlName">ファイル名（空なら自動）</label><input id="dlName" type="text" autocapitalize="off" placeholder="my-lora.safetensors"></div>
+    </div>
+    <button id="dlGo" style="width:100%;margin-top:14px">サーバーに入れる</button>
+    <p id="dlMsg" class="err"></p>
+    <div id="dls"></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">入っているもの</h2><button class="sub small" id="mReload">更新</button></div><p id="disk" class="muted"></p><div id="folders"></div></div>
+</section>
+
+<!-- サーバー -->
+<section class="tab" id="t-server" hidden>
+  <section class="card">
+    <h2>GPUサーバー（Vast.ai）</h2>
+    <div class="row" style="justify-content:space-between">
+      <span id="pill2" class="pill">確認中…</span>
+      <span class="row"><button id="on" class="sub" disabled>起動</button><button id="off" class="danger" disabled>停止</button></span>
+    </div>
+    <div class="grid2" id="facts"></div>
+    <p id="vmsg" class="muted"></p>
+    <label class="toggle"><input type="checkbox" id="auto"> <span id="autoLabel">使っていなければ自動で停止</span></label>
+  </section>
+  <section class="card">
+    <h2>サーバーのセットアップ</h2>
+    <p class="muted">新しく借りたときや、サイトからモデルを入れる機能を足すときに、Vast のターミナルで1回だけ実行します。何度実行しても大丈夫です。</p>
+    <div class="cmd mono" id="prov">${PROVISION}</div>
+    <button class="sub small" id="copyProv" type="button">コピー</button>
+  </section>
+  <section class="card">
+    <details><summary>自分のワークフローを追加する</summary>
+    <p class="muted">ComfyUI の「Export (API)」で書き出した JSON を貼ります。値のところを次の目印に書き換えます。<br>
+    <code>{{PROMPT}}</code> プロンプト ／ <code>{{SEED}}</code> シード ／ <code>{{NEGATIVE}}</code> ネガティブ<br>
+    <code>{{IMAGE1}}</code>〜<code>{{IMAGE9}}</code> 参照画像（LoadImage の image） ／ <code>{{VIDEO1}}</code>〜 参照動画<br>
+    <code>{{WIDTH}}</code> <code>{{HEIGHT}}</code> 大きさ ／ <code>{{FRAMES}}</code> コマ数（24fps）<br>10Eros など、自分で組んだワークフローもこれで使えます。</p>
+    <label for="wfName">名前</label><input id="wfName" type="text" maxlength="60" placeholder="例：10Eros 画像→動画">
+    <label>種類</label><div class="seg" id="wfKind"><button data-v="image" class="on">画像</button><button data-v="video">動画</button></div>
+    <label for="wfJson">JSON</label><textarea id="wfJson" style="min-height:160px;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    <div class="row" style="margin-top:12px"><button id="wfSave" class="sub">保存</button><button id="wfDel" class="sub" hidden>選んでいるひな形を消す</button></div>
+    <p id="wfMsg" class="err"></p></details>
+  </section>
 </section>
 </main>
+
+<nav id="nav"><button data-t="make" class="on"><i>✦</i>つくる</button><button data-t="list"><i>▦</i>できたもの</button><button data-t="models"><i>◫</i>モデル</button><button data-t="server"><i>⏻</i>サーバー</button></nav>
+
+<dialog id="pick"><div class="dlg-h"><b>参照にするものを選ぶ</b><button class="small" id="pickDone" type="button">決定</button></div><div class="pickgrid" id="pickGrid"></div></dialog>
+
 <script>
-const $=s=>document.querySelector(s), API="/admin/studio/api";
+const $=s=>document.querySelector(s), API="/admin/studio/api", FILE="/admin/studio/file/";
 const STATE={running:"稼働中",starting:"起動中…",scheduling:"GPUの空き待ち",stopping:"停止中…",stopped:"停止",offline:"オフライン"};
 const JOBST={queued:"順番待ち",running:"生成中…",done:"完了",error:"エラー",cancelled:"取り消し"};
-let presets=[], polling=new Set(), last=null;
-async function api(p,opt={}){const r=await fetch(API+p,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...opt});
-  if(r.status===401){location.href="/admin";throw new Error("login")}const j=await r.json().catch(()=>({ok:false,detail:"応答が読めません"}));return j}
-function seg(id){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));el.dispatchEvent(new Event("change"))});return()=>el.querySelector(".on").dataset.v}
-const aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind");
+const FOLDERS={loras:"LoRA",checkpoints:"チェックポイント（SD・SDXL など）",diffusion_models:"拡散モデル（FLUX・LTX・10Eros など）",text_encoders:"テキストエンコーダ",vae:"VAE",latent_upscale_models:"潜在アップスケーラ（LTX）",upscale_models:"アップスケーラ",clip_vision:"CLIP Vision",controlnet:"ControlNet",embeddings:"Embeddings"};
+let presets=[], cur={}, polling=new Set(), last=null, refs=[], loras=[], modelCache=null, jobList=[], gptReady=false, dlTimer=null, dlRunning=0;
+
+async function api(p,opt={}){let r;try{r=await fetch(API+p,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...opt})}catch(e){return{ok:false,detail:"通信できませんでした"}}
+  if(r.status===401){location.href="/admin";throw new Error("login")}return r.json().catch(()=>({ok:false,detail:"応答が読めません（"+r.status+"）"}))}
+function seg(id){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));el.dispatchEvent(new Event("change"))});
+  const get=()=>el.querySelector(".on").dataset.v;get.set=v=>{const b=el.querySelector('[data-v="'+v+'"]');if(b)el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};return get}
+const aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=ms=>new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const gb=n=>n==null?"":(n/1e9>=1?(n/1e9).toFixed(1)+"GB":Math.max(1,Math.round(n/1e6))+"MB");
+const has=o=>(cur.opts||[]).includes(o);
 
+// ---- タブ ----
+function tab(name){document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=="t-"+name);
+  $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
+  if(name==="list")loadJobs();if(name==="models")loadModels(true);if(name==="server")refresh(true);scrollTo(0,0)}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
+$("#pill").onclick=()=>tab("server");
+
+// ---- サーバー ----
 async function refresh(credit){
-  const s=await api("/status"+(credit?"?credit":""));last=s;
+  const s=await api("/status"+(credit?"?credit":""));if(s.ok===false&&!s.configured)return;last=s;
   const miss=[];if(!s.configured?.vast)miss.push("VAST_API_KEY");if(!s.configured?.comfy)miss.push("COMFY_URL");
   $("#setup").hidden=!miss.length;$("#setup").innerHTML=miss.length?"<b>設定がまだです：</b>"+miss.join("、")+" を Cloudflare の「変数とシークレット」に登録してください。":"";
   const v=s.vast, st=v?v.state:(s.vastError?"offline":"stopped");
-  $("#pill").className="pill "+st;$("#pill").textContent=v?STATE[st]||st:(s.vastError?"Vastに接続できません":"インスタンスなし");
+  const label=v?STATE[st]||st:(s.vastError?"Vastに接続できません":"インスタンスなし");
+  for(const id of ["#pill","#pill2"]){$(id).className="pill "+st;$(id).textContent=label}
   $("#on").disabled=!v||!["stopped","offline"].includes(st);$("#off").disabled=!v||!["running","starting","scheduling"].includes(st);
   const f=[];if(v){f.push(["GPU",esc(v.gpu||"—")+(v.vram?" / "+v.vram+"GB":"")]);f.push(["料金",v.dph!=null?"$"+v.dph.toFixed(3)+"/時":"—"]);}
   if(s.credit!=null||window._credit!=null){if(s.credit!=null)window._credit=s.credit;f.push(["Vastの残高","$"+Number(window._credit).toFixed(2)]);}
   if(s.comfy)f.push(["ComfyUI",s.comfy.ok?("接続OK"+(s.comfy.running+s.comfy.pending?"（処理中 "+(s.comfy.running+s.comfy.pending)+"件）":"")):"準備中 / 接続できません"]);
+  f.push(["GPT Image",s.configured?.openai?"使えます":"未設定（OPENAI_API_KEY）"]);
   $("#facts").innerHTML=f.map(([a,b])=>"<div><b>"+a+"</b>"+b+"</div>").join("");
   let m="";if(st==="scheduling")m="前回のGPUが他の人に使われていて待っています。長く続くなら、Vastで同じ条件のインスタンスを借り直してください。";
-  if(s.vastError)m=s.vastError;if(v&&v.msg&&st!=="running")m+=(m?"\\n":"")+v.msg;
-  $("#vmsg").textContent=m;
-  $("#auto").checked=s.autoStop;
+  if(s.vastError)m=s.vastError;if(v&&v.msg&&st!=="running")m+=(m?" / ":"")+v.msg;
+  $("#vmsg").textContent=m;$("#auto").checked=s.autoStop;
   let al="使っていなければ "+s.idleMin+" 分で自動停止";
   if(s.autoStop&&st==="running"&&s.lastActive){const left=Math.max(0,Math.round((s.lastActive+s.idleMin*60000-Date.now())/60000));al+="（あと約"+left+"分）"}
-  $("#autoLabel").textContent=al;
-  $("#go").disabled=!(s.comfy&&s.comfy.ok);
-  $("#go").textContent=s.comfy&&s.comfy.ok?"生成する":(st==="running"?"ComfyUIの準備を待っています…":"先にサーバーを起動してください");
+  $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;updateGo();
 }
+function comfyOk(){return !!(last&&last.comfy&&last.comfy.ok)}
+function updateGo(){const g=$("#go");
+  if(cur.engine==="openai"){g.disabled=!gptReady;g.textContent=gptReady?"生成する":"OPENAI_API_KEY を登録してください";return}
+  const st=last&&last.vast?last.vast.state:"";g.disabled=!comfyOk();
+  g.textContent=comfyOk()?"生成する":(st==="running"?"ComfyUIの準備を待っています…":"先にサーバーを起動してください（サーバータブ）")}
 async function power(action){
   if(action==="stop"&&!confirm("GPUサーバーを停止しますか？（生成中のものは止まります）"))return;
   $("#on").disabled=$("#off").disabled=true;const r=await api("/power",{method:"POST",body:JSON.stringify({action})});
   $("#vmsg").textContent=r.ok?(action==="start"?"起動を頼みました。ComfyUIが使えるまで数分かかります。":"停止を頼みました。"):(r.detail||r.msg||"失敗しました");
-  setTimeout(()=>refresh(),2000);
-}
+  setTimeout(()=>refresh(),2000)}
 $("#on").onclick=()=>power("start");$("#off").onclick=()=>power("stop");
 $("#auto").onchange=async e=>{await api("/settings",{method:"POST",body:JSON.stringify({autoStop:e.target.checked})});refresh()};
+$("#copyProv").onclick=async()=>{try{await navigator.clipboard.writeText($("#prov").textContent);$("#copyProv").textContent="コピーしました"}catch(e){$("#copyProv").textContent="長押しでコピーしてください"}};
 
-async function loadPresets(){const r=await api("/presets");presets=r.presets||[];
-  $("#preset").innerHTML=presets.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+(p.builtin?"":"（自作）")+"</option>").join("");onPreset()}
-function onPreset(){const p=presets.find(x=>x.id===$("#preset").value)||{};$("#secWrap").hidden=!(p.builtin&&p.kind==="video");$("#wfDel").hidden=!!p.builtin}
+// ---- ひな形 ----
+async function loadPresets(keep){const r=await api("/presets");presets=r.presets||[];gptReady=!!r.gpt;
+  const g=(e)=>presets.filter(p=>e(p)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+"</option>").join("");
+  $("#preset").innerHTML='<optgroup label="画像">'+g(p=>p.builtin&&p.kind==="image")+'</optgroup><optgroup label="動画">'+g(p=>p.builtin&&p.kind==="video")+"</optgroup>"+
+    (presets.some(p=>!p.builtin)?'<optgroup label="自作">'+g(p=>!p.builtin)+"</optgroup>":"");
+  if(keep&&presets.some(p=>p.id===keep))$("#preset").value=keep;else{const saved=localStore("preset");if(saved&&presets.some(p=>p.id===saved))$("#preset").value=saved}
+  onPreset()}
+function localStore(k,v){try{if(v===undefined)return localStorage.getItem("cpstudio:"+k);localStorage.setItem("cpstudio:"+k,v)}catch(e){return null}}
+function onPreset(){cur=presets.find(x=>x.id===$("#preset").value)||{};localStore("preset",cur.id||"");
+  $("#hint").textContent=cur.hint||"";
+  $("#refBox").hidden=!has("refs");$("#negBox").hidden=!has("negative");$("#secWrap").hidden=!has("seconds");
+  $("#gptBox").hidden=!has("gpt");$("#ckptBox").hidden=!has("ckpt");$("#loraBox").hidden=!has("loras");
+  $("#stepsBox").hidden=!has("steps");$("#cfgBox").hidden=!has("cfg");
+  const r=cur.refs||{image:0,video:0};
+  $("#refRule").textContent=cur.id==="i2v"?"（1枚目＝最初のコマ・2枚目＝最後のコマ／任意）":("（"+[r.image?"画像 "+r.image+"枚まで":"",r.video?"動画 "+r.video+"本まで":""].filter(Boolean).join("・")+"）");
+  $("#wfDel").hidden=!!cur.builtin;renderRefs();updateGo();
+  if((has("ckpt")||has("loras"))&&!modelCache)loadModels(false)}
 $("#preset").onchange=onPreset;
 
+// ---- 参照 ----
+function thumb(it){const src=FILE+it.id;return (it.type||"").startsWith("video/")?'<video src="'+src+'#t=0.1" muted playsinline preload="metadata"></video><span class="v">▶ 動画</span>':'<img src="'+src+'" alt="" loading="lazy">'}
+function renderRefs(){const lim=cur.refs||{image:0,video:0};const total=(lim.image||0)+(lim.video||0);
+  let h=refs.map((it,i)=>'<div class="ref">'+thumb(it)+'<span class="n">'+(i+1)+'</span><button class="x" data-rm="'+i+'" type="button">×</button></div>').join("");
+  if(it_under(total))h+='<button class="add" id="addFile" type="button"><b>＋</b>写真・動画</button><button class="add" id="addLib" type="button"><b>▦</b>できたもの<br>から選ぶ</button>';
+  $("#refs").innerHTML=h;$("#denoiseBox").hidden=!(has("denoise")&&refs.length)}
+function it_under(total){return refs.length<Math.max(total,0)}
+$("#refs").onclick=e=>{const rm=e.target.closest("[data-rm]");if(rm){refs.splice(+rm.dataset.rm,1);renderRefs();return}
+  if(e.target.closest("#addFile"))$("#fileIn").click();if(e.target.closest("#addLib"))openPick()};
+async function shrink(f){if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
+  try{const bm=await createImageBitmap(f);const s=Math.min(1,2048/Math.max(bm.width,bm.height));
+    if(s===1&&f.size<8e6&&/jpeg|png|webp/.test(f.type))return f;
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",0.9))}catch(e){return f}}
+$("#fileIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";$("#gmsg").textContent="";
+  for(const f0 of files){const lim=cur.refs||{};if(refs.length>=(lim.image||0)+(lim.video||0))break;
+    $("#gmsg").textContent="送信中… "+f0.name;const f=await shrink(f0);
+    if(f.size>24*1024*1024){$("#gmsg").textContent="24MB までです（動画は短くしてください）";continue}
+    let r;try{r=await (await fetch(API+"/upload",{method:"POST",credentials:"same-origin",headers:{"Content-Type":f.type||f0.type,"X-Name":encodeURIComponent(f0.name||"upload")},body:f})).json()}catch(x){r={ok:false,detail:"送信できませんでした"}}
+    if(!r.ok){$("#gmsg").textContent=r.detail||"送信できませんでした";continue}
+    refs.push({id:r.item.id,type:r.item.type});renderRefs();$("#gmsg").textContent=""}};
+let picked=[];
+async function openPick(){picked=[];$("#pickGrid").innerHTML='<p class="muted" style="grid-column:1/-1">読み込み中…</p>';$("#pick").showModal();
+  const r=await api("/library");const items=(r.items||[]).filter(x=>x.id&&!refs.some(y=>y.id===x.id));
+  $("#pickGrid").innerHTML=items.length?items.map(it=>'<button type="button" data-id="'+esc(it.id)+'" data-type="'+esc(it.type)+'">'+thumb(it)+'<span class="tag">'+(it.source==="upload"?"アップ":"生成")+"</span></button>").join(""):'<p class="muted" style="grid-column:1/-1">まだありません。</p>'}
+$("#pickGrid").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;const i=picked.findIndex(x=>x.id===b.dataset.id);
+  if(i>=0){picked.splice(i,1);b.classList.remove("sel")}else{picked.push({id:b.dataset.id,type:b.dataset.type});b.classList.add("sel")}};
+$("#pickDone").onclick=()=>{const lim=cur.refs||{};for(const p of picked){if(refs.length>=(lim.image||0)+(lim.video||0))break;refs.push(p)}$("#pick").close();renderRefs()};
+$("#pick").addEventListener("click",e=>{if(e.target===$("#pick"))$("#pick").close()});
+
+// ---- モデル・LoRA の選択 ----
+function opts(list,sel){return list.map(x=>'<option'+(x.name===sel?" selected":"")+">"+esc(x.name)+"</option>").join("")}
+function fillModelPickers(){const f=(modelCache&&modelCache.folders)||{};const ck=f.checkpoints||[];const prev=$("#ckpt").value||localStore("ckpt");
+  $("#ckpt").innerHTML=ck.length?opts(ck,prev):'<option value="">（まだありません。「モデル」タブから入れてください）</option>';renderLoras()}
+function renderLoras(){const all=((modelCache&&modelCache.folders)||{}).loras||[];
+  $("#loras").innerHTML=loras.map((l,i)=>'<div class="lora"><select data-li="'+i+'">'+(all.length?opts(all,l.name):"<option>"+esc(l.name||"（LoRA がありません）")+"</option>")+'</select><input type="range" min="0" max="2" step="0.05" value="'+l.strength+'" data-ls="'+i+'"><button class="x" data-lx="'+i+'" type="button">×</button><span class="val">強さ '+Number(l.strength).toFixed(2)+"</span></div>").join("")}
+$("#addLora").onclick=()=>{const all=((modelCache&&modelCache.folders)||{}).loras||[];if(!all.length&&modelCache){$("#gmsg").textContent="LoRA がまだありません。「モデル」タブから入れてください";return}
+  loras.push({name:all[0]?all[0].name:"",strength:1});renderLoras()};
+$("#loras").addEventListener("input",e=>{const s=e.target.dataset.ls;if(s!=null){loras[+s].strength=+e.target.value;e.target.parentNode.querySelector(".val").textContent="強さ "+Number(e.target.value).toFixed(2)}});
+$("#loras").addEventListener("change",e=>{const i=e.target.dataset.li;if(i!=null)loras[+i].name=e.target.value});
+$("#loras").addEventListener("click",e=>{const x=e.target.closest("[data-lx]");if(x){loras.splice(+x.dataset.lx,1);renderLoras()}});
+$("#ckpt").onchange=e=>localStore("ckpt",e.target.value);
+$("#denoise").oninput=e=>$("#denoiseV").textContent=Number(e.target.value).toFixed(2);
+
+// ---- 生成 ----
 $("#go").onclick=async()=>{
   $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt){$("#gmsg").textContent="プロンプトを入れてください";return}
-  $("#go").disabled=true;const seed=$("#seed").value===""?undefined:parseInt($("#seed").value,10);
-  const r=await api("/generate",{method:"POST",body:JSON.stringify({preset:$("#preset").value,prompt,seed,aspect:aspect(),seconds:parseInt(sec(),10)})});
-  $("#go").disabled=false;
+  if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#gmsg").textContent="参照を"+cur.refs.min+"つ以上付けてください";return}
+  const num=id=>$(id).value===""?undefined:Number($(id).value);
+  const body={preset:cur.id,prompt,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
+    gptModel:gptModel(),quality:quality(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[]};
+  const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":"送っています…";
+  const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
   if(!r.ok){$("#gmsg").textContent=r.detail||r.error||"失敗しました";return}
-  await loadJobs();watch(r.job.key);
-};
+  $("#gmsg").className="okmsg";$("#gmsg").textContent=r.job.status==="done"?"できました。「できたもの」に入っています":"受け付けました。「できたもの」で進み具合が見られます";
+  setTimeout(()=>{$("#gmsg").className="err"},4000);
+  watch(r.job.key);if(r.job.status==="done")tab("list")};
 
+// ---- できたもの ----
 function card(j){
   const f=(j.files||[]).find(x=>x.id);const a=j.aspect||"wide";
   let media=JOBST[j.status]||j.status;
-  if(f){const src="/admin/studio/file/"+f.id;media=f.type.startsWith("video")?'<video src="'+src+'" muted loop playsinline controls preload="metadata"></video>':f.type.startsWith("image")?'<a href="'+src+'" target="_blank"><img src="'+src+'" loading="lazy" alt=""></a>':'<a href="'+src+'">ファイル</a>'}
-  const acts=[];if(f)acts.push('<a href="/admin/studio/file/'+f.id+'" download>保存</a>');
+  if(f){const src=FILE+f.id;media=f.type.startsWith("video")?'<video src="'+src+'" muted loop playsinline controls preload="metadata"></video>':f.type.startsWith("image")?'<a href="'+src+'" target="_blank"><img src="'+src+'" loading="lazy" alt=""></a>':'<a href="'+src+'">ファイル</a>'}
+  const acts=[];if(f){acts.push('<a href="'+FILE+f.id+'" download>保存</a>');acts.push('<button data-ref="'+f.id+'" data-type="'+esc(f.type)+'">参照に使う</button>')}
+  acts.push('<button data-again="'+j.key+'">もう一度</button>');
   if(["queued","running"].includes(j.status))acts.push('<button data-cancel="'+j.key+'">取り消し</button>');
   acts.push('<button data-del="'+j.key+'">削除</button>');
-  return '<div class="job" id="j-'+j.key+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p><div class="muted">'+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
-async function loadJobs(){const r=await api("/jobs");const list=r.jobs||[];
-  $("#jobs").innerHTML=list.length?list.map(card).join(""):'<p class="muted">まだありません。</p>';
-  list.filter(j=>["queued","running"].includes(j.status)).forEach(j=>watch(j.key))}
+  return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p><div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
+function drawJobs(){const k=filter();const list=jobList.filter(j=>k==="all"||j.kind===k);
+  $("#jobs").innerHTML=list.length?list.map(card).join(""):'<p class="muted">まだありません。</p>'}
+async function loadJobs(){const r=await api("/jobs");jobList=r.jobs||[];drawJobs();
+  jobList.filter(j=>["queued","running"].includes(j.status)).forEach(j=>watch(j.key))}
+$("#filter").addEventListener("change",drawJobs);
 function watch(key){if(polling.has(key))return;polling.add(key);
   const tick=async()=>{const r=await api("/job?id="+encodeURIComponent(key)).catch(()=>null);
-    if(r&&r.job){const el=document.getElementById("j-"+key);const html=card(r.job);if(el)el.outerHTML=html;
-      if(!["queued","running"].includes(r.job.status)){polling.delete(key);return}}
-    setTimeout(tick,4000)};setTimeout(tick,2500)}
-$("#jobs").addEventListener("click",async e=>{const c=e.target.closest("[data-cancel]"),d=e.target.closest("[data-del]");
+    if(r&&r.job){const i=jobList.findIndex(x=>x.key===key);const j={...r.job};if(i>=0)jobList[i]=j;else jobList.unshift(j);
+      const el=document.getElementById("j-"+key);if(el)el.outerHTML=card(j);else if(!$("#t-list").hidden)drawJobs();
+      if(!["queued","running"].includes(j.status)){polling.delete(key);return}}
+    setTimeout(tick,4000)};setTimeout(tick,1500)}
+$("#jobs").addEventListener("click",async e=>{const c=e.target.closest("[data-cancel]"),d=e.target.closest("[data-del]"),rf=e.target.closest("[data-ref]"),ag=e.target.closest("[data-again]");
   if(c){await api("/cancel",{method:"POST",body:JSON.stringify({key:c.dataset.cancel})});loadJobs()}
-  if(d&&confirm("削除しますか？")){await api("/delete",{method:"POST",body:JSON.stringify({key:d.dataset.del})});loadJobs()}});
+  if(d&&confirm("削除しますか？")){await api("/delete",{method:"POST",body:JSON.stringify({key:d.dataset.del})});loadJobs()}
+  if(rf){tab("make");const lim=cur.refs||{};if(!has("refs")||refs.length>=(lim.image||0)+(lim.video||0)){$("#gmsg").textContent="今の「つくるもの」では参照をこれ以上付けられません。つくるものを変えてから、「できたものから選ぶ」で付けてください";return}
+    if(!refs.some(x=>x.id===rf.dataset.ref))refs.push({id:rf.dataset.ref,type:rf.dataset.type});renderRefs()}
+  if(ag){const r=await api("/job?id="+encodeURIComponent(ag.dataset.again));if(r.job)applyParams(r.job)}});
+function applyParams(j){const p=j.params||{preset:j.preset,prompt:j.prompt,aspect:j.aspect,seconds:j.seconds};
+  if(presets.some(x=>x.id===p.preset)){$("#preset").value=p.preset}
+  refs=(p.refItems||[]).slice();loras=(p.loras||[]).map(l=>({...l}));onPreset();
+  $("#prompt").value=p.prompt||j.prompt||"";$("#neg").value=p.negative||"";aspect.set(p.aspect||"wide");if(p.seconds)sec.set(String(p.seconds));
+  if(p.gptModel)gptModel.set(p.gptModel);if(p.quality)quality.set(p.quality);if(p.ckpt){$("#ckpt").value=p.ckpt;localStore("ckpt",p.ckpt)}
+  $("#steps").value=p.steps||"";$("#cfg").value=p.cfg||"";if(p.denoise){$("#denoise").value=p.denoise;$("#denoiseV").textContent=Number(p.denoise).toFixed(2)}
+  $("#seed").value="";renderLoras();tab("make")}
 $("#reload").onclick=()=>{loadJobs();refresh(true)};
 
+// ---- モデルタブ ----
+$("#dlFolder").innerHTML=Object.entries(FOLDERS).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("");
+async function loadModels(render){const r=await api("/models");
+  if(r.ok){modelCache=r;fillModelPickers()}
+  if(!render)return;
+  $("#mNote").hidden=r.ok&&r.tools;
+  $("#mNote").innerHTML=!r.ok?esc(r.detail||"サーバーに接続できません"):'サイトからモデルを入れる部品がまだサーバーに入っていません。「サーバー」タブの<b>セットアップ</b>を Vast のターミナルで実行してください。（今はチェックポイントと LoRA の一覧だけ表示しています）';
+  $("#dlGo").disabled=!(r.ok&&r.tools);
+  if(!r.ok){$("#folders").innerHTML="";$("#disk").textContent="";return}
+  $("#disk").textContent=r.disk?"空き "+gb(r.disk.free)+" ／ 全体 "+gb(r.disk.total)+(r.tokens?"　・Hugging Face トークン："+(r.tokens.hf?"あり":"なし")+"　・Civitai トークン："+(r.tokens.civitai?"あり":"なし"):""):"";
+  $("#folders").innerHTML=Object.entries(r.folders||{}).map(([k,list])=>'<details'+(k==="loras"||k==="checkpoints"?" open":"")+'><summary>'+esc(FOLDERS[k]||k)+"（"+list.length+"）</summary>"+
+    (list.length?'<ul class="flist">'+list.map(x=>"<li><span>"+esc(x.name)+(x.size?' <span class="muted">'+gb(x.size)+"</span>":"")+"</span>"+(r.tools?'<button data-mdel="'+esc(k)+'" data-name="'+esc(x.name)+'">削除</button>':"")+"</li>").join("")+"</ul>":'<p class="muted">なし</p>')+"</details>").join("");
+  if(r.tools)loadDownloads()}
+$("#mReload").onclick=()=>loadModels(true);
+$("#folders").onclick=async e=>{const b=e.target.closest("[data-mdel]");if(!b)return;
+  if(!confirm(b.dataset.name+" をサーバーから削除しますか？（元に戻せません。もう一度使うときは入れ直しです）"))return;
+  const r=await api("/models/delete",{method:"POST",body:JSON.stringify({folder:b.dataset.mdel,name:b.dataset.name})});if(!r.ok)alert(r.detail||r.error||"失敗しました");loadModels(true)};
+$("#dlGo").onclick=async()=>{const url=$("#dlUrl").value.trim();$("#dlMsg").textContent="";
+  if(!url.startsWith("https://")){$("#dlMsg").textContent="https:// で始まる URL を貼ってください";return}
+  const r=await api("/models/download",{method:"POST",body:JSON.stringify({url,folder:$("#dlFolder").value,filename:$("#dlName").value.trim()})});
+  if(!r.ok){$("#dlMsg").textContent=r.detail||r.error||"失敗しました";return}
+  $("#dlUrl").value="";$("#dlName").value="";loadDownloads()};
+async function loadDownloads(){clearTimeout(dlTimer);const r=await api("/models/downloads");const list=(r.downloads||[]);
+  $("#dls").innerHTML=list.length?"<label>ダウンロード</label>"+list.map(d=>{const pct=d.total?Math.min(100,Math.round(d.done/d.total*100)):null;
+    return '<div style="margin:0 0 10px;font-size:13px"><div class="mono">'+esc(d.filename||d.url)+'</div><div class="bar"><i style="width:'+(d.state==="done"?100:(pct||3))+'%"></i></div><span class="muted">'+
+      (d.state==="running"?"入れています "+gb(d.done)+(d.total?" / "+gb(d.total)+"（"+pct+"%）":""):d.state==="done"?"完了"+(d.note?"（もう入っていました）":""):"失敗："+esc(d.error||""))+"</span></div>"}).join(""):"";
+  const running=list.filter(d=>d.state==="running").length;const finished=dlRunning>running;dlRunning=running;
+  if(running)dlTimer=setTimeout(loadDownloads,3000);if(finished)loadModels(true)}
+
+// ---- 自作ワークフロー ----
 $("#wfSave").onclick=async()=>{const r=await api("/workflow",{method:"POST",body:JSON.stringify({label:$("#wfName").value,kind:wfKind(),json:$("#wfJson").value})});
-  $("#wfMsg").textContent=r.ok?"保存しました":(r.detail||"失敗しました");if(r.ok){$("#wfJson").value="";await loadPresets();$("#preset").value=r.id;onPreset()}};
+  $("#wfMsg").textContent=r.ok?"保存しました。「つくる」の一番下（自作）に出ます":(r.detail||"失敗しました");if(r.ok){$("#wfJson").value="";await loadPresets(r.id)}};
 $("#wfDel").onclick=async()=>{if(!confirm("このひな形を消しますか？"))return;const r=await api("/workflow?id="+encodeURIComponent($("#preset").value),{method:"DELETE"});$("#wfMsg").textContent=r.ok?"消しました":(r.detail||"失敗しました");loadPresets()};
 
-refresh(true);loadPresets();loadJobs();setInterval(()=>{if(!document.hidden)refresh()},10000);
+refresh(true).then(()=>{if(comfyOk())loadModels(false)});loadPresets();loadJobs();
+setInterval(()=>{if(!document.hidden)refresh()},10000);
 </script></body></html>`;
 }
