@@ -151,5 +151,14 @@
   "file": "017.glsl",
   "thumb": "shader-017.jpg",
   "date": "2026-12-20"
+ },
+ {
+  "no": 18,
+  "title": "Mercury Drop",
+  "kind": "液体メタル",
+  "note": "生成りの部屋に浮かぶ水銀の雫が、ゆっくり溶け合っては離れ、朱の灯りを映す",
+  "file": "018.glsl",
+  "thumb": "shader-018.jpg",
+  "date": "2026-12-21"
  }
 ]
