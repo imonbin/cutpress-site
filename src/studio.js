@@ -17,7 +17,8 @@
 
 import { FLUX2_KLEIN_LEAN, LTX25_T2V } from "./studio-workflows.js";
 
-const VAST = "https://console.vast.ai/api/v0";
+const VAST_HOST = "https://console.vast.ai";
+const VAST = VAST_HOST + "/api/v0";
 const P = "studio:";
 const MAX_FILE = 24 * 1024 * 1024; // KV の1件の上限（25MiB）より少し小さく
 
@@ -170,14 +171,13 @@ async function settings(env, b) {
 }
 
 async function findInstance(env) {
-  if (env.VAST_INSTANCE_ID) {
-    const r = await vast(env, `/instances/${encodeURIComponent(env.VAST_INSTANCE_ID)}/`);
-    const i = r.instances ?? r.instance ?? r;
-    return Array.isArray(i) ? i[0] || null : (i && i.id ? i : null);
-  }
-  const r = await vast(env, "/instances/");
+  // 一覧は v1（/api/v1/instances）。v0 の一覧は 410 で廃止された
+  const q = new URLSearchParams({ limit: "25" });
+  if (env.VAST_INSTANCE_ID) q.set("select_filters", JSON.stringify({ id: { eq: Number(env.VAST_INSTANCE_ID) } }));
+  const r = await vast(env, "/api/v1/instances?" + q);
   const list = Array.isArray(r.instances) ? r.instances : [];
   if (!list.length) return null;
+  if (env.VAST_INSTANCE_ID) return list.find((i) => String(i.id) === String(env.VAST_INSTANCE_ID)) || list[0];
   const labeled = list.filter((i) => /cutpress/i.test(i.label || ""));
   const pool = labeled.length ? labeled : list;
   return pool.sort((a, b) => (b.start_date || b.id || 0) - (a.start_date || a.id || 0))[0];
@@ -195,7 +195,7 @@ function vastState(i) {
 const isRunning = (i) => String(i.actual_status || "").toLowerCase() === "running";
 
 async function vast(env, path, init = {}) {
-  const res = await fetch(VAST + path, {
+  const res = await fetch((path.startsWith("/api/") ? VAST_HOST : VAST) + path, {
     ...init,
     headers: { Authorization: `Bearer ${env.VAST_API_KEY}`, "Content-Type": "application/json", Accept: "application/json" },
     signal: AbortSignal.timeout(15000),
