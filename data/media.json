@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "-FMdsh0GIoU",
+   "title": "12月21日（月）東京の天気｜朝は雪か雨❄ 午後は晴れ 最低1℃ #Shorts",
+   "date": "2026-12-20",
+   "url": "https://www.youtube.com/shorts/-FMdsh0GIoU",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/-FMdsh0GIoU/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-21"
+  },
+  {
    "id": "LDPEfuiZdMA",
    "title": "12月20日（日）東京の天気｜一日雨☔ 夜は雪かも 最高7℃ #Shorts",
    "date": "2026-12-20",
@@ -9,6 +20,17 @@
    "thumb": "https://i.ytimg.com/vi/LDPEfuiZdMA/hqdefault.jpg",
    "channel": "tonytony",
    "handle": "tonytony-l1u",
+   "seen": "2026-12-21"
+  },
+  {
+   "id": "yj3npPLW3Tk",
+   "title": "このサメ、口を開けると…中に誰かいる！？ #Shorts",
+   "date": "2026-12-20",
+   "url": "https://www.youtube.com/shorts/yj3npPLW3Tk",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/yj3npPLW3Tk/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
    "seen": "2026-12-21"
   },
   {
@@ -188,17 +210,6 @@
    "seen": "2026-12-19"
   },
   {
-   "id": "OTO5XQTYuLg",
-   "title": "白紙から60秒で星の魔法少女が完成するまで✨ #イラスト #メイキング #Shorts",
-   "date": "2026-12-18",
-   "url": "https://www.youtube.com/shorts/OTO5XQTYuLg",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/OTO5XQTYuLg/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-19"
-  },
-  {
    "id": "IYM60iPILwM",
    "title": "ダランベール法を1000人で試したら破産率92.8%だった",
    "date": "2026-12-18",
@@ -318,17 +329,6 @@
    "channel": "tony chan",
    "handle": "tony2love",
    "seen": "2026-12-16"
-  },
-  {
-   "id": "p-3M8Uqtgyc",
-   "title": "12月15日（火）東京の天気｜くもりのち晴れ 最高10℃ 傘いらず #Shorts",
-   "date": "2026-12-14",
-   "url": "https://www.youtube.com/shorts/p-3M8Uqtgyc",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/p-3M8Uqtgyc/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-15"
   }
  ],
  "booth": [
@@ -453,7 +453,7 @@
    "seen": "2026-12-20"
   }
  ],
- "updated": "2026-12-21 00:28",
+ "updated": "2026-12-21 09:46",
  "kindle": [
   {
    "id": "B0HSS26T2H",
@@ -461,6 +461,13 @@
    "url": "https://www.amazon.co.jp/dp/B0HSS26T2H",
    "thumb": "https://m.media-amazon.com/images/I/71x0jRwTFdL._AC_UY218_.jpg",
    "seen": "2026-12-20"
+  },
+  {
+   "id": "B0HVPKJQGH",
+   "title": "または",
+   "url": "https://www.amazon.co.jp/dp/B0HVPKJQGH",
+   "thumb": "",
+   "seen": "2026-12-21"
   }
  ],
  "gumroad": [
