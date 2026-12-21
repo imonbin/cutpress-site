@@ -49,22 +49,27 @@
    "date": "2026-12-21",
    "kind": "design",
    "no": 33
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "anim",
+   "no": 19
   }
  ],
  "today": {
-  "date": "2026-12-21",
-  "kind": "design",
-  "no": 33,
-  "title": "落ちた円",
-  "file": "promo-20261221.mp4",
+  "date": "2026-12-22",
+  "kind": "anim",
+  "no": 19,
+  "title": "色の組み合わせ見本",
+  "file": "promo-20261222.mp4",
   "captions": {
-   "threads": "今日のTシャツ案「落ちた円」\n\n丸い穴のあいた黒い縦長の長方形の横に、そこから抜け落ちたような同じ大きさの赤い円が、地面の帯の上に転がっています。黒は長方形と帯の2枚で…\n\nこのデザインで、カッティングシートのTシャツを作れます。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：BODY CONTROL（Strudel で作曲）\n※AIを使って制作しています",
-   "instagram": "今日のTシャツ案「落ちた円」\n\n丸い穴のあいた黒い縦長の長方形の横に、そこから抜け落ちたような同じ大きさの赤い円が、地面の帯の上に転がっています。黒は長方形と帯の2枚で抜きは1か所、赤は円を1枚切るだけなので作りやすい案です。\n\nこのデザインで、カッティングシートのTシャツを作れます。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：BODY CONTROL（Strudel で作曲）\n※AIを使って制作しています\n\n#オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
-   "x": "今日のTシャツ案「落ちた円」\n丸い穴のあいた黒い縦長の長方形の横に、そこから抜け落ちたような同じ大きさの赤い円が、地面の帯の上…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
-   "tiktok": "今日のTシャツ案「落ちた円」　丸い穴のあいた黒い縦長の長方形の横に、そこから抜け落ちたような同じ大きさの赤い円が、地面の帯の上に転がっています。黒は長方形と帯の2枚で…　サイトはプロフィールから #オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
+   "threads": "今日のアニメーション「色の組み合わせ見本」\n\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わ…\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROMATIC GHOST（Strudel で作曲）",
+   "instagram": "今日のアニメーション「色の組み合わせ見本」\n\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わります。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROMATIC GHOST（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「色の組み合わせ見本」\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「色の組み合わせ見本」　9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わ…　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": true,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261221.mp4"
+   "ai": false,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261222.mp4"
   },
   "posted": {}
  }
