@@ -17,6 +17,8 @@
   "kv_namespaces": [
     { "binding": "ORDERS" }
   ],
+  // スタジオ（/admin/studio）：使っていない GPU サーバーを10分ごとに確かめて止める
+  "triggers": { "crons": ["*/10 * * * *"] },
   // ダッシュボードで登録した変数を、公開のたびに消さない
   "keep_vars": true
 }
