@@ -81,12 +81,27 @@ fi
 
 # ---- 5. トンネル ----
 say "トンネル（comfy.cutpress.net）"
-if pgrep -f "cloudflared.*tunnel" >/dev/null; then echo "動いています"
+CF="$(command -v cloudflared || echo /opt/instance-tools/bin/cloudflared)"
+if [ -n "${CF_TUNNEL_TOKEN:-}" ] && command -v supervisorctl >/dev/null && [ -d /etc/supervisor/conf.d ]; then
+  # サーバーを止めて・また起動しても、トンネルが自動で立ち上がるようにする
+  cat > /etc/supervisor/conf.d/cutpress-tunnel.conf <<CONF
+[program:cutpress-tunnel]
+command=/bin/sh -c '. /workspace/.cutpress_env; exec $CF tunnel --no-autoupdate run --token "\$CF_TUNNEL_TOKEN"'
+autostart=true
+autorestart=true
+startretries=999
+stdout_logfile=/workspace/cloudflared.log
+redirect_stderr=true
+CONF
+  pkill -f "cloudflared.*tunnel.*run" 2>/dev/null; sleep 1
+  supervisorctl reread >/dev/null; supervisorctl update >/dev/null; supervisorctl restart cutpress-tunnel >/dev/null 2>&1 || supervisorctl start cutpress-tunnel
+  sleep 4; supervisorctl status cutpress-tunnel
+  echo "トンネルを自動起動にしました（ログ: /workspace/cloudflared.log）"
+elif pgrep -f "cloudflared.*tunnel" >/dev/null; then echo "動いています"
 elif [ -n "${CF_TUNNEL_TOKEN:-}" ]; then
-  CF="$(command -v cloudflared || echo /opt/instance-tools/bin/cloudflared)"
   nohup "$CF" tunnel --no-autoupdate run --token "$CF_TUNNEL_TOKEN" > /workspace/cloudflared.log 2>&1 &
-  echo "動かしました（ログ: /workspace/cloudflared.log）"
-else echo "CF_TUNNEL_TOKEN が無いので飛ばしました"; fi
+  echo "動かしました（ログ: /workspace/cloudflared.log）。サーバーを起動し直したときは、このスクリプトをもう一度実行してください"
+else echo "CF_TUNNEL_TOKEN が無いので飛ばしました（comfy.cutpress.net につながりません）"; fi
 
 say "完了。サイトの「モデル」タブで中身を確認できます"
 df -h /workspace | tail -1
