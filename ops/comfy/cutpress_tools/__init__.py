@@ -7,6 +7,8 @@ can manage models from an iPhone:
   POST /cutpress/download   -> {"url", "folder", "filename"?}  start a background download
   GET  /cutpress/downloads  -> progress of downloads
   POST /cutpress/delete     -> {"folder", "name"}  delete one model file
+  POST /cutpress/node       -> {"url"}  git clone a custom node from GitHub (+ its requirements)
+  POST /cutpress/restart    -> restart ComfyUI (supervisor), to load new nodes
 
 ComfyUI itself sits behind Cloudflare Access, so only the studio (service token)
 and the owner can reach these routes.
@@ -19,6 +21,8 @@ Tokens are read from the server's environment or /workspace/.cutpress_env, never
 import os
 import re
 import shutil
+import subprocess
+import sys
 import threading
 import time
 import urllib.parse
@@ -175,6 +179,7 @@ async def models(_request):
         "folders": {f: list_folder(f) for f in FOLDERS},
         "disk": {"free": du.free, "total": du.total},
         "tokens": {"hf": bool(token("HF_TOKEN")), "civitai": bool(token("CIVITAI_TOKEN"))},
+        "nodes": list_nodes(),
     })
 
 
@@ -224,3 +229,71 @@ async def delete(request):
         return web.json_response({"ok": False, "error": "not found"}, status=404)
     os.remove(p)
     return web.json_response({"ok": True})
+
+
+# ---------- custom nodes ----------
+NODES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def list_nodes():
+    try:
+        return sorted(d for d in os.listdir(NODES_DIR)
+                      if os.path.isdir(os.path.join(NODES_DIR, d)) and not d.startswith((".", "__")))
+    except OSError:
+        return []
+
+
+@routes.post("/cutpress/node")
+async def add_node(request):
+    b = await request.json()
+    url = str(b.get("url") or "").strip().rstrip("/")
+    m = re.fullmatch(r"https://github\.com/([\w.\-]+)/([\w.\-]+?)(?:\.git)?", url)
+    if not m:
+        return web.json_response({"ok": False, "error": "GitHub のリポジトリの URL（https://github.com/作者/名前）を貼ってください"}, status=400)
+    name = m.group(2)
+    dest = os.path.join(NODES_DIR, name)
+
+    def work():
+        if os.path.isdir(os.path.join(dest, ".git")):
+            subprocess.run(["git", "-C", dest, "pull", "--ff-only", "-q"], timeout=300, check=False)
+            note = "更新しました（もう入っていました）"
+        else:
+            r = subprocess.run(["git", "clone", "-q", "--depth", "1", url + ".git", dest], capture_output=True, text=True, timeout=600)
+            if r.returncode != 0:
+                raise RuntimeError("git clone に失敗しました: " + (r.stderr or "")[-300:])
+            note = "入れました：" + name
+        req = os.path.join(dest, "requirements.txt")
+        if os.path.exists(req):
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", req], capture_output=True, text=True, timeout=1500)
+            if r.returncode != 0:
+                note += "（必要な部品の一部が入りませんでした: " + (r.stderr or "")[-200:] + "）"
+        return note
+
+    try:
+        import asyncio
+        note = await asyncio.get_running_loop().run_in_executor(None, work)
+    except Exception as e:  # noqa: BLE001
+        return web.json_response({"ok": False, "error": str(e)[:500]}, status=500)
+    return web.json_response({"ok": True, "note": note, "name": name})
+
+
+@routes.post("/cutpress/restart")
+async def restart(_request):
+    svc = ""
+    try:
+        out = subprocess.run(["supervisorctl", "status"], capture_output=True, text=True, timeout=20).stdout
+        for line in out.splitlines():
+            if "comfy" in line.split()[0].lower():
+                svc = line.split()[0]
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    if svc:
+        subprocess.Popen(["sh", "-c", "sleep 1; supervisorctl restart " + svc], start_new_session=True)
+    else:
+        # supervisor が無いとき：自分自身を起動し直す（ComfyUI-Manager と同じやり方）
+        def again():
+            time.sleep(1)
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+        threading.Thread(target=again, daemon=True).start()
+    return web.json_response({"ok": True, "via": svc or "execv"})

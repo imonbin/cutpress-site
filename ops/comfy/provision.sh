@@ -53,6 +53,7 @@ node ComfyUI-GGUF https://github.com/city96/ComfyUI-GGUF
 node ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
 node ComfyUI-KJNodes https://github.com/kijai/ComfyUI-KJNodes
 node 10S-Comfy-nodes https://github.com/TenStrip/10S-Comfy-nodes
+node ComfyUI-Frame-Interpolation https://github.com/Fannovel16/ComfyUI-Frame-Interpolation
 "$PY" -m pip install -q -U "huggingface_hub[hf_xet]" || true
 
 # ---- 3. 基本モデル（FLUX.2 Klein 4B） ----
