@@ -11,7 +11,8 @@
 //   CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET
 //                       … ComfyUI の URL に Cloudflare Access をかけたときのサービストークン（推奨）
 //   COMFY_TOKEN         … ComfyUI 側がトークン認証のときだけ（Authorization: Bearer で送る）
-//   OPENAI_API_KEY      … GPT Image を使うとき
+//   OPENAI_API_KEY + ENABLE_PAID_APIS=1
+//                       … 有料の GPT Image を使うときだけ。どちらかが無ければ画面に出ない（初期設定は無料のみ）
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
 //
 // 生成した画像・動画と、参照用にアップした写真・動画は KV（ORDERS）に studio: で始まる名前で
@@ -174,12 +175,16 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/status") return json(await status(env, url.searchParams.has("credit")));
     if (path === "/api/power" && M === "POST") return json(await power(env, await body(request)));
     if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
-    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: !!env.OPENAI_API_KEY });
+    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env) });
+    if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
+    if (path === "/api/form" && M === "POST") return json(await saveForm(env, await body(request)));
+    if (path === "/api/models/node" && M === "POST") return json(await comfyTool(env, "/cutpress/node", await body(request)));
+    if (path === "/api/models/restart" && M === "POST") return json(await comfyTool(env, "/cutpress/restart", {}));
     if (path === "/api/workflow" && M === "POST") return json(await saveWorkflow(env, await body(request)));
     if (path === "/api/workflow" && M === "DELETE") return json(await deleteWorkflow(env, url.searchParams.get("id")));
     if (path === "/api/generate" && M === "POST") return json(await generate(env, await body(request)));
     if (path === "/api/job") return json(await job(env, url.searchParams.get("id")));
-    if (path === "/api/jobs") return json(await jobs(env));
+    if (path === "/api/jobs") return json(await jobs(env, url.searchParams.get("cursor")));
     if (path === "/api/cancel" && M === "POST") return json(await cancel(env, await body(request)));
     if (path === "/api/delete" && M === "POST") return json(await deleteJob(env, await body(request)));
     if (path === "/api/upload" && M === "POST") return json(await upload(env, request));
@@ -339,7 +344,7 @@ async function comfyQueue(env) {
 
 // ---------- ひな形 ----------
 async function presetList(env) {
-  const out = Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, builtin: true }));
+  const out = Object.entries(PRESETS).filter(([, p]) => p.engine !== "openai" || paidOk(env)).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, builtin: true }));
   const list = await env.ORDERS.list({ prefix: P + "wf:" });
   for (const k of list.keys) {
     const m = k.metadata || {};
@@ -479,7 +484,7 @@ async function comfyUpload(env, ref) {
 
 // GPT Image（OpenAI）：その場で作って、できた画像を保存する
 async function openaiGenerate(env, o, imgRefs, params, now) {
-  need(env.OPENAI_API_KEY, "OPENAI_API_KEY が登録されていません（Cloudflare の「変数とシークレット」に追加してください）");
+  if (!paidOk(env)) throw new Error("有料の API は使わない設定です（GPT Image はオフ）");
   const model = GPT_MODELS[o.gptModel];
   const size = SIZES.gpt[o.aspect];
   const auth = { Authorization: `Bearer ${env.OPENAI_API_KEY}` };
@@ -578,9 +583,20 @@ async function job(env, key) {
   return { ok: true, job: rec };
 }
 
-async function jobs(env) {
-  const list = await env.ORDERS.list({ prefix: P + "job:", limit: 60 });
-  return { ok: true, jobs: list.keys.map((k) => ({ key: k.name.slice(P.length + 4), ...(k.metadata || {}) })) };
+const paidOk = (env) => !!env.OPENAI_API_KEY && String(env.ENABLE_PAID_APIS || "") === "1";
+
+// できたものは自動では消えない。古いものは「もっと見る」で続きを読む
+async function jobs(env, cursor) {
+  const list = await env.ORDERS.list({ prefix: P + "job:", limit: 60, cursor: cursor || undefined });
+  return { ok: true, jobs: list.keys.map((k) => ({ key: k.name.slice(P.length + 4), ...(k.metadata || {}) })), cursor: list.list_complete ? null : list.cursor };
+}
+
+// 「つくる」の入力内容をサーバーに覚えておく（iPhone・PC どこで開いても同じ状態から）
+async function saveForm(env, b) {
+  const text = JSON.stringify(b || {});
+  if (text.length > 20000) throw new Error("大きすぎます");
+  await env.ORDERS.put(P + "form", text);
+  return { ok: true };
 }
 
 async function cancel(env, b) {
@@ -655,7 +671,7 @@ async function deleteUpload(env, b) {
 async function models(env) {
   try {
     const r = await comfyJson(env, "/cutpress/models");
-    return { ok: true, tools: true, folders: r.folders, disk: r.disk, tokens: r.tokens };
+    return { ok: true, tools: true, folders: r.folders, disk: r.disk, tokens: r.tokens, nodes: r.nodes || null };
   } catch (e) {
     if (!/404/.test(e.message)) return { ok: false, error: "offline", detail: "ComfyUI に接続できません（サーバーを起動してください）：" + e.message };
     // 部品がまだ入っていない：ComfyUI 標準の一覧だけ返す
@@ -847,6 +863,8 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 <section class="tab" id="t-list" hidden>
   <div class="row" style="justify-content:space-between;margin:4px 0 12px"><div class="seg" id="filter" style="flex:1;max-width:280px"><button data-v="all" class="on">すべて</button><button data-v="image">画像</button><button data-v="video">動画</button></div><button class="sub small" id="reload">更新</button></div>
   <div class="jobs" id="jobs"></div>
+  <p class="muted" style="text-align:center">できたものは「削除」を押さない限り消えません。</p>
+  <button class="sub" id="more" hidden style="width:100%">もっと見る</button>
 </section>
 
 <!-- モデル -->
@@ -863,6 +881,13 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
     <button id="dlGo" style="width:100%;margin-top:14px">サーバーに入れる</button>
     <p id="dlMsg" class="err"></p>
     <div id="dls"></div>
+  </div>
+  <div class="card">
+    <h2>ノード（機能）を足す</h2>
+    <p class="muted">アップスケール・コマ補間（なめらか化）・顔の固定など、ComfyUI のノードを GitHub の URL で入れます。入れたあとは「ComfyUI を再起動」を押してください（1〜2分）。</p>
+    <label for="ndUrl">GitHub の URL</label><input id="ndUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://github.com/作者/ノード名">
+    <div class="row" style="margin-top:12px"><button id="ndGo" class="sub">ノードを入れる</button><button id="rsGo" class="sub">ComfyUI を再起動</button></div>
+    <p id="ndMsg" class="err"></p><div id="nodes" class="muted"></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">入っているもの</h2><button class="sub small" id="mReload">更新</button></div><p id="disk" class="muted"></p><div id="folders"></div></div>
 </section>
@@ -940,7 +965,7 @@ async function refresh(credit){
   const f=[];if(v){f.push(["GPU",esc(v.gpu||"—")+(v.vram?" / "+v.vram+"GB":"")]);f.push(["料金",v.dph!=null?"$"+v.dph.toFixed(3)+"/時":"—"]);}
   if(s.credit!=null||window._credit!=null){if(s.credit!=null)window._credit=s.credit;f.push(["Vastの残高","$"+Number(window._credit).toFixed(2)]);}
   if(s.comfy)f.push(["ComfyUI",s.comfy.ok?("接続OK"+(s.comfy.running+s.comfy.pending?"（処理中 "+(s.comfy.running+s.comfy.pending)+"件）":"")):"準備中 / 接続できません"]);
-  f.push(["GPT Image",s.configured?.openai?"使えます":"未設定（OPENAI_API_KEY）"]);
+  f.push(["料金","Vast のサーバー代だけ（有料 API はオフ）"]);
   $("#facts").innerHTML=f.map(([a,b])=>"<div><b>"+a+"</b>"+b+"</div>").join("");
   let m="";if(st==="scheduling")m="前回のGPUが他の人に使われていて待っています。長く続くなら、Vastで同じ条件のインスタンスを借り直してください。";
   if(s.vastError)m=s.vastError;if(v&&v.msg&&st!=="running")m+=(m?" / ":"")+v.msg;
@@ -1037,7 +1062,7 @@ $("#go").onclick=async()=>{
   const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
   if(!r.ok){$("#gmsg").textContent=r.detail||r.error||"失敗しました";return}
   $("#gmsg").className="okmsg";$("#gmsg").textContent=r.job.status==="done"?"できました。「できたもの」に入っています":"受け付けました。「できたもの」で進み具合が見られます";
-  setTimeout(()=>{$("#gmsg").className="err"},4000);
+  setTimeout(()=>{$("#gmsg").className="err"},4000);saveForm(true);
   watch(r.job.key);if(r.job.status==="done")tab("list")};
 
 // ---- できたもの ----
@@ -1052,7 +1077,9 @@ function card(j){
   return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p><div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
 function drawJobs(){const k=filter();const list=jobList.filter(j=>k==="all"||j.kind===k);
   $("#jobs").innerHTML=list.length?list.map(card).join(""):'<p class="muted">まだありません。</p>'}
-async function loadJobs(){const r=await api("/jobs");jobList=r.jobs||[];drawJobs();
+let jobCursor=null;
+async function loadJobs(more){const r=await api("/jobs"+(more&&jobCursor?"?cursor="+encodeURIComponent(jobCursor):""));jobCursor=r.cursor||null;
+  jobList=more?jobList.concat(r.jobs||[]):(r.jobs||[]);drawJobs();$("#more").hidden=!jobCursor;
   jobList.filter(j=>["queued","running"].includes(j.status)).forEach(j=>watch(j.key))}
 $("#filter").addEventListener("change",drawJobs);
 function watch(key){if(polling.has(key))return;polling.add(key);
@@ -1067,14 +1094,25 @@ $("#jobs").addEventListener("click",async e=>{const c=e.target.closest("[data-ca
   if(rf){tab("make");const lim=cur.refs||{};if(!has("refs")||refs.length>=(lim.image||0)+(lim.video||0)){$("#gmsg").textContent="今の「つくるもの」では参照をこれ以上付けられません。つくるものを変えてから、「できたものから選ぶ」で付けてください";return}
     if(!refs.some(x=>x.id===rf.dataset.ref))refs.push({id:rf.dataset.ref,type:rf.dataset.type});renderRefs()}
   if(ag){const r=await api("/job?id="+encodeURIComponent(ag.dataset.again));if(r.job)applyParams(r.job)}});
-function applyParams(j){const p=j.params||{preset:j.preset,prompt:j.prompt,aspect:j.aspect,seconds:j.seconds};
+function applyParams(j,stay){const p=j.params||{preset:j.preset,prompt:j.prompt,aspect:j.aspect,seconds:j.seconds};
   if(presets.some(x=>x.id===p.preset)){$("#preset").value=p.preset}
   refs=(p.refItems||[]).slice();loras=(p.loras||[]).map(l=>({...l}));onPreset();
   $("#prompt").value=p.prompt||j.prompt||"";$("#neg").value=p.negative||"";aspect.set(p.aspect||"wide");if(p.seconds)sec.set(String(p.seconds));
   if(p.gptModel)gptModel.set(p.gptModel);if(p.quality)quality.set(p.quality);if(p.ckpt){$("#ckpt").value=p.ckpt;localStore("ckpt",p.ckpt)}
   $("#steps").value=p.steps||"";$("#cfg").value=p.cfg||"";if(p.denoise){$("#denoise").value=p.denoise;$("#denoiseV").textContent=Number(p.denoise).toFixed(2)}
-  $("#seed").value="";renderLoras();tab("make")}
-$("#reload").onclick=()=>{loadJobs();refresh(true)};
+  $("#seed").value=stay&&p.seed!=null?p.seed:"";renderLoras();if(!stay)tab("make");saveForm()}
+// 入力内容は自動で保存（この端末にすぐ・サーバーに少し後で）。次に開いたときに元どおりになる
+function formState(){return{preset:cur.id,prompt:$("#prompt").value,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),gptModel:gptModel(),quality:quality(),
+  ckpt:$("#ckpt").value||localStore("ckpt")||"",loras,refItems:refs,steps:$("#steps").value,cfg:$("#cfg").value,denoise:+$("#denoise").value,seed:$("#seed").value===""?null:$("#seed").value,saved:Date.now()}}
+let formTimer=null,restoring=false;
+function saveForm(now){if(restoring)return;const st=formState();localStore("form",JSON.stringify(st));clearTimeout(formTimer);
+  formTimer=setTimeout(()=>api("/form",{method:"POST",body:JSON.stringify(st)}),now?0:8000)}
+async function restoreForm(){let a=null,b=null;try{a=JSON.parse(localStore("form")||"null")}catch(e){}
+  const r=await api("/form");b=r&&r.form;const st=[a,b].filter(Boolean).sort((x,y)=>(y.saved||0)-(x.saved||0))[0];
+  if(!st)return;restoring=true;applyParams({params:{...st,seed:st.seed}},true);restoring=false}
+for(const ev of ["input","change","click"])$("#t-make").addEventListener(ev,()=>saveForm());
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&formTimer){clearTimeout(formTimer);api("/form",{method:"POST",body:JSON.stringify(formState()),keepalive:true})}});
+$("#reload").onclick=()=>{loadJobs();refresh(true)};$("#more").onclick=()=>loadJobs(true);
 
 // ---- モデルタブ ----
 $("#dlFolder").innerHTML=Object.entries(FOLDERS).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("");
@@ -1088,6 +1126,7 @@ async function loadModels(render){const r=await api("/models");
   $("#disk").textContent=r.disk?"空き "+gb(r.disk.free)+" ／ 全体 "+gb(r.disk.total)+(r.tokens?"　・Hugging Face トークン："+(r.tokens.hf?"あり":"なし")+"　・Civitai トークン："+(r.tokens.civitai?"あり":"なし"):""):"";
   $("#folders").innerHTML=Object.entries(r.folders||{}).map(([k,list])=>'<details'+(k==="loras"||k==="checkpoints"?" open":"")+'><summary>'+esc(FOLDERS[k]||k)+"（"+list.length+"）</summary>"+
     (list.length?'<ul class="flist">'+list.map(x=>"<li><span>"+esc(x.name)+(x.size?' <span class="muted">'+gb(x.size)+"</span>":"")+"</span>"+(r.tools?'<button data-mdel="'+esc(k)+'" data-name="'+esc(x.name)+'">削除</button>':"")+"</li>").join("")+"</ul>":'<p class="muted">なし</p>')+"</details>").join("");
+  $("#nodes").innerHTML=r.nodes?"入っているノード："+r.nodes.map(esc).join("、"):"";$("#ndGo").disabled=$("#rsGo").disabled=!(r.ok&&r.tools);
   if(r.tools)loadDownloads()}
 $("#mReload").onclick=()=>loadModels(true);
 $("#folders").onclick=async e=>{const b=e.target.closest("[data-mdel]");if(!b)return;
@@ -1105,12 +1144,19 @@ async function loadDownloads(){clearTimeout(dlTimer);const r=await api("/models/
   const running=list.filter(d=>d.state==="running").length;const finished=dlRunning>running;dlRunning=running;
   if(running)dlTimer=setTimeout(loadDownloads,3000);if(finished)loadModels(true)}
 
+$("#ndGo").onclick=async()=>{const url=$("#ndUrl").value.trim();$("#ndMsg").className="err";
+  if(!url.startsWith("https://github.com/")){$("#ndMsg").textContent="https://github.com/ で始まる URL を貼ってください";return}
+  $("#ndMsg").textContent="入れています…（1分ほど）";const r=await api("/models/node",{method:"POST",body:JSON.stringify({url})});
+  if(r.ok){$("#ndMsg").className="okmsg";$("#ndMsg").textContent=(r.note||"入れました")+"。「ComfyUI を再起動」を押すと使えます";$("#ndUrl").value="";loadModels(true)}else $("#ndMsg").textContent=r.detail||r.error||"失敗しました"};
+$("#rsGo").onclick=async()=>{if(!confirm("ComfyUI を再起動しますか？（生成中のものは止まります。1〜2分で戻ります）"))return;
+  const r=await api("/models/restart",{method:"POST"});$("#ndMsg").className=r.ok?"okmsg":"err";$("#ndMsg").textContent=r.ok?"再起動しています。1〜2分待ってから使ってください":(r.detail||"失敗しました")};
+
 // ---- 自作ワークフロー ----
 $("#wfSave").onclick=async()=>{const r=await api("/workflow",{method:"POST",body:JSON.stringify({label:$("#wfName").value,kind:wfKind(),json:$("#wfJson").value})});
   $("#wfMsg").textContent=r.ok?"保存しました。「つくる」の一番下（自作）に出ます":(r.detail||"失敗しました");if(r.ok){$("#wfJson").value="";await loadPresets(r.id)}};
 $("#wfDel").onclick=async()=>{if(!confirm("このひな形を消しますか？"))return;const r=await api("/workflow?id="+encodeURIComponent($("#preset").value),{method:"DELETE"});$("#wfMsg").textContent=r.ok?"消しました":(r.detail||"失敗しました");loadPresets()};
 
-refresh(true).then(()=>{if(comfyOk())loadModels(false)});loadPresets();loadJobs();
+refresh(true).then(()=>{if(comfyOk())loadModels(false)});loadPresets().then(restoreForm);loadJobs();
 setInterval(()=>{if(!document.hidden)refresh()},10000);
 </script></body></html>`;
 }
