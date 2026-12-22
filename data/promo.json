@@ -54,22 +54,27 @@
    "date": "2026-12-22",
    "kind": "anim",
    "no": 19
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "art",
+   "no": 22
   }
  ],
  "today": {
-  "date": "2026-12-22",
-  "kind": "anim",
-  "no": 19,
-  "title": "色の組み合わせ見本",
-  "file": "promo-20261222.mp4",
+  "date": "2026-12-23",
+  "kind": "art",
+  "no": 22,
+  "title": "伊勢型紙の雪輪",
+  "file": "promo-20261223.mp4",
   "captions": {
-   "threads": "今日のアニメーション「色の組み合わせ見本」\n\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わ…\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROMATIC GHOST（Strudel で作曲）",
-   "instagram": "今日のアニメーション「色の組み合わせ見本」\n\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わります。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROMATIC GHOST（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
-   "x": "今日のアニメーション「色の組み合わせ見本」\n9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のアニメーション「色の組み合わせ見本」　9枚のちがう色のTシャツに、同じ虹の形をちがう色のシートでプレスしていきます。シャツとシートの組み合わせで、同じデザインでも雰囲気が変わ…　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "threads": "今日のAIアート「伊勢型紙の雪輪」\n\n柿渋の和紙を細かく彫りぬいた型紙に、冬の窓の光がすけて雪輪と松葉の模様がうかびます。\n\n毎日ひとつ、新しいAIアートをサイトで公開しています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROME PULSE（Strudel で作曲）\n※AIを使って制作しています",
+   "instagram": "今日のAIアート「伊勢型紙の雪輪」\n\n柿渋の和紙を細かく彫りぬいた型紙に、冬の窓の光がすけて雪輪と松葉の模様がうかびます。\n\n毎日ひとつ、新しいAIアートをサイトで公開しています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROME PULSE（Strudel で作曲）\n※AIを使って制作しています\n\n#AIアート #ちぎり絵 #デジタルアート #CUTPRESS",
+   "x": "今日のAIアート「伊勢型紙の雪輪」\n柿渋の和紙を細かく彫りぬいた型紙に、冬の窓の光がすけて雪輪と松葉の模様がうかびます。\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
+   "tiktok": "今日のAIアート「伊勢型紙の雪輪」　柿渋の和紙を細かく彫りぬいた型紙に、冬の窓の光がすけて雪輪と松葉の模様がうかびます。　サイトはプロフィールから #AIアート #ちぎり絵 #デジタルアート #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261222.mp4"
+   "ai": true,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261223.mp4"
   },
   "posted": {}
  }
