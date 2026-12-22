@@ -14,6 +14,9 @@
 //   OPENAI_API_KEY + ENABLE_PAID_APIS=1
 //                       … 有料の GPT Image を使うときだけ。どちらかが無ければ画面に出ない（初期設定は無料のみ）
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
+//   CF_TUNNEL_TOKEN / HF_TOKEN / CIVITAI_TOKEN
+//                       … サイトから GPU を借りるとき、新しいサーバーに渡して自動セットアップする（推奨）
+//   VAST_TEMPLATE_HASH  … 借りるときの ComfyUI テンプレート（省略時は今のサーバーと同じもの）
 //
 // 生成した画像・動画と、参照用にアップした写真・動画は KV（ORDERS）に studio: で始まる名前で
 // 保存するので、Vast を止めたり作り直したりしても、サイトに残る。
@@ -209,6 +212,11 @@ export async function handleStudio(request, env, url) {
     if (path === "/" && M === "GET") return html(studioPage());
     if (path === "/api/status") return json(await status(env, url.searchParams.has("credit")));
     if (path === "/api/power" && M === "POST") return json(await power(env, await body(request)));
+    if (path === "/api/offers" && M === "POST") return json(await offers(env, await body(request)));
+    if (path === "/api/rent" && M === "POST") return json(await rent(env, await body(request)));
+    if (path === "/api/instances") return json(await instances(env));
+    if (path === "/api/instance/select" && M === "POST") return json(await selectInstance(env, await body(request)));
+    if (path === "/api/instance/destroy" && M === "POST") return json(await destroyInstance(env, await body(request)));
     if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
     if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env) });
     if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
@@ -277,7 +285,7 @@ async function status(env, withCredit) {
   const st = await getState(env);
   const out = {
     ok: true,
-    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS, openai: !!env.OPENAI_API_KEY },
+    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS, openai: !!env.OPENAI_API_KEY, tunnelToken: !!env.CF_TUNNEL_TOKEN, hfToken: !!env.HF_TOKEN },
     autoStop: st.autoStop !== false,
     idleMin: idleMs(env) / 60000,
     lastActive: st.lastActive || null,
@@ -285,13 +293,10 @@ async function status(env, withCredit) {
   };
   if (env.VAST_API_KEY) {
     try {
-      const inst = await findInstance(env);
-      out.vast = inst ? {
-        id: inst.id, label: inst.label || "", state: vastState(inst), actual: inst.actual_status || null,
-        intended: inst.intended_status || null, gpu: inst.gpu_name ? `${inst.num_gpus > 1 ? inst.num_gpus + "× " : ""}${inst.gpu_name}` : "",
-        vram: inst.gpu_ram ? Math.round(inst.gpu_ram / 1024) : null, dph: num(inst.dph_total),
-        disk: num(inst.disk_space), msg: String(inst.status_msg || "").slice(0, 200),
-      } : null;
+      const list = await listInstances(env);
+      const inst = await findInstance(env, list);
+      out.vast = inst ? instInfo(inst) : null;
+      out.instanceCount = list.length;
     } catch (e) { out.vastError = e.message; }
     if (withCredit) {
       try { const u = await vast(env, "/users/current/"); out.credit = num(u.credit ?? u.balance); } catch { /* なくても動く */ }
@@ -325,17 +330,111 @@ async function settings(env, b) {
   return { ok: true, autoStop: st.autoStop !== false, lastActive: st.lastActive || null };
 }
 
-async function findInstance(env) {
+async function listInstances(env) {
   // 一覧は v1（/api/v1/instances）。v0 の一覧は 410 で廃止された
-  const q = new URLSearchParams({ limit: "25" });
-  if (env.VAST_INSTANCE_ID) q.set("select_filters", JSON.stringify({ id: { eq: Number(env.VAST_INSTANCE_ID) } }));
-  const r = await vast(env, "/api/v1/instances?" + q);
-  const list = Array.isArray(r.instances) ? r.instances : [];
+  const r = await vast(env, "/api/v1/instances?" + new URLSearchParams({ limit: "25" }));
+  return Array.isArray(r.instances) ? r.instances : [];
+}
+
+// 操作するインスタンス：サイトで選んだもの（KV）→ VAST_INSTANCE_ID → ラベル cutpress → いちばん新しいもの
+async function findInstance(env, list) {
+  list = list || await listInstances(env);
   if (!list.length) return null;
-  if (env.VAST_INSTANCE_ID) return list.find((i) => String(i.id) === String(env.VAST_INSTANCE_ID)) || list[0];
+  const st = await getState(env);
+  const pin = st.instanceId || env.VAST_INSTANCE_ID;
+  const pinned = pin && list.find((i) => String(i.id) === String(pin));
   const labeled = list.filter((i) => /cutpress/i.test(i.label || ""));
-  const pool = labeled.length ? labeled : list;
-  return pool.sort((a, b) => (b.start_date || b.id || 0) - (a.start_date || a.id || 0))[0];
+  const inst = pinned || (labeled.length ? labeled : list).sort((a, b) => (b.id || 0) - (a.id || 0))[0];
+  // 借り直すときのために、使っている ComfyUI テンプレートを覚えておく
+  const tpl = { hash: inst.template_hash_id || inst.template_hash || null, image: inst.image_uuid || inst.image || null };
+  if ((tpl.hash || tpl.image) && JSON.stringify(st.tpl || {}) !== JSON.stringify(tpl)) { st.tpl = tpl; await putState(env, st); }
+  return inst;
+}
+
+const instInfo = (inst) => ({
+  id: inst.id, label: inst.label || "", state: vastState(inst), actual: inst.actual_status || null,
+  intended: inst.intended_status || null, gpu: inst.gpu_name ? `${inst.num_gpus > 1 ? inst.num_gpus + "× " : ""}${inst.gpu_name}` : "",
+  vram: inst.gpu_ram ? Math.round(inst.gpu_ram / 1024) : null, dph: num(inst.dph_total),
+  disk: num(inst.disk_space), msg: String(inst.status_msg || "").slice(0, 200),
+  where: String(inst.geolocation || "").slice(0, 60),
+});
+
+// ---------- GPU を探して借りる ----------
+const REGIONS = {
+  asia: ["JP", "KR", "TW", "HK", "SG", "TH", "VN", "MY", "ID", "PH", "IN", "AU", "NZ"],
+  us: ["US", "CA", "MX", "BR"],
+  eu: ["DE", "FR", "GB", "NL", "SE", "NO", "FI", "PL", "CZ", "ES", "IT", "PT", "BE", "AT", "CH", "DK", "IE", "RO", "BG", "HU", "UA", "EE", "LT", "LV", "IS"],
+};
+const RAW = "https://raw.githubusercontent.com/imonbin/cutpress-site/main/ops/comfy/provision.sh";
+
+async function offers(env, b) {
+  need(env.VAST_API_KEY, "VAST_API_KEY が登録されていません");
+  const vram = [16, 24, 32, 48, 80].includes(Number(b.vram)) ? Number(b.vram) : 24;
+  const disk = [100, 150, 200, 300].includes(Number(b.disk)) ? Number(b.disk) : 150;
+  const maxPrice = Math.min(10, Math.max(0.05, Number(b.maxPrice) || 1.5));
+  const st = await getState(env);
+  const cudaTag = String((st.tpl && st.tpl.image) || "").match(/cuda-(\d+)\.(\d+)/);
+  const q = {
+    limit: 60, type: "ondemand", verified: { eq: true }, rentable: { eq: true }, rented: { eq: false },
+    num_gpus: { eq: 1 }, gpu_ram: { gte: vram * 1000 - 500 }, reliability: { gte: 0.97 },
+    disk_space: { gte: disk }, inet_down: { gte: 300 }, dph_total: { lte: maxPrice },
+    cuda_max_good: { gte: cudaTag ? Number(cudaTag[1] + "." + cudaTag[2]) : 12.8 },
+    allocated_storage: disk, order: [["dph_total", "asc"]],
+  };
+  if (REGIONS[b.region]) q.geolocation = { in: REGIONS[b.region] };
+  const r = await vast(env, "/bundles", { method: "POST", body: JSON.stringify(q) });
+  const list = (Array.isArray(r.offers) ? r.offers : r.offers ? [r.offers] : []).slice(0, 40).map((o) => ({
+    id: o.id, gpu: o.gpu_name, vram: Math.round((o.gpu_ram || 0) / 1024), dph: num(o.dph_total), where: o.geolocation || "",
+    rel: num(o.reliability2 ?? o.reliability), net: Math.round(o.inet_down || 0), cpu: o.cpu_cores_effective || o.cpu_cores || null,
+    ram: o.cpu_ram ? Math.round(o.cpu_ram / 1024) : null, dlperf: num(o.dlperf), cuda: num(o.cuda_max_good),
+  }));
+  return { ok: true, offers: list, disk, template: !!(st.tpl && (st.tpl.hash || st.tpl.image)) || !!env.VAST_TEMPLATE_HASH };
+}
+
+async function rent(env, b) {
+  need(env.VAST_API_KEY, "VAST_API_KEY が登録されていません");
+  const id = Number(b.offerId);
+  if (!Number.isInteger(id) || id <= 0) throw new Error("GPU を選んでください");
+  const disk = [100, 150, 200, 300].includes(Number(b.disk)) ? Number(b.disk) : 150;
+  const st = await getState(env);
+  const tpl = st.tpl || {};
+  const hash = env.VAST_TEMPLATE_HASH || tpl.hash;
+  if (!hash && !tpl.image) throw new Error("ComfyUI テンプレートが分かりません。最初の1台は Vast の画面で ComfyUI テンプレートから借りてください（以後はここから借りられます）");
+  // トークンは Cloudflare のシークレットから渡す（サイトの画面には出さない）
+  const envs = ["-e PROVISIONING_SCRIPT=" + RAW];
+  for (const k of ["CF_TUNNEL_TOKEN", "HF_TOKEN", "CIVITAI_TOKEN"]) if (env[k] && /^[\w.\-=+/]+$/.test(env[k])) envs.push(`-e ${k}=${env[k]}`);
+  const reqBody = { label: "cutpress", disk, env: envs.join(" "), target_state: "running", cancel_unavail: true };
+  if (hash) reqBody.template_hash_id = hash; else { reqBody.image = tpl.image; reqBody.runtype = "jupyter_direct"; }
+  const r = await vast(env, `/asks/${id}`, { method: "PUT", body: JSON.stringify(reqBody) });
+  if (!r.new_contract) throw new Error("借りられませんでした：" + (r.msg || r.error || "別の人が先に借りた可能性があります。もう一度探してください"));
+  st.instanceId = r.new_contract; st.lastActive = Date.now(); st.runningSince = Date.now();
+  await putState(env, st);
+  return { ok: true, id: r.new_contract, tunnel: !!env.CF_TUNNEL_TOKEN };
+}
+
+async function instances(env) {
+  need(env.VAST_API_KEY, "VAST_API_KEY が登録されていません");
+  const list = await listInstances(env);
+  const cur = await findInstance(env, list);
+  return { ok: true, current: cur ? cur.id : null, instances: list.sort((a, b) => b.id - a.id).map(instInfo) };
+}
+
+async function selectInstance(env, b) {
+  const st = await getState(env);
+  st.instanceId = Number(b.id) || null;
+  await putState(env, st);
+  return { ok: true };
+}
+
+async function destroyInstance(env, b) {
+  need(env.VAST_API_KEY, "VAST_API_KEY が登録されていません");
+  const id = Number(b.id);
+  const list = await listInstances(env);
+  if (!list.some((i) => i.id === id)) throw new Error("そのサーバーは見つかりません");
+  await vast(env, `/instances/${id}/`, { method: "DELETE" });
+  const st = await getState(env);
+  if (String(st.instanceId) === String(id)) { delete st.instanceId; await putState(env, st); }
+  return { ok: true };
 }
 
 function vastState(i) {
@@ -882,6 +981,16 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.04em}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#999}
 .pill.running::before{background:var(--ok)}.pill.starting::before,.pill.scheduling::before,.pill.stopping::before{background:#D9A400;animation:b 1s infinite}
 .pill.offline::before{background:var(--red)}@keyframes b{50%{opacity:.2}}
+.lamp{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:none;border:0;color:var(--ink);padding:0;min-height:0}
+.lamp i{width:14px;height:14px;border-radius:50%;background:#B9B5AA;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.lamp.running i{background:#2FBF4A;box-shadow:0 0 0 3px rgba(47,191,74,.2),0 0 10px #2FBF4A}
+.lamp.starting i,.lamp.scheduling i,.lamp.stopping i{background:#F2B705;box-shadow:0 0 8px #F2B705;animation:b 1s infinite}
+.lamp.offline i{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pwr{min-height:36px;padding:0 14px;font-size:13px;border-radius:999px}.pwr.on{background:#2F6B3A;border-color:#2F6B3A}.pwr.off{background:var(--red);border-color:var(--red)}
+.offer{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid #eee;padding:10px 0}
+.offer b{font-size:15px}.offer .price{font-size:15px;font-weight:700;text-align:right}.offer .sub2{grid-column:1;font-size:12px;color:var(--mute)}
+.offer button{grid-column:2;grid-row:2;min-height:36px;font-size:13px}
+.inst{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:10px 0;font-size:13px}.inst .row button{min-height:34px;font-size:12px;padding:0 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:12px 0 0;font-size:14px}.grid2 b{display:block;font-size:12px;color:var(--mute);font-weight:500}
 button{min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:15px;font-weight:600;font-family:inherit}
 button.sub{background:#fff;color:var(--ink)}button.danger{background:var(--red);border-color:var(--red)}button:disabled{opacity:.4}
@@ -939,7 +1048,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 #play video,#play img{width:100%;max-height:72vh;display:block;background:#000;object-fit:contain}
 .flist li span{word-break:break-all}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
 </style></head><body><main>
-<header><h1>STUDIO</h1><div class="row"><button id="pill" class="pill" type="button">確認中…</button><a href="/admin">注文</a></div></header>
+<header><h1>STUDIO</h1><div class="row"><button id="pill" class="lamp" type="button"><i></i><span>確認中…</span></button><button id="pwr" class="pwr" type="button" hidden></button><a href="/admin">注文</a></div></header>
 
 <div id="setup" class="card warn" hidden></div>
 
@@ -1063,6 +1172,24 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
     <label class="toggle"><input type="checkbox" id="auto"> <span id="autoLabel">使っていなければ自動で停止</span></label>
   </section>
   <section class="card">
+    <h2>GPUを探して借りる</h2>
+    <p class="muted">今空いているGPUを一覧から選ぶだけで借りられます。借りたサーバーは自動でセットアップされます（10分ほど）。</p>
+    <div id="rentWarn" class="muted" style="color:#8a5a00"></div>
+    <label>VRAM（GPUのメモリ）</label><div class="seg" id="oVram"><button data-v="24">24GB</button><button data-v="32">32GB</button><button data-v="48" class="on">48GB</button><button data-v="80">80GB</button></div>
+    <div class="opts">
+      <div><label>地域</label><div class="seg" id="oRegion"><button data-v="asia" class="on">アジア</button><button data-v="us">米国</button><button data-v="eu">欧州</button><button data-v="any">どこでも</button></div></div>
+      <div><label>1時間あたり</label><div class="seg" id="oPrice"><button data-v="0.5">〜$0.5</button><button data-v="1" class="on">〜$1</button><button data-v="2">〜$2</button><button data-v="4">〜$4</button></div></div>
+    </div>
+    <label>ディスク（モデルの置き場所）</label><div class="seg" id="oDisk"><button data-v="100">100GB</button><button data-v="150" class="on">150GB</button><button data-v="200">200GB</button><button data-v="300">300GB</button></div>
+    <button id="oFind" style="width:100%;margin-top:14px">空いているGPUを探す</button>
+    <p id="oMsg" class="err"></p><div id="offers"></div>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">借りているサーバー</h2><button class="sub small" id="iReload">更新</button></div>
+    <p class="muted">「使う」で操作するサーバーを切り替えます。使わなくなったサーバーは「削除」してください（止めていてもディスク代がかかります）。</p>
+    <div id="insts"></div>
+  </section>
+  <section class="card">
     <h2>サーバーのセットアップ</h2>
     <p class="muted">新しく借りたときや、サイトからモデルを入れる機能を足すときに、Vast のターミナルで1回だけ実行します。何度実行しても大丈夫です。</p>
     <div class="cmd mono" id="prov">${PROVISION}</div>
@@ -1108,7 +1235,7 @@ const has=o=>(cur.opts||[]).includes(o);
 // ---- タブ ----
 function tab(name){document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=="t-"+name);
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
-  if(name==="list")loadJobs();if(name==="drama")loadDramas();if(name==="models")loadModels(true);if(name==="server")refresh(true);scrollTo(0,0)}
+  if(name==="list")loadJobs();if(name==="drama")loadDramas();if(name==="models")loadModels(true);if(name==="server"){refresh(true);loadInsts()}scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 $("#pill").onclick=()=>tab("server");
 
@@ -1119,7 +1246,8 @@ async function refresh(credit){
   $("#setup").hidden=!miss.length;$("#setup").innerHTML=miss.length?"<b>設定がまだです：</b>"+miss.join("、")+" を Cloudflare の「変数とシークレット」に登録してください。":"";
   const v=s.vast, st=v?v.state:(s.vastError?"offline":"stopped");
   const label=v?STATE[st]||st:(s.vastError?"Vastに接続できません":"インスタンスなし");
-  for(const id of ["#pill","#pill2"]){$(id).className="pill "+st;$(id).textContent=label}
+  $("#pill").className="lamp "+st;$("#pill").querySelector("span").textContent=label;$("#pill2").className="pill "+st;$("#pill2").textContent=label;
+  const pw=$("#pwr");pw.hidden=!v;if(v){const canStop=["running","starting","scheduling"].includes(st);pw.dataset.a=canStop?"stop":"start";pw.textContent=canStop?"停止":"起動";pw.className="pwr "+(canStop?"off":"on");pw.disabled=st==="stopping"}
   $("#on").disabled=!v||!["stopped","offline"].includes(st);$("#off").disabled=!v||!["running","starting","scheduling"].includes(st);
   const f=[];if(v){f.push(["GPU",esc(v.gpu||"—")+(v.vram?" / "+v.vram+"GB":"")]);f.push(["料金",v.dph!=null?"$"+v.dph.toFixed(3)+"/時":"—"]);}
   if(s.credit!=null||window._credit!=null){if(s.credit!=null)window._credit=s.credit;f.push(["Vastの残高","$"+Number(window._credit).toFixed(2)]);}
@@ -1127,7 +1255,9 @@ async function refresh(credit){
   f.push(["料金","Vast のサーバー代だけ（有料 API はオフ）"]);
   $("#facts").innerHTML=f.map(([a,b])=>"<div><b>"+a+"</b>"+b+"</div>").join("");
   let m="";if(st==="scheduling")m="前回のGPUが他の人に使われていて待っています。長く続くなら、Vastで同じ条件のインスタンスを借り直してください。";
+  if(st==="scheduling")m="借りていたGPUが他の人に使われていて待っています。長く続くときは、下の「GPUを探して借りる」で別のGPUを借りてください。";
   if(s.vastError)m=s.vastError;if(v&&v.msg&&st!=="running")m+=(m?" / ":"")+v.msg;
+  $("#rentWarn").innerHTML=s.configured&&!s.configured.tunnelToken?"⚠ Cloudflare のシークレットに <b>CF_TUNNEL_TOKEN</b>（と HF_TOKEN）を入れておくと、借りたサーバーが自動で comfy.cutpress.net につながります。無いと借りたあとにターミナルでセットアップが必要です。":"";
   $("#vmsg").textContent=m;$("#auto").checked=s.autoStop;
   let al="使っていなければ "+s.idleMin+" 分で自動停止";
   if(s.autoStop&&st==="running"&&s.lastActive){const left=Math.max(0,Math.round((s.lastActive+s.idleMin*60000-Date.now())/60000));al+="（あと約"+left+"分）"}
@@ -1140,12 +1270,36 @@ function updateGo(){const g=$("#go");
   g.textContent=comfyOk()?"生成する":(st==="running"?"ComfyUIの準備を待っています…":"先にサーバーを起動してください（サーバータブ）")}
 async function power(action){
   if(action==="stop"&&!confirm("GPUサーバーを停止しますか？（生成中のものは止まります）"))return;
-  $("#on").disabled=$("#off").disabled=true;const r=await api("/power",{method:"POST",body:JSON.stringify({action})});
-  $("#vmsg").textContent=r.ok?(action==="start"?"起動を頼みました。ComfyUIが使えるまで数分かかります。":"停止を頼みました。"):(r.detail||r.msg||"失敗しました");
+  $("#on").disabled=$("#off").disabled=$("#pwr").disabled=true;const r=await api("/power",{method:"POST",body:JSON.stringify({action})});
+  const m=r.ok?(action==="start"?"起動を頼みました。ComfyUIが使えるまで数分かかります。":"停止を頼みました。"):(r.detail||r.msg||"失敗しました");$("#vmsg").textContent=m;$("#gmsg").textContent=r.ok?"":m;
   setTimeout(()=>refresh(),2000)}
-$("#on").onclick=()=>power("start");$("#off").onclick=()=>power("stop");
+$("#on").onclick=()=>power("start");$("#off").onclick=()=>power("stop");$("#pwr").onclick=e=>power(e.currentTarget.dataset.a);
 $("#auto").onchange=async e=>{await api("/settings",{method:"POST",body:JSON.stringify({autoStop:e.target.checked})});refresh()};
 $("#copyProv").onclick=async()=>{try{await navigator.clipboard.writeText($("#prov").textContent);$("#copyProv").textContent="コピーしました"}catch(e){$("#copyProv").textContent="長押しでコピーしてください"}};
+
+// ---- GPU を探して借りる ----
+const oVram=seg("#oVram"),oRegion=seg("#oRegion"),oPrice=seg("#oPrice"),oDisk=seg("#oDisk");
+let offerList=[];
+$("#oFind").onclick=async()=>{const b=$("#oFind");b.disabled=true;b.textContent="探しています…";$("#oMsg").textContent="";
+  const r=await api("/offers",{method:"POST",body:JSON.stringify({vram:+oVram(),region:oRegion(),maxPrice:+oPrice(),disk:+oDisk()})});b.disabled=false;b.textContent="空いているGPUを探す";
+  if(!r.ok){$("#oMsg").textContent=r.detail||"探せませんでした";return}offerList=r.offers||[];
+  if(!r.template)$("#oMsg").textContent="今のサーバーのテンプレートが分からないため、借りられない可能性があります";
+  $("#offers").innerHTML=offerList.length?offerList.map(o=>'<div class="offer"><b>'+esc(o.gpu)+" · "+o.vram+'GB</b><span class="price">$'+(o.dph||0).toFixed(3)+'/時</span><span class="sub2">'+esc(o.where||"場所不明")+" · 信頼度 "+(o.rel!=null?Math.round(o.rel*100)+"%":"—")+" · 回線 "+o.net+"Mbps"+(o.ram?" · RAM "+o.ram+"GB":"")+'</span><button data-rent="'+o.id+'">これを借りる</button></div>').join(""):'<p class="muted">条件に合う空きがありません。地域を「どこでも」にするか、予算を上げてみてください。</p>'};
+$("#offers").onclick=async e=>{const b=e.target.closest("[data-rent]");if(!b)return;const o=offerList.find(x=>String(x.id)===b.dataset.rent);
+  const curId=last&&last.vast?last.vast.id:null;
+  if(!confirm(o.gpu+"（"+o.vram+"GB・$"+(o.dph||0).toFixed(3)+"/時）を借りますか？"+String.fromCharCode(10)+"借りている間はずっと料金がかかります（使わないと30分で自動停止）。"+(curId?String.fromCharCode(10)+"今のサーバー（#"+curId+"）は自動では消えません。あとで「借りているサーバー」から削除できます。":"")))return;
+  b.disabled=true;b.textContent="借りています…";const r=await api("/rent",{method:"POST",body:JSON.stringify({offerId:o.id,disk:+oDisk()})});
+  if(!r.ok){b.disabled=false;b.textContent="これを借りる";$("#oMsg").textContent=r.detail||"借りられませんでした";return}
+  $("#offers").innerHTML="";$("#oMsg").className="okmsg";$("#oMsg").textContent="借りました（#"+r.id+"）。起動と自動セットアップに10分ほどかかります。ランプが緑になり、ComfyUIが「接続OK」になったら使えます。"+(r.tunnel?"":" ※CF_TUNNEL_TOKEN が無いので、ターミナルでセットアップを実行してください。");
+  setTimeout(()=>{$("#oMsg").className="err"},20000);refresh(true);loadInsts()};
+async function loadInsts(){const r=await api("/instances");if(!r.ok){$("#insts").innerHTML='<p class="muted">'+esc(r.detail||"読めませんでした")+"</p>";return}
+  $("#insts").innerHTML=(r.instances||[]).map(i=>'<div class="inst"><div><span class="lamp '+i.state+'"><i></i><span>'+esc(STATE[i.state]||i.state)+"</span></span><br>#"+i.id+" "+esc(i.gpu)+(i.vram?" "+i.vram+"GB":"")+" · "+(i.dph!=null?"$"+i.dph.toFixed(3)+"/時":"")+(i.where?" · "+esc(i.where):"")+(i.id===r.current?" <b>（使用中）</b>":"")+
+    '</div><div class="row">'+(i.id===r.current?"":'<button class="sub" data-use="'+i.id+'">使う</button>')+'<button class="danger" data-destroy="'+i.id+'">削除</button></div></div>').join("")||'<p class="muted">借りているサーバーはありません。上で探して借りてください。</p>'}
+$("#iReload").onclick=loadInsts;
+$("#insts").onclick=async e=>{const u=e.target.closest("[data-use]"),d=e.target.closest("[data-destroy]");
+  if(u){await api("/instance/select",{method:"POST",body:JSON.stringify({id:+u.dataset.use})});refresh(true);loadInsts()}
+  if(d&&confirm("サーバー #"+d.dataset.destroy+" を削除しますか？"+String.fromCharCode(10)+"中に入れたモデルも消えます。元に戻せません（できたものはサイトに残ります）。")){
+    const r=await api("/instance/destroy",{method:"POST",body:JSON.stringify({id:+d.dataset.destroy})});if(!r.ok)alert(r.detail||"削除できませんでした");refresh(true);loadInsts()}};
 
 // ---- ひな形 ----
 async function loadPresets(keep){const r=await api("/presets");presets=r.presets||[];gptReady=!!r.gpt;

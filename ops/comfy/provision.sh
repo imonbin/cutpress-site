@@ -23,6 +23,8 @@ PY="$(command -v python3)"
 [ -x /venv/main/bin/python ] && PY=/venv/main/bin/python
 
 say(){ printf '\n\033[1m== %s\033[0m\n' "$*"; }
+# 借りた直後（自動セットアップ）は ComfyUI の準備を少し待つ
+for i in $(seq 1 60); do [ -d "$CUI" ] && break; sleep 10; done
 [ -d "$CUI" ] || { echo "ComfyUI が $CUI にありません（COMFYUI_DIR=... で場所を指定）"; exit 1; }
 
 # ---- トークン ----
