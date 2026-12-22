@@ -198,5 +198,15 @@
   "video": "anim-20.mp4",
   "poster": "anim-20.jpg",
   "poster_frame": 160
+ },
+ {
+  "no": 21,
+  "date": "2026-12-23",
+  "title": "穴を通る光",
+  "comp": "LightCut",
+  "note": "赤いシートに刃が入って、いろいろな形がぬけます。シートが少し浮かんで光がぐるりと回ると、穴を通った光が下の紙の上をゆっくり動きます。",
+  "video": "anim-21.mp4",
+  "poster": "anim-21.jpg",
+  "poster_frame": 150
  }
 ]
