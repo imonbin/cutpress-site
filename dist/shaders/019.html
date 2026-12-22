@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning Noon（シェーダー No.019）｜CUTPRESS カットプレス</title>
+<meta name="description" content="生成りの部屋に置かれた朱の球と墨の台座へ、窓の光がゆっくり巡って柔らかな影を落とす">
+<meta property="og:title" content="Turning Noon（シェーダー No.019）｜CUTPRESS カットプレス">
+<meta property="og:description" content="生成りの部屋に置かれた朱の球と墨の台座へ、窓の光がゆっくり巡って柔らかな影を落とす">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=20261222103840">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261222103840">
+<link rel="canonical" href="https://cutpress.net/shaders/019">
+<meta property="og:url" content="https://cutpress.net/shaders/019">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="../" aria-label="CUTPRESS カットプレス トップへ"><img class="logo-img" src="../assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34"><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="../wear">ウェア</a>
+<a href="../colors">色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../gallery">ギャラリー</a>
+<a href="https://gen.cutpress.net/">AIで作る</a>
+<a href="../order">作り方</a>
+<a href="../music">音楽</a>
+<a href="../journal/">ブログ</a>
+<a href="../duststudio">ほかの活動</a>
+<a class="btn btn-line btn-sm" href="../contact">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../shaders">シェーダー</a>　/　No.019　ミニマル・ライティング</p><h1>Turning Noon</h1><p class="lead">生成りの部屋に置かれた朱の球と墨の台座へ、窓の光がゆっくり巡って柔らかな影を落とす</p></div></section><section class="section"><div class="wrap"><div class="sh-stage sh-big"><canvas class="sh-live" data-src="../assets/shaders/019.glsl"></canvas><img class="sh-fallback" src="../assets/img/shader-019.jpg" alt=""></div><p class="muted small">画面をドラッグすると動きが変わるものもあります（iMouse）。</p><div class="actions"><button class="btn btn-primary" type="button" data-copy="#sh-code">コードをコピー</button><a class="btn btn-line" href="https://www.shadertoy.com/new" target="_blank" rel="noopener">Shadertoy で開く</a></div><p class="small muted">Shadertoy では「New」のコードを全部消して、コピーしたコードを貼り付け、▶（Compile）を押すとそのまま動きます。</p><pre class="sh-code"><code id="sh-code">// CUTPRESS shader 019 &quot;Turning Noon&quot; — ミニマル・ライティング：生成りの部屋に置かれた朱の球と墨の台座へ、窓の光がゆっくり巡って柔らかな影を落とす
+// 生成り #F5F3ED / 墨 #171819 / 朱 #B4472A
+
+const vec3 KINARI = vec3(0.961, 0.953, 0.929);
+const vec3 SUMI   = vec3(0.090, 0.094, 0.098);
+const vec3 SHU    = vec3(0.706, 0.278, 0.165);
+
+float sdBox(vec3 p, vec3 b) {
+    vec3 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float sdRoundBox(vec3 p, vec3 b, float r) { return sdBox(p, b - r) - r; }
+
+// id: 0 = floor/wall, 1 = plinth, 2 = sphere
+vec2 map(vec3 p) {
+    float t = iTime;
+    // floor and back wall joined by a soft cove
+    float fl = p.y;
+    float wl = 3.2 - p.z;
+    float room = -log(exp(-fl * 6.0) + exp(-wl * 6.0)) / 6.0;
+    vec2 res = vec2(room, 0.0);
+
+    float plinth = sdRoundBox(p - vec3(-0.5, 0.6, 0.45), vec3(0.34, 0.6, 0.34), 0.03);
+    if (plinth &lt; res.x) res = vec2(plinth, 1.0);
+
+    float bob = 0.0;
+    float sph = length(p - vec3(0.75, 0.48 + bob, -0.05)) - 0.48;
+    if (sph &lt; res.x) res = vec2(sph, 2.0);
+    return res;
+}
+
+vec3 calcNormal(vec3 p) {
+    vec2 e = vec2(0.0015, 0.0);
+    return normalize(vec3(
+        map(p + e.xyy).x - map(p - e.xyy).x,
+        map(p + e.yxy).x - map(p - e.yxy).x,
+        map(p + e.yyx).x - map(p - e.yyx).x));
+}
+
+float softShadow(vec3 ro, vec3 rd) {
+    float res = 1.0;
+    float t = 0.02;
+    for (int i = 0; i &lt; 32; i++) {
+        float h = map(ro + rd * t).x;
+        res = min(res, 9.0 * h / t);
+        t += clamp(h, 0.02, 0.35);
+        if (res &lt; 0.002 || t &gt; 8.0) break;
+    }
+    return clamp(res, 0.0, 1.0);
+}
+
+float ao(vec3 p, vec3 n) {
+    float occ = 0.0, sca = 1.0;
+    for (int i = 1; i &lt;= 5; i++) {
+        float h = 0.03 + 0.11 * float(i);
+        occ += (h - map(p + n * h).x) * sca;
+        sca *= 0.75;
+    }
+    return clamp(1.0 - 1.6 * occ, 0.0, 1.0);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+    float t = iTime;
+
+    // camera: very slight sway
+    float sway = 0.12 * sin(t * 0.3142);
+    vec3 ro = vec3(sway, 1.35, -4.2);
+    vec3 ta = vec3(0.1, 0.55, 0.6);
+    vec3 ww = normalize(ta - ro);
+    vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+    vec3 vv = cross(uu, ww);
+    vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.7 * ww);
+
+    // light circles overhead once every 20 s
+    float a = t * 0.31416;
+    vec3 ldir = normalize(vec3(cos(a) * 1.3, 1.25 + 0.25 * sin(a * 2.0), -1.0 + sin(a) * 0.45));
+
+    float d = 0.0;
+    vec2 h = vec2(0.0);
+    for (int i = 0; i &lt; 96; i++) {
+        h = map(ro + rd * d);
+        if (abs(h.x) &lt; 0.0008 * d || d &gt; 20.0) break;
+        d += h.x;
+    }
+
+    vec3 col = pow(KINARI, vec3(2.2));
+    if (d &lt; 20.0) {
+        vec3 p = ro + rd * d;
+        vec3 n = calcNormal(p);
+        vec3 alb;
+        float spec = 0.0;
+        if (h.y &lt; 0.5) {
+            alb = KINARI * 0.93;
+            // faint paper grain on the room
+            alb *= mix(0.9, 1.0, smoothstep(0.0, 1.2, p.y + 0.5 * (3.2 - p.z)));
+        } else if (h.y &lt; 1.5) {
+            alb = SUMI;
+            spec = 0.25;
+        } else {
+            alb = SHU;
+            spec = 0.55;
+        }
+
+        alb = pow(alb, vec3(2.2));
+        float dif = clamp(dot(n, ldir), 0.0, 1.0);
+        float sh = dif &gt; 0.0 ? softShadow(p + n * 0.004, ldir) : 0.0;
+        float occ = ao(p, n);
+        float sky = 0.5 + 0.5 * n.y;
+        float bounce = clamp(-n.y, 0.0, 1.0) + 0.3 * clamp(dot(n, -ldir), 0.0, 1.0);
+
+        vec3 sun = vec3(1.0, 0.95, 0.86);
+        vec3 lin = vec3(0.0);
+        lin += 1.5 * dif * sh * sun;
+        lin += 0.38 * sky * vec3(0.93, 0.94, 0.97) * occ;
+        lin += 0.18 * bounce * vec3(1.0, 0.86, 0.74) * occ;
+        col = alb * lin;
+
+        vec3 hv = normalize(ldir - rd);
+        float sp = pow(clamp(dot(n, hv), 0.0, 1.0), 48.0) * dif * sh;
+        float fre = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 4.0);
+        col += spec * sp * sun;
+        col += spec * 0.12 * fre * KINARI * occ;
+
+        // fade into the paper colour with distance
+        col = mix(col, pow(KINARI * 0.9, vec3(2.2)), 1.0 - exp(-0.003 * d * d));
+    }
+
+    // gentle tone mapping toward the site&#x27;s warm palette
+    col = col / (1.0 + 0.15 * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
+    col = mix(col, col * vec3(1.01, 1.0, 0.97), 0.5);
+
+    // soft vignette
+    vec2 q = fragCoord / iResolution.xy;
+    col *= 0.82 + 0.18 * pow(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.2);
+
+    fragColor = vec4(col, 1.0);
+}
+</code></pre><nav class="sh-nav"><a href="018">← No.018 Mercury Drop</a></nav></div></section><link rel="stylesheet" href="../assets/gallery.css"><script src="../assets/shader-player.js"></script><script src="../assets/shaders.js"></script>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo"><img src="../assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41"></p>
+<p class="muted-dark">カットプレス</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="../wear">Printstarウェア</a>
+<a href="../colors">123プレミアム色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../estimate">かんたん見積もり</a>
+<a href="../designs">今日のデザイン案</a>
+<a href="https://gen.cutpress.net/">AIジェネレーター</a>
+<a href="../animations">アニメーション</a>
+<a href="../gallery">ギャラリー</a>
+<a href="../games">ゲーム</a>
+<a href="../shaders">シェーダー</a>
+<a href="../catalog">カタログと料金</a>
+<a href="../pricing">料金と納期の目安</a>
+<a href="../buy">オンライン注文</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="../order">制作の流れ</a>
+<a href="../guide-methods">プリント方法</a>
+<a href="../guide-sizes">サイズの選び方</a>
+<a href="../guide-data">入稿のポイント</a>
+<a href="../guide-care">洗い方と保管</a>
+<a href="../faq">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="../journal/">ブログ</a>
+<a href="../events">イベント日程</a>
+<a href="../event-ideas">イベント企画</a>
+<a href="../music">音楽</a>
+<a href="../fourthfloor">fourth floor II</a>
+<a href="../duststudio">ほかの活動（Duststudio）</a>
+<a href="../games">ゲーム</a>
+<a href="../ai">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="../about">About</a>
+<a href="../duststudio">Duststudio・Shyko-ne・オーナー</a>
+<a href="../news">お知らせ</a>
+<a href="../contact">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.22 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="../privacy">プライバシー</a><a href="../terms">ご利用案内</a><a href="../tokushoho">特定商取引法に基づく表記</a><a href="../sitemap">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="../assets/site.js?v=20261222103840"></script>
+<script src="../assets/gallery.js?v=20261222103840"></script>
+</body>
+</html>

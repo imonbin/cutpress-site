@@ -160,5 +160,14 @@
   "file": "018.glsl",
   "thumb": "shader-018.jpg",
   "date": "2026-12-21"
+ },
+ {
+  "no": 19,
+  "title": "Turning Noon",
+  "kind": "ミニマル・ライティング",
+  "note": "生成りの部屋に置かれた朱の球と墨の台座へ、窓の光がゆっくり巡って柔らかな影を落とす",
+  "file": "019.glsl",
+  "thumb": "shader-019.jpg",
+  "date": "2026-12-22"
  }
 ]
