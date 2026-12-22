@@ -986,6 +986,8 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.04em}
 .lamp.running i{background:#2FBF4A;box-shadow:0 0 0 3px rgba(47,191,74,.2),0 0 10px #2FBF4A}
 .lamp.starting i,.lamp.scheduling i,.lamp.stopping i{background:#F2B705;box-shadow:0 0 8px #F2B705;animation:b 1s infinite}
 .lamp.offline i{background:var(--red);box-shadow:0 0 8px var(--red)}
+.credit{font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px;min-height:0;color:var(--ink);line-height:1.1;text-align:center}
+.credit small{display:block;font-size:10px;font-weight:500;color:var(--mute)}.credit.low{border-color:var(--red);color:var(--red)}
 .pwr{min-height:36px;padding:0 14px;font-size:13px;border-radius:999px}.pwr.on{background:#2F6B3A;border-color:#2F6B3A}.pwr.off{background:var(--red);border-color:var(--red)}
 .offer{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid #eee;padding:10px 0}
 .offer b{font-size:15px}.offer .price{font-size:15px;font-weight:700;text-align:right}.offer .sub2{grid-column:1;font-size:12px;color:var(--mute)}
@@ -1048,7 +1050,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 #play video,#play img{width:100%;max-height:72vh;display:block;background:#000;object-fit:contain}
 .flist li span{word-break:break-all}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
 </style></head><body><main>
-<header><h1>STUDIO</h1><div class="row"><button id="pill" class="lamp" type="button"><i></i><span>確認中…</span></button><button id="pwr" class="pwr" type="button" hidden></button><a href="/admin">注文</a></div></header>
+<header><h1>STUDIO</h1><div class="row"><button id="pill" class="lamp" type="button"><i></i><span>確認中…</span></button><button id="credit" class="credit" type="button" hidden></button><button id="pwr" class="pwr" type="button" hidden></button><a href="/admin">注文</a></div></header>
 
 <div id="setup" class="card warn" hidden></div>
 
@@ -1237,7 +1239,7 @@ function tab(name){document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!==
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
   if(name==="list")loadJobs();if(name==="drama")loadDramas();if(name==="models")loadModels(true);if(name==="server"){refresh(true);loadInsts()}scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
-$("#pill").onclick=()=>tab("server");
+$("#pill").onclick=()=>tab("server");$("#credit").onclick=()=>tab("server");
 
 // ---- サーバー ----
 async function refresh(credit){
@@ -1250,7 +1252,11 @@ async function refresh(credit){
   const pw=$("#pwr");pw.hidden=!v;if(v){const canStop=["running","starting","scheduling"].includes(st);pw.dataset.a=canStop?"stop":"start";pw.textContent=canStop?"停止":"起動";pw.className="pwr "+(canStop?"off":"on");pw.disabled=st==="stopping"}
   $("#on").disabled=!v||!["stopped","offline"].includes(st);$("#off").disabled=!v||!["running","starting","scheduling"].includes(st);
   const f=[];if(v){f.push(["GPU",esc(v.gpu||"—")+(v.vram?" / "+v.vram+"GB":"")]);f.push(["料金",v.dph!=null?"$"+v.dph.toFixed(3)+"/時":"—"]);}
-  if(s.credit!=null||window._credit!=null){if(s.credit!=null)window._credit=s.credit;f.push(["Vastの残高","$"+Number(window._credit).toFixed(2)]);}
+  if(s.credit!=null)window._credit=s.credit;
+  if(window._credit!=null){const c=Number(window._credit),dph=v&&["running","starting","scheduling"].includes(st)?v.dph:null,hrs=dph?c/dph:null;
+    const left=hrs!=null?(hrs>=1?"あと約"+Math.floor(hrs)+"時間":"あと約"+Math.max(0,Math.round(hrs*60))+"分"):"";
+    f.push(["Vastの残高","$"+c.toFixed(2)+(left?"（今の料金で"+left+"）":"")]);
+    const cb=$("#credit");cb.hidden=false;cb.className="credit"+(c<2?" low":"");cb.innerHTML="残高 $"+c.toFixed(2)+(left?"<small>"+left+"</small>":"");}
   if(s.comfy)f.push(["ComfyUI",s.comfy.ok?("接続OK"+(s.comfy.running+s.comfy.pending?"（処理中 "+(s.comfy.running+s.comfy.pending)+"件）":"")):"準備中 / 接続できません"]);
   f.push(["料金","Vast のサーバー代だけ（有料 API はオフ）"]);
   $("#facts").innerHTML=f.map(([a,b])=>"<div><b>"+a+"</b>"+b+"</div>").join("");
@@ -1563,6 +1569,7 @@ $("#wfSave").onclick=async()=>{const r=await api("/workflow",{method:"POST",body
 $("#wfDel").onclick=async()=>{if(!confirm("このひな形を消しますか？"))return;const r=await api("/workflow?id="+encodeURIComponent($("#preset").value),{method:"DELETE"});$("#wfMsg").textContent=r.ok?"消しました":(r.detail||"失敗しました");loadPresets()};
 
 refresh(true).then(()=>{if(comfyOk())loadModels(false)});loadPresets().then(restoreForm);loadJobs();
-setInterval(()=>{if(!document.hidden)refresh()},10000);
+let tickN=0;setInterval(()=>{if(!document.hidden)refresh(++tickN%6===0)},10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(true)});
 </script></body></html>`;
 }
