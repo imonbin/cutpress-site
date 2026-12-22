@@ -65,6 +65,9 @@ get(){ local url="$1" dest="$2"; [ -s "$dest" ] && { echo "あり: $(basename "$
 get https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors "$M/diffusion_models/flux-2-klein-4b-fp8.safetensors"
 get https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors "$M/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
 get https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors "$M/vae/flux2-vae.safetensors"
+# 仕上げ用（画像アップスケール）。コマ補間の RIFE は初回に自動で入る
+mkdir -p "$M/upscale_models"
+get https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth "$M/upscale_models/RealESRGAN_x4plus.pth"
 # それ以外（LTX-2.5・SDXL・LoRA・10Eros など）は、サイトの「モデル」タブから URL で入れる
 
 # ---- 4. ComfyUI を再起動 ----

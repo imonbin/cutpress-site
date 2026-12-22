@@ -102,7 +102,7 @@ const PRESETS = {
   },
   video: {
     label: "動画 LTX-2.5（文字から・音付き）", kind: "video", engine: "comfy",
-    opts: ["loras", "seconds"], refs: { image: 0, video: 0 },
+    opts: ["loras", "seconds", "negative"], refs: { image: 0, video: 0 },
     hint: "文字だけで動画を作ります。音も一緒にできます。",
     build(o) {
       const w = clone(LTX25_T2V);
@@ -112,7 +112,7 @@ const PRESETS = {
   },
   i2v: {
     label: "動画 LTX-2.5（画像から・音付き）", kind: "video", engine: "comfy",
-    opts: ["refs", "loras", "seconds"], refs: { image: 2, video: 0, min: 1 },
+    opts: ["refs", "loras", "seconds", "negative"], refs: { image: 2, video: 0, min: 1 },
     hint: "参照1枚目を最初のコマにして動かします。2枚目を付けると、最後のコマをそれに寄せます。",
     build(o) {
       need(o.images[0], "最初のコマにする画像を、参照に1枚付けてください");
@@ -136,11 +136,46 @@ const PRESETS = {
   },
 };
 
+// ---- 仕上げ（アップスケール・コマ補間） ----
+PRESETS.upscale = {
+  label: "仕上げ：画像を高画質に（2倍・4倍）", kind: "image", engine: "comfy",
+  opts: ["refs", "upscale"], refs: { image: 1, video: 0, min: 1 }, noPrompt: true,
+  hint: "参照に付けた画像を、AIで細部まで描き足して大きくします。プロンプトは不要です。",
+  build(o) {
+    need(o.images[0], "高画質にする画像を、参照に1枚付けてください");
+    const w = {
+      "1": { class_type: "LoadImage", inputs: { image: o.images[0] } },
+      "2": { class_type: "UpscaleModelLoader", inputs: { model_name: o.upModel || "RealESRGAN_x4plus.pth" } },
+      "3": { class_type: "ImageUpscaleWithModel", inputs: { upscale_model: ["2", 0], image: ["1", 0] } },
+    };
+    let img = ["3", 0];
+    if (o.scale !== 4) { w["4"] = { class_type: "ImageScaleBy", inputs: { image: img, upscale_method: "lanczos", scale_by: 0.5 } }; img = ["4", 0]; }
+    w["9"] = { class_type: "SaveImage", inputs: { images: img, filename_prefix: "cutpress/up" } };
+    return w;
+  },
+};
+PRESETS.smooth = {
+  label: "仕上げ：動画をなめらかに（コマ補間）", kind: "video", engine: "comfy",
+  opts: ["refs"], refs: { image: 0, video: 1, min: 1 }, noPrompt: true,
+  hint: "参照に付けた動画のコマの間を AI で補って、24fps → 48fps のなめらかな動きにします（音もそのまま）。プロンプトは不要です。",
+  build(o) {
+    need(o.videos[0], "なめらかにする動画を、参照に1本付けてください");
+    return {
+      "1": { class_type: "LoadVideo", inputs: { file: o.videos[0] } },
+      "2": { class_type: "GetVideoComponents", inputs: { video: ["1", 0] } },
+      "3": { class_type: "RIFE VFI", inputs: { ckpt_name: "rife47.pth", frames: ["2", 0], clear_cache_after_n_frames: 10, multiplier: 2, fast_mode: true, ensemble: true, scale_factor: 1 } },
+      "4": { class_type: "CreateVideo", inputs: { images: ["3", 0], audio: ["2", 1], fps: 48, bit_depth: 8 } },
+      "9": { class_type: "SaveVideo", inputs: { video: ["4", 0], filename_prefix: "cutpress/smooth", format: "auto", "format.codec": "auto" } },
+    };
+  },
+};
+
 function ltxCommon(w, o) {
   const [x, y] = SIZES.video[o.aspect];
   const sec = [3, 5, 8, 10].includes(o.seconds) ? o.seconds : 5;
   const frames = sec * 24 + 1;
   w["900"].inputs.string_a = o.prompt;
+  if (o.negative && w["373"]) w["373"].inputs.text = o.negative;
   w["338"].inputs.noise_seed = o.seed;
   w["339"].inputs.noise_seed = (o.seed + 1) % 2147483647;
   w["356"].inputs.width = x; w["356"].inputs.height = y; w["356"].inputs.length = frames;
@@ -182,7 +217,12 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/models/restart" && M === "POST") return json(await comfyTool(env, "/cutpress/restart", {}));
     if (path === "/api/workflow" && M === "POST") return json(await saveWorkflow(env, await body(request)));
     if (path === "/api/workflow" && M === "DELETE") return json(await deleteWorkflow(env, url.searchParams.get("id")));
-    if (path === "/api/generate" && M === "POST") return json(await generate(env, await body(request)));
+    if (path === "/api/generate" && M === "POST") {
+      const b = await body(request);
+      const r = await generate(env, b);
+      if (r.ok && b.drama && r.job) await dramaAttach(env, b.drama, r.job.key).catch((e) => console.error("drama attach", e));
+      return json(r);
+    }
     if (path === "/api/job") return json(await job(env, url.searchParams.get("id")));
     if (path === "/api/jobs") return json(await jobs(env, url.searchParams.get("cursor")));
     if (path === "/api/cancel" && M === "POST") return json(await cancel(env, await body(request)));
@@ -195,6 +235,10 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/models/downloads") return json(await comfyTool(env, "/cutpress/downloads"));
     if (path === "/api/models/cancel" && M === "POST") return json(await comfyTool(env, "/cutpress/cancel", await body(request)));
     if (path === "/api/models/delete" && M === "POST") return json(await comfyTool(env, "/cutpress/delete", await body(request)));
+    if (path === "/api/dramas") return json(await dramaList(env));
+    if (path === "/api/drama" && M === "GET") return json(await dramaGet(env, url.searchParams.get("id")));
+    if (path === "/api/drama" && M === "POST") return json(await dramaSave(env, await body(request)));
+    if (path === "/api/drama" && M === "DELETE") return json(await dramaDelete(env, url.searchParams.get("id")));
     if (path.startsWith("/file/")) return file(env, path.slice(6));
   } catch (e) {
     console.error("studio:", e && e.stack || e);
@@ -344,7 +388,7 @@ async function comfyQueue(env) {
 
 // ---------- ひな形 ----------
 async function presetList(env) {
-  const out = Object.entries(PRESETS).filter(([, p]) => p.engine !== "openai" || paidOk(env)).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, builtin: true }));
+  const out = Object.entries(PRESETS).filter(([, p]) => p.engine !== "openai" || paidOk(env)).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, noPrompt: !!p.noPrompt, builtin: true }));
   const list = await env.ORDERS.list({ prefix: P + "wf:" });
   for (const k of list.keys) {
     const m = k.metadata || {};
@@ -415,6 +459,7 @@ function options(b) {
     seconds: [3, 5, 8, 10].includes(Number(b.seconds)) ? Number(b.seconds) : 5,
     loras, ckpt: typeof b.ckpt === "string" ? b.ckpt.slice(0, 200) : "",
     steps: b.steps ? n(b.steps, 1, 80, 0) : 0, cfg: b.cfg ? n(b.cfg, 1, 20, 0) : 0, denoise: n(b.denoise, 0.05, 1, 0.6),
+    scale: Number(b.scale) === 4 ? 4 : 2, upModel: typeof b.upModel === "string" ? b.upModel.slice(0, 200) : "",
     gptModel: GPT_MODELS[b.gptModel] ? b.gptModel : "flare", quality: ["low", "medium", "high"].includes(b.quality) ? b.quality : "medium",
     refs: (Array.isArray(b.refs) ? b.refs : []).filter((id) => typeof id === "string" && /^[0-9a-f-]{3,40}$/i.test(id)).slice(0, MAX_REFS),
   };
@@ -422,8 +467,9 @@ function options(b) {
 
 async function generate(env, b) {
   const o = options(b);
-  if (!o.prompt) throw new Error("プロンプトを入れてください");
   const builtin = PRESETS[o.preset];
+  if (!o.prompt && !(builtin && builtin.noPrompt)) throw new Error("プロンプトを入れてください");
+  if (!o.prompt) o.prompt = builtin.label;
 
   // 参照（KV に保存してある写真・動画）を読む
   const refs = [];
@@ -630,6 +676,78 @@ async function file(env, id) {
   } });
 }
 
+// ---------- ドラマ（作品 → カット） ----------
+// 1作品＝1件の JSON（studio:drama:<id>）。カットごとに「つくる」の設定と、作ったテイク（できたもの）を持つ。
+const DRAMA_ID = /^d[0-9a-z]{4,20}$/;
+const CUT_ID = /^[0-9a-z]{2,20}$/;
+
+async function dramaList(env) {
+  const l = await env.ORDERS.list({ prefix: P + "drama:" });
+  const items = l.keys.map((k) => ({ id: k.name.slice(P.length + 6), ...(k.metadata || {}) })).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  return { ok: true, items };
+}
+
+async function dramaGet(env, id) {
+  if (!DRAMA_ID.test(id || "")) throw new Error("作品が見つかりません");
+  const d = await env.ORDERS.get(P + "drama:" + id, { type: "json" });
+  if (!d) throw new Error("作品が見つかりません");
+  const info = {};
+  const keys = [...new Set(d.cuts.flatMap((c) => c.takes || []))];
+  await Promise.all(keys.map(async (k) => {
+    const j = await getJob(env, k);
+    if (j) info[k] = { key: k, status: j.status, kind: j.kind, aspect: j.aspect, files: j.files, error: j.error || null };
+  }));
+  for (const c of d.cuts) c.takes = (c.takes || []).filter((k) => info[k]);
+  return { ok: true, drama: d, takes: info };
+}
+
+function cleanRefs(list, max) {
+  return (Array.isArray(list) ? list : []).filter((r) => r && /^[0-9a-f-]{3,40}$/i.test(r.id || "") && /^(image|video)\//.test(r.type || ""))
+    .slice(0, max).map((r) => ({ id: r.id, type: r.type }));
+}
+
+async function dramaSave(env, b) {
+  const now = Date.now();
+  const id = DRAMA_ID.test(b.id || "") ? b.id : "d" + now.toString(36);
+  const old = (await env.ORDERS.get(P + "drama:" + id, { type: "json" })) || null;
+  const oldTakes = {};
+  for (const c of (old && old.cuts) || []) oldTakes[c.id] = c.takes || [];
+  const removed = new Set((Array.isArray(b.removeTakes) ? b.removeTakes : []).map(String));
+  const cuts = (Array.isArray(b.cuts) ? b.cuts : []).slice(0, 300).map((c) => {
+    const cid = CUT_ID.test(c.id || "") ? c.id : Math.random().toString(36).slice(2, 10);
+    // サーバー側で足されたテイク（生成）を、画面の古い状態で消さないように合わせる
+    const takes = [...new Set([...(oldTakes[cid] || []), ...(Array.isArray(c.takes) ? c.takes : [])].map(String))]
+      .filter((k) => /^\d{13}-[\w-]{8,64}$/.test(k) && !removed.has(k)).slice(0, 40);
+    let params = c.params && typeof c.params === "object" ? c.params : {};
+    if (JSON.stringify(params).length > 12000) params = {};
+    return { id: cid, title: String(c.title || "").slice(0, 120), params, takes, pick: takes.includes(c.pick) ? c.pick : null };
+  });
+  const d = { id, title: String(b.title || "無題の作品").slice(0, 80), style: String(b.style || "").slice(0, 2000),
+    cast: cleanRefs(b.cast, 8), cuts, created: (old && old.created) || now, updated: now };
+  const text = JSON.stringify(d);
+  if (text.length > 1_000_000) throw new Error("作品が大きすぎます");
+  await env.ORDERS.put(P + "drama:" + id, text, { metadata: { title: d.title, cuts: cuts.length, updated: now } });
+  return { ok: true, id, drama: d };
+}
+
+async function dramaAttach(env, ref, key) {
+  const id = String(ref.project || ""), cid = String(ref.cut || "");
+  if (!DRAMA_ID.test(id) || !CUT_ID.test(cid)) return;
+  const d = await env.ORDERS.get(P + "drama:" + id, { type: "json" });
+  const c = d && d.cuts.find((x) => x.id === cid);
+  if (!c) return;
+  c.takes = [key, ...(c.takes || [])].slice(0, 40);
+  if (ref.params && typeof ref.params === "object" && JSON.stringify(ref.params).length < 12000) c.params = ref.params;
+  d.updated = Date.now();
+  await env.ORDERS.put(P + "drama:" + id, JSON.stringify(d), { metadata: { title: d.title, cuts: d.cuts.length, updated: d.updated } });
+}
+
+async function dramaDelete(env, id) {
+  if (!DRAMA_ID.test(id || "")) throw new Error("作品が見つかりません");
+  await env.ORDERS.delete(P + "drama:" + id);
+  return { ok: true };
+}
+
 // ---------- 参照（写真・動画のアップロード） ----------
 async function upload(env, request) {
   const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
@@ -811,6 +929,14 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 .pickgrid button.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ink)}
 .flist{list-style:none;margin:6px 0 0;padding:0}.flist li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #eee;padding:7px 0;font-size:13px}
+.dItem{all:unset;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 10px;cursor:pointer;width:calc(100% - 30px)}
+.cut{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px}.cut-h{display:flex;gap:10px;align-items:center}.cut-h input{flex:1}
+.cut textarea{min-height:70px;margin-top:6px}.cut .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cut .acts button{min-height:38px;font-size:13px;padding:0 12px;background:#fff;color:var(--ink)}
+.cut .acts button[data-cgo]{background:var(--ink);color:#fff}
+.takes{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}.take{all:unset;position:relative;flex:0 0 72px;height:72px;border-radius:6px;overflow:hidden;background:#E8E5DC;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute);text-align:center}
+.take img,.take video{width:100%;height:100%;object-fit:cover}.take.pick{outline:3px solid #D9A400;outline-offset:-3px}.take .star{position:absolute;right:3px;top:1px;color:#D9A400;font-size:16px;text-shadow:0 0 3px #000}
+.banner{background:#171819;color:#F5F3ED;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px}.banner .row{margin-top:8px}.banner button{min-height:36px;font-size:13px}
+#play video,#play img{width:100%;max-height:72vh;display:block;background:#000;object-fit:contain}
 .flist li span{word-break:break-all}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
 </style></head><body><main>
 <header><h1>STUDIO</h1><div class="row"><button id="pill" class="pill" type="button">確認中…</button><a href="/admin">注文</a></div></header>
@@ -819,6 +945,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 
 <!-- つくる -->
 <section class="tab" id="t-make">
+  <div id="dBanner" class="banner" hidden></div>
   <div class="card">
     <label for="preset" style="margin-top:0">つくるもの</label>
     <select id="preset"></select>
@@ -830,12 +957,12 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
       <input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
     </div>
 
-    <label for="prompt">プロンプト</label>
-    <textarea id="prompt" placeholder="例：a young woman in a red coat walks through neon Tokyo at night, cinematic"></textarea>
+    <div id="promptBox"><label for="prompt">プロンプト</label>
+    <textarea id="prompt" placeholder="例：a young woman in a red coat walks through neon Tokyo at night, cinematic"></textarea></div>
     <div id="negBox"><label for="neg">入れたくないもの（ネガティブ）</label><textarea id="neg" style="min-height:60px" placeholder="lowres, bad anatomy, watermark"></textarea></div>
 
     <div class="opts">
-      <div><label>向き</label><div class="seg" id="aspect"><button data-v="wide" class="on">横</button><button data-v="tall">縦</button><button data-v="square">正方</button></div></div>
+      <div id="aspWrap"><label>向き</label><div class="seg" id="aspect"><button data-v="wide" class="on">横</button><button data-v="tall">縦</button><button data-v="square">正方</button></div></div>
       <div id="secWrap"><label>長さ</label><div class="seg" id="sec"><button data-v="3">3秒</button><button data-v="5" class="on">5秒</button><button data-v="8">8秒</button><button data-v="10">10秒</button></div></div>
     </div>
 
@@ -844,6 +971,10 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
       <div><label>画質</label><div class="seg" id="quality"><button data-v="low">軽い</button><button data-v="medium" class="on">ふつう</button><button data-v="high">高い</button></div></div>
     </div>
 
+    <div id="upBox" class="opts">
+      <div><label>倍率</label><div class="seg" id="scale"><button data-v="2" class="on">2倍</button><button data-v="4">4倍</button></div></div>
+      <div><label for="upModel">アップスケーラ</label><select id="upModel"></select></div>
+    </div>
     <div id="ckptBox"><label for="ckpt">モデル（チェックポイント）</label><select id="ckpt"></select></div>
     <div id="loraBox"><label>LoRA</label><div id="loras"></div><button class="sub small" id="addLora" type="button">＋ LoRA を足す</button></div>
 
@@ -857,6 +988,33 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
     </details>
   </div>
   <div class="gobar"><div><button id="go">生成する</button><p id="gmsg" class="err"></p></div></div>
+</section>
+
+<!-- ドラマ -->
+<section class="tab" id="t-drama" hidden>
+  <div id="dList">
+    <div class="row" style="justify-content:space-between;margin:4px 0 12px"><h2 style="margin:0">ドラマ（作品）</h2><button class="small" id="dNew">＋ 新しい作品</button></div>
+    <p class="muted">作品の中にカットを並べて、カットごとに生成します。良いテイクに★を付けて、通しで見られます。</p>
+    <div id="dItems"></div>
+  </div>
+  <div id="dView" hidden>
+    <div class="row" style="justify-content:space-between;margin:4px 0 10px"><button class="sub small" id="dBack">← 作品一覧</button><span id="dCount" class="muted"></span></div>
+    <div class="card">
+      <label for="dTitle" style="margin-top:0">作品名</label><input id="dTitle" type="text" maxlength="80">
+      <label for="dStyle">共通のスタイル（全カットのプロンプトの後ろに付きます）</label><textarea id="dStyle" style="min-height:60px" placeholder="例：cinematic, 35mm film, warm color grading, consistent lighting"></textarea>
+      <label>キャスト・共通の参照（FLUX など複数参照できるひな形のカットに自動で付きます）</label><div class="refs" id="dCast"></div>
+    </div>
+    <div class="row" style="margin:0 0 12px"><button id="dAll">★がないカットを全部生成</button><button class="sub" id="dPlay">▶ 通しで見る</button></div>
+    <div id="dCuts"></div>
+    <div class="card">
+      <button class="sub" id="dAdd" style="width:100%">＋ カットを足す（今の「つくる」の設定で）</button>
+      <details style="margin-top:12px"><summary>台本からまとめて足す</summary>
+        <p class="muted">1行＝1カットになります。設定は今の「つくる」と同じになり、プロンプトだけ各行に変わります。</p>
+        <textarea id="dScript" placeholder="a woman waits at a rainy station platform at night&#10;close-up of her face as the train arrives&#10;..."></textarea>
+        <button class="sub" id="dScriptGo" style="width:100%;margin-top:8px">カットにする</button></details>
+      <button class="sub small" id="dDel" style="margin-top:14px;color:var(--red);border-color:var(--red)">この作品を削除</button>
+    </div>
+  </div>
 </section>
 
 <!-- できたもの -->
@@ -925,8 +1083,9 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 </section>
 </main>
 
-<nav id="nav"><button data-t="make" class="on"><i>✦</i>つくる</button><button data-t="list"><i>▦</i>できたもの</button><button data-t="models"><i>◫</i>モデル</button><button data-t="server"><i>⏻</i>サーバー</button></nav>
+<nav id="nav"><button data-t="make" class="on"><i>✦</i>つくる</button><button data-t="drama"><i>🎬</i>ドラマ</button><button data-t="list"><i>▦</i>できたもの</button><button data-t="models"><i>◫</i>モデル</button><button data-t="server"><i>⏻</i>サーバー</button></nav>
 
+<dialog id="play"><div class="dlg-h"><b id="playN"></b><button class="small" id="playClose" type="button">閉じる</button></div><video id="pv" playsinline controls></video><img id="pi" alt="" hidden></dialog>
 <dialog id="pick"><div class="dlg-h"><b>参照にするものを選ぶ</b><button class="small" id="pickDone" type="button">決定</button></div><div class="pickgrid" id="pickGrid"></div></dialog>
 
 <script>
@@ -940,7 +1099,7 @@ async function api(p,opt={}){let r;try{r=await fetch(API+p,{credentials:"same-or
   if(r.status===401){location.href="/admin";throw new Error("login")}return r.json().catch(()=>({ok:false,detail:"応答が読めません（"+r.status+"）"}))}
 function seg(id){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));el.dispatchEvent(new Event("change"))});
   const get=()=>el.querySelector(".on").dataset.v;get.set=v=>{const b=el.querySelector('[data-v="'+v+'"]');if(b)el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};return get}
-const aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter");
+const scale=seg("#scale"), aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=ms=>new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const gb=n=>n==null?"":(n/1e9>=1?(n/1e9).toFixed(1)+"GB":Math.max(1,Math.round(n/1e6))+"MB");
@@ -949,7 +1108,7 @@ const has=o=>(cur.opts||[]).includes(o);
 // ---- タブ ----
 function tab(name){document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=="t-"+name);
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
-  if(name==="list")loadJobs();if(name==="models")loadModels(true);if(name==="server")refresh(true);scrollTo(0,0)}
+  if(name==="list")loadJobs();if(name==="drama")loadDramas();if(name==="models")loadModels(true);if(name==="server")refresh(true);scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 $("#pill").onclick=()=>tab("server");
 
@@ -999,6 +1158,7 @@ function localStore(k,v){try{if(v===undefined)return localStorage.getItem("cpstu
 function onPreset(){cur=presets.find(x=>x.id===$("#preset").value)||{};localStore("preset",cur.id||"");
   $("#hint").textContent=cur.hint||"";
   $("#refBox").hidden=!has("refs");$("#negBox").hidden=!has("negative");$("#secWrap").hidden=!has("seconds");
+  $("#promptBox").hidden=!!cur.noPrompt;$("#aspWrap").hidden=!!cur.noPrompt;$("#upBox").hidden=!has("upscale");
   $("#gptBox").hidden=!has("gpt");$("#ckptBox").hidden=!has("ckpt");$("#loraBox").hidden=!has("loras");
   $("#stepsBox").hidden=!has("steps");$("#cfgBox").hidden=!has("cfg");
   const r=cur.refs||{image:0,video:0};
@@ -1014,7 +1174,7 @@ function renderRefs(){const lim=cur.refs||{image:0,video:0};const total=(lim.ima
   if(it_under(total))h+='<button class="add" id="addFile" type="button"><b>＋</b>写真・動画</button><button class="add" id="addLib" type="button"><b>▦</b>できたもの<br>から選ぶ</button>';
   $("#refs").innerHTML=h;$("#denoiseBox").hidden=!(has("denoise")&&refs.length)}
 function it_under(total){return refs.length<Math.max(total,0)}
-$("#refs").onclick=e=>{const rm=e.target.closest("[data-rm]");if(rm){refs.splice(+rm.dataset.rm,1);renderRefs();return}
+$("#refs").onclick=e=>{uploadCb=null;const rm=e.target.closest("[data-rm]");if(rm){refs.splice(+rm.dataset.rm,1);renderRefs();return}
   if(e.target.closest("#addFile"))$("#fileIn").click();if(e.target.closest("#addLib"))openPick()};
 async function shrink(f){if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
   try{const bm=await createImageBitmap(f);const s=Math.min(1,2048/Math.max(bm.width,bm.height));
@@ -1022,24 +1182,28 @@ async function shrink(f){if(!f.type.startsWith("image/")||f.type==="image/gif")r
     const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
     return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",0.9))}catch(e){return f}}
 $("#fileIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";$("#gmsg").textContent="";
-  for(const f0 of files){const lim=cur.refs||{};if(refs.length>=(lim.image||0)+(lim.video||0))break;
+  const cb=uploadCb;uploadCb=null;
+  for(const f0 of files){const lim=cur.refs||{};if(!cb&&refs.length>=(lim.image||0)+(lim.video||0))break;
     $("#gmsg").textContent="送信中… "+f0.name;const f=await shrink(f0);
     if(f.size>24*1024*1024){$("#gmsg").textContent="24MB までです（動画は短くしてください）";continue}
     let r;try{r=await (await fetch(API+"/upload",{method:"POST",credentials:"same-origin",headers:{"Content-Type":f.type||f0.type,"X-Name":encodeURIComponent(f0.name||"upload")},body:f})).json()}catch(x){r={ok:false,detail:"送信できませんでした"}}
     if(!r.ok){$("#gmsg").textContent=r.detail||"送信できませんでした";continue}
+    if(cb){cb({id:r.item.id,type:r.item.type});$("#gmsg").textContent="";continue}
     refs.push({id:r.item.id,type:r.item.type});renderRefs();$("#gmsg").textContent=""}};
 let picked=[];
-async function openPick(){picked=[];$("#pickGrid").innerHTML='<p class="muted" style="grid-column:1/-1">読み込み中…</p>';$("#pick").showModal();
+let pickCb=null, uploadCb=null;
+async function openPick(cb){pickCb=cb||null;picked=[];$("#pickGrid").innerHTML='<p class="muted" style="grid-column:1/-1">読み込み中…</p>';$("#pick").showModal();
   const r=await api("/library");const items=(r.items||[]).filter(x=>x.id&&!refs.some(y=>y.id===x.id));
   $("#pickGrid").innerHTML=items.length?items.map(it=>'<button type="button" data-id="'+esc(it.id)+'" data-type="'+esc(it.type)+'">'+thumb(it)+'<span class="tag">'+(it.source==="upload"?"アップ":"生成")+"</span></button>").join(""):'<p class="muted" style="grid-column:1/-1">まだありません。</p>'}
 $("#pickGrid").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;const i=picked.findIndex(x=>x.id===b.dataset.id);
   if(i>=0){picked.splice(i,1);b.classList.remove("sel")}else{picked.push({id:b.dataset.id,type:b.dataset.type});b.classList.add("sel")}};
-$("#pickDone").onclick=()=>{const lim=cur.refs||{};for(const p of picked){if(refs.length>=(lim.image||0)+(lim.video||0))break;refs.push(p)}$("#pick").close();renderRefs()};
+$("#pickDone").onclick=()=>{if(pickCb){pickCb(picked);pickCb=null;$("#pick").close();return}const lim=cur.refs||{};for(const p of picked){if(refs.length>=(lim.image||0)+(lim.video||0))break;refs.push(p)}$("#pick").close();renderRefs()};
 $("#pick").addEventListener("click",e=>{if(e.target===$("#pick"))$("#pick").close()});
 
 // ---- モデル・LoRA の選択 ----
 function opts(list,sel){return list.map(x=>'<option'+(x.name===sel?" selected":"")+">"+esc(x.name)+"</option>").join("")}
-function fillModelPickers(){const f=(modelCache&&modelCache.folders)||{};const ck=f.checkpoints||[];const prev=$("#ckpt").value||localStore("ckpt");
+function fillModelPickers(){const f=(modelCache&&modelCache.folders)||{};const up=f.upscale_models||[];const upPrev=$("#upModel").value||localStore("upModel");
+  $("#upModel").innerHTML=up.length?opts(up,upPrev):'<option value="RealESRGAN_x4plus.pth">RealESRGAN x4plus（セットアップで入ります）</option>';const ck=f.checkpoints||[];const prev=$("#ckpt").value||localStore("ckpt");
   $("#ckpt").innerHTML=ck.length?opts(ck,prev):'<option value="">（まだありません。「モデル」タブから入れてください）</option>';renderLoras()}
 function renderLoras(){const all=((modelCache&&modelCache.folders)||{}).loras||[];
   $("#loras").innerHTML=loras.map((l,i)=>'<div class="lora"><select data-li="'+i+'">'+(all.length?opts(all,l.name):"<option>"+esc(l.name||"（LoRA がありません）")+"</option>")+'</select><input type="range" min="0" max="2" step="0.05" value="'+l.strength+'" data-ls="'+i+'"><button class="x" data-lx="'+i+'" type="button">×</button><span class="val">強さ '+Number(l.strength).toFixed(2)+"</span></div>").join("")}
@@ -1048,21 +1212,25 @@ $("#addLora").onclick=()=>{const all=((modelCache&&modelCache.folders)||{}).lora
 $("#loras").addEventListener("input",e=>{const s=e.target.dataset.ls;if(s!=null){loras[+s].strength=+e.target.value;e.target.parentNode.querySelector(".val").textContent="強さ "+Number(e.target.value).toFixed(2)}});
 $("#loras").addEventListener("change",e=>{const i=e.target.dataset.li;if(i!=null)loras[+i].name=e.target.value});
 $("#loras").addEventListener("click",e=>{const x=e.target.closest("[data-lx]");if(x){loras.splice(+x.dataset.lx,1);renderLoras()}});
-$("#ckpt").onchange=e=>localStore("ckpt",e.target.value);
+$("#ckpt").onchange=e=>localStore("ckpt",e.target.value);$("#upModel").onchange=e=>localStore("upModel",e.target.value);
 $("#denoise").oninput=e=>$("#denoiseV").textContent=Number(e.target.value).toFixed(2);
 
 // ---- 生成 ----
 $("#go").onclick=async()=>{
-  $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt){$("#gmsg").textContent="プロンプトを入れてください";return}
+  $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt&&!cur.noPrompt){$("#gmsg").textContent="プロンプトを入れてください";return}
   if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#gmsg").textContent="参照を"+cur.refs.min+"つ以上付けてください";return}
   const num=id=>$(id).value===""?undefined:Number($(id).value);
   const body={preset:cur.id,prompt,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
-    gptModel:gptModel(),quality:quality(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[]};
+    gptModel:gptModel(),quality:quality(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
+    scale:+scale(),upModel:$("#upModel").value};
+  if(dramaCtx)body.drama={project:dramaCtx.project,cut:dramaCtx.cut,params:formState()};
   const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":"送っています…";
   const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
   if(!r.ok){$("#gmsg").textContent=r.detail||r.error||"失敗しました";return}
   $("#gmsg").className="okmsg";$("#gmsg").textContent=r.job.status==="done"?"できました。「できたもの」に入っています":"受け付けました。「できたもの」で進み具合が見られます";
   setTimeout(()=>{$("#gmsg").className="err"},4000);saveForm(true);
+  if(dramaCtx&&drama&&drama.id===dramaCtx.project){const c=drama.cuts.find(x=>x.id===dramaCtx.cut);if(c){c.params=formState();c.takes=[r.job.key,...(c.takes||[])];dramaTakes[r.job.key]=r.job;pollDrama()}
+    $("#gmsg").textContent="カット #"+dramaCtx.n+" にテイクを足しました";}
   watch(r.job.key);if(r.job.status==="done")tab("list")};
 
 // ---- できたもの ----
@@ -1098,12 +1266,13 @@ function applyParams(j,stay){const p=j.params||{preset:j.preset,prompt:j.prompt,
   if(presets.some(x=>x.id===p.preset)){$("#preset").value=p.preset}
   refs=(p.refItems||[]).slice();loras=(p.loras||[]).map(l=>({...l}));onPreset();
   $("#prompt").value=p.prompt||j.prompt||"";$("#neg").value=p.negative||"";aspect.set(p.aspect||"wide");if(p.seconds)sec.set(String(p.seconds));
+  if(p.scale)scale.set(String(p.scale));if(p.upModel){localStore("upModel",p.upModel);$("#upModel").value=p.upModel}
   if(p.gptModel)gptModel.set(p.gptModel);if(p.quality)quality.set(p.quality);if(p.ckpt){$("#ckpt").value=p.ckpt;localStore("ckpt",p.ckpt)}
   $("#steps").value=p.steps||"";$("#cfg").value=p.cfg||"";if(p.denoise){$("#denoise").value=p.denoise;$("#denoiseV").textContent=Number(p.denoise).toFixed(2)}
   $("#seed").value=stay&&p.seed!=null?p.seed:"";renderLoras();if(!stay)tab("make");saveForm()}
 // 入力内容は自動で保存（この端末にすぐ・サーバーに少し後で）。次に開いたときに元どおりになる
 function formState(){return{preset:cur.id,prompt:$("#prompt").value,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),gptModel:gptModel(),quality:quality(),
-  ckpt:$("#ckpt").value||localStore("ckpt")||"",loras,refItems:refs,steps:$("#steps").value,cfg:$("#cfg").value,denoise:+$("#denoise").value,seed:$("#seed").value===""?null:$("#seed").value,saved:Date.now()}}
+  ckpt:$("#ckpt").value||localStore("ckpt")||"",loras,refItems:refs,steps:$("#steps").value,cfg:$("#cfg").value,denoise:+$("#denoise").value,scale:+scale(),upModel:$("#upModel").value,seed:$("#seed").value===""?null:$("#seed").value,saved:Date.now()}}
 let formTimer=null,restoring=false;
 function saveForm(now){if(restoring)return;const st=formState();localStore("form",JSON.stringify(st));clearTimeout(formTimer);
   formTimer=setTimeout(()=>api("/form",{method:"POST",body:JSON.stringify(st)}),now?0:8000)}
@@ -1150,6 +1319,89 @@ $("#ndGo").onclick=async()=>{const url=$("#ndUrl").value.trim();$("#ndMsg").clas
   if(r.ok){$("#ndMsg").className="okmsg";$("#ndMsg").textContent=(r.note||"入れました")+"。「ComfyUI を再起動」を押すと使えます";$("#ndUrl").value="";loadModels(true)}else $("#ndMsg").textContent=r.detail||r.error||"失敗しました"};
 $("#rsGo").onclick=async()=>{if(!confirm("ComfyUI を再起動しますか？（生成中のものは止まります。1〜2分で戻ります）"))return;
   const r=await api("/models/restart",{method:"POST"});$("#ndMsg").className=r.ok?"okmsg":"err";$("#ndMsg").textContent=r.ok?"再起動しています。1〜2分待ってから使ってください":(r.detail||"失敗しました")};
+
+// ---- ドラマ ----
+let drama=null, dramaTakes={}, dramaCtx=null, removeTakes=[], dramaTimer=null, dPoll=null;
+const rid=()=>Math.random().toString(36).slice(2,10);
+const kindOf=id=>(presets.find(x=>x.id===id)||{}).kind;
+const presetLabel=id=>(presets.find(x=>x.id===id)||{}).label||"（ひな形が見つかりません）";
+async function loadDramas(){if(drama){renderDrama();return}$("#dList").hidden=false;$("#dView").hidden=true;
+  const r=await api("/dramas");$("#dItems").innerHTML=(r.items||[]).map(d=>'<button class="dItem" data-open="'+esc(d.id)+'"><b>'+esc(d.title)+'</b><span class="muted">'+(d.cuts||0)+"カット · "+t(d.updated)+"</span></button>").join("")||'<p class="muted">まだありません。「＋ 新しい作品」から始めます。</p>'}
+$("#dItems").onclick=e=>{const b=e.target.closest("[data-open]");if(b)openDrama(b.dataset.open)};
+$("#dNew").onclick=async()=>{const title=window.prompt("作品の名前","新しい作品");if(title===null)return;
+  const r=await api("/drama",{method:"POST",body:JSON.stringify({title,cuts:[],cast:[]})});if(r.ok)openDrama(r.id);else alert(r.detail||"失敗しました")};
+async function openDrama(id){const r=await api("/drama?id="+encodeURIComponent(id));if(!r.ok){alert(r.detail||"開けません");return}
+  drama=r.drama;dramaTakes=r.takes||{};removeTakes=[];renderDrama();pollDrama()}
+$("#dBack").onclick=()=>{saveDrama(true);drama=null;loadDramas()};
+function saveDrama(now){if(!drama)return;clearTimeout(dramaTimer);const d=drama;
+  dramaTimer=setTimeout(async()=>{const rm=removeTakes.slice();const r=await api("/drama",{method:"POST",body:JSON.stringify({...d,removeTakes:rm})});
+    if(r.ok)removeTakes=removeTakes.filter(k=>!rm.includes(k));else $("#gmsg").textContent=r.detail||"作品を保存できませんでした"},now?0:1200)}
+function takeThumb(k){const j=dramaTakes[k];if(!j)return"";const f=(j.files||[]).find(x=>x.id);return f?thumb(f):(JOBST[j.status]||j.status)}
+function takesHtml(c){return (c.takes||[]).map(k=>'<button class="take'+(c.pick===k?" pick":"")+'" data-pick="'+esc(k)+'" data-c="'+c.id+'" type="button">'+takeThumb(k)+(c.pick===k?'<span class="star">★</span>':"")+"</button>").join("")||'<span class="muted" style="font-size:12px">まだテイクがありません</span>'}
+function cutCard(c,i){const p=c.params||{};
+  return '<div class="cut" data-cut="'+c.id+'"><div class="cut-h"><b>#'+(i+1)+'</b><input class="cTitle" type="text" value="'+esc(c.title)+'" placeholder="カットの名前（例：駅で再会）"></div>'+
+    '<div class="muted" style="margin:6px 0 0;font-size:12px">'+esc(presetLabel(p.preset))+(kindOf(p.preset)==="video"&&p.seconds?" · "+p.seconds+"秒":"")+((p.refItems||[]).length?" · 参照"+p.refItems.length:"")+((p.loras||[]).length?" · LoRA"+p.loras.length:"")+"</div>"+
+    '<textarea class="cPrompt" placeholder="このカットのプロンプト">'+esc(p.prompt||"")+"</textarea>"+
+    '<div class="takes" data-takes="'+c.id+'">'+takesHtml(c)+"</div>"+
+    '<div class="acts"><button data-cgo="'+c.id+'">生成</button><button data-cedit="'+c.id+'">つくるで細かく編集</button><button data-cup="'+i+'">↑</button><button data-cdown="'+i+'">↓</button><button data-cdel="'+i+'">削除</button></div></div>'}
+function renderCast(){const cast=drama.cast||[];
+  $("#dCast").innerHTML=cast.map((it,i)=>'<div class="ref">'+thumb(it)+'<button class="x" data-xc="'+i+'" type="button">×</button></div>').join("")+
+    (cast.length<8?'<button class="add" id="cUp" type="button"><b>＋</b>写真</button><button class="add" id="cLib" type="button"><b>▦</b>できたもの<br>から選ぶ</button>':"")}
+function renderDrama(){$("#dList").hidden=true;$("#dView").hidden=false;$("#dTitle").value=drama.title||"";$("#dStyle").value=drama.style||"";renderCast();
+  $("#dCuts").innerHTML=drama.cuts.map(cutCard).join("")||'<p class="muted">カットがまだありません。下の「＋ カットを足す」から。</p>';$("#dCount").textContent=drama.cuts.length+"カット"}
+$("#dTitle").oninput=e=>{drama.title=e.target.value;saveDrama()};$("#dStyle").oninput=e=>{drama.style=e.target.value;saveDrama()};
+$("#dCast").onclick=e=>{const x=e.target.closest("[data-xc]");if(x){drama.cast.splice(+x.dataset.xc,1);renderCast();saveDrama();return}
+  const add=list=>{for(const it of list){if((drama.cast||[]).length>=8)break;if(!(drama.cast||[]).some(y=>y.id===it.id)&&it.type.startsWith("image/"))drama.cast.push(it)}renderCast();saveDrama()};
+  if(e.target.closest("#cUp")){uploadCb=it=>add([it]);$("#fileIn").click()}if(e.target.closest("#cLib"))openPick(add)};
+$("#dCuts").addEventListener("input",e=>{const el=e.target.closest("[data-cut]");if(!el)return;const c=drama.cuts.find(x=>x.id===el.dataset.cut);
+  if(e.target.classList.contains("cTitle"))c.title=e.target.value;if(e.target.classList.contains("cPrompt")){c.params=c.params||{};c.params.prompt=e.target.value}saveDrama()});
+$("#dCuts").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.pick){const c=drama.cuts.find(x=>x.id===d.c);c.pick=c.pick===d.pick?null:d.pick;document.querySelector('[data-takes="'+c.id+'"]').innerHTML=takesHtml(c);saveDrama()}
+  if(d.cgo){b.disabled=true;b.textContent="送っています…";await generateCut(drama.cuts.find(x=>x.id===d.cgo));b.disabled=false;b.textContent="生成"}
+  if(d.cedit){const i=drama.cuts.findIndex(x=>x.id===d.cedit);const c=drama.cuts[i];dramaCtx={project:drama.id,cut:c.id,n:i+1,title:c.title};
+    applyParams({params:{...(c.params||{}),seed:null}});showBanner()}
+  if(d.cup||d.cdown){const i=+(d.cup||d.cdown),j=d.cup?i-1:i+1;if(j<0||j>=drama.cuts.length)return;[drama.cuts[i],drama.cuts[j]]=[drama.cuts[j],drama.cuts[i]];renderDrama();saveDrama()}
+  if(d.cdel){if(!confirm("カット #"+(+d.cdel+1)+" を削除しますか？（できたもの自体は残ります）"))return;drama.cuts.splice(+d.cdel,1);renderDrama();saveDrama()}});
+function showBanner(){const bn=$("#dBanner");if(!dramaCtx){bn.hidden=true;return}bn.hidden=false;
+  bn.innerHTML="🎬 「"+esc(drama?drama.title:"")+"」カット #"+dramaCtx.n+(dramaCtx.title?"（"+esc(dramaCtx.title)+"）":"")+" を編集中。生成するとこのカットのテイクになります。"+
+    '<div class="row"><button class="small" id="bSave" type="button">設定をカットに保存して戻る</button><button class="small sub" id="bQuit" type="button">やめる</button></div>'}
+$("#dBanner").addEventListener("click",e=>{if(e.target.id==="bSave"&&dramaCtx&&drama){const c=drama.cuts.find(x=>x.id===dramaCtx.cut);if(c)c.params=formState();saveDrama(true);dramaCtx=null;showBanner();tab("drama")}
+  if(e.target.id==="bQuit"){dramaCtx=null;showBanner();tab("drama")}});
+async function generateCut(c,quiet){const p={...(c.params||{})};const n=drama.cuts.indexOf(c)+1;const pr=presets.find(x=>x.id===p.preset);
+  if(!pr){if(!quiet)alert("#"+n+"：ひな形が見つかりません");return false}
+  const prompt=[(p.prompt||"").trim(),(drama.style||"").trim()].filter(Boolean).join(", ");
+  if(!(p.prompt||"").trim()&&!pr.noPrompt){if(!quiet)alert("#"+n+"：プロンプトが空です");return false}
+  let rs=(p.refItems||[]).slice();const lim=pr.refs||{image:0,video:0};
+  if(pr.id!=="i2v"&&(lim.image||0)>=2)for(const r of drama.cast||[])if(!rs.some(x=>x.id===r.id))rs.push(r);
+  const im=rs.filter(r=>r.type.startsWith("image/")).slice(0,lim.image||0),vd=rs.filter(r=>r.type.startsWith("video/")).slice(0,lim.video||0);
+  rs=rs.filter(r=>im.includes(r)||vd.includes(r));
+  const num=v=>v===""||v==null?undefined:Number(v);
+  const body={...p,prompt,refs:rs.map(r=>r.id),seed:num(p.seed),steps:num(p.steps),cfg:num(p.cfg),drama:{project:drama.id,cut:c.id}};
+  const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});
+  if(!r.ok){if(!quiet)alert("#"+n+"："+(r.detail||r.error||"失敗しました"));return r.detail||"失敗"}
+  c.takes=[r.job.key,...(c.takes||[])];dramaTakes[r.job.key]=r.job;const el=document.querySelector('[data-takes="'+c.id+'"]');if(el)el.innerHTML=takesHtml(c);pollDrama();return true}
+function pollDrama(){clearTimeout(dPoll);dPoll=setTimeout(async()=>{if(!drama)return;
+  const act=Object.values(dramaTakes).filter(j=>["queued","running"].includes(j.status));let changed=false;
+  for(const j of act){const r=await api("/job?id="+encodeURIComponent(j.key));if(r&&r.job){dramaTakes[j.key]=r.job;
+    if(r.job.status==="done")for(const c of drama.cuts)if(!c.pick&&(c.takes||[]).includes(j.key)){c.pick=j.key;changed=true}}}
+  for(const c of drama.cuts){const el=document.querySelector('[data-takes="'+c.id+'"]');if(el)el.innerHTML=takesHtml(c)}
+  if(changed)saveDrama();if(act.length)pollDrama()},5000)}
+$("#dAdd").onclick=()=>{const st=formState();drama.cuts.push({id:rid(),title:"",params:st,takes:[],pick:null});renderDrama();saveDrama();scrollTo(0,document.body.scrollHeight)};
+$("#dScriptGo").onclick=()=>{const lines=$("#dScript").value.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
+  const st=formState();for(const l of lines.slice(0,100))drama.cuts.push({id:rid(),title:l.slice(0,24),params:{...st,prompt:l},takes:[],pick:null});
+  $("#dScript").value="";renderDrama();saveDrama(true)};
+$("#dAll").onclick=async()=>{const todo=drama.cuts.filter(c=>!c.pick&&!(c.takes||[]).some(k=>dramaTakes[k]&&["queued","running"].includes(dramaTakes[k].status)));
+  if(!todo.length){alert("★がないカットはありません");return}if(!confirm(todo.length+"カットを順番に生成しますか？（GPUで順番に処理されます）"))return;
+  const b=$("#dAll");b.disabled=true;const errs=[];
+  for(const c of todo){b.textContent="送っています… "+(todo.indexOf(c)+1)+"/"+todo.length;const r=await generateCut(c,true);if(r!==true)errs.push("#"+(drama.cuts.indexOf(c)+1)+"："+r)}
+  b.disabled=false;b.textContent="★がないカットを全部生成";if(errs.length)alert("送れなかったカット："+errs.join(" ／ "))};
+$("#dDel").onclick=async()=>{if(!confirm("作品「"+drama.title+"」を削除しますか？（できたもの自体は残ります）"))return;await api("/drama?id="+encodeURIComponent(drama.id),{method:"DELETE"});drama=null;loadDramas()};
+$("#dPlay").onclick=()=>{const items=drama.cuts.map(c=>c.pick&&dramaTakes[c.pick]).filter(Boolean).map(j=>(j.files||[]).find(f=>f.id)).filter(Boolean);
+  if(!items.length){alert("★を付けたテイクがまだありません");return}let i=0;const v=$("#pv"),im=$("#pi");let timer=null;$("#play").showModal();
+  const next=()=>{clearTimeout(timer);if(i>=items.length||!$("#play").open){v.pause();return}const f=items[i++];$("#playN").textContent=i+" / "+items.length;
+    if(f.type.startsWith("video")){im.hidden=true;v.hidden=false;v.src=FILE+f.id;v.play().catch(()=>{})}else{v.pause();v.hidden=true;im.hidden=false;im.src=FILE+f.id;timer=setTimeout(next,3000)}};
+  v.onended=next;next()};
+$("#playClose").onclick=()=>{$("#pv").pause();$("#play").close()};
 
 // ---- 自作ワークフロー ----
 $("#wfSave").onclick=async()=>{const r=await api("/workflow",{method:"POST",body:JSON.stringify({label:$("#wfName").value,kind:wfKind(),json:$("#wfJson").value})});
