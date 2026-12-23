@@ -208,5 +208,15 @@
   "video": "anim-21.mp4",
   "poster": "anim-21.jpg",
   "poster_frame": 150
+ },
+ {
+  "no": 22,
+  "date": "2026-12-24",
+  "title": "転写シートで運ぶ",
+  "comp": "TransferTape",
+  "note": "バラバラの小さなパーツに透明な転写シートを貼り、まとめて持ち上げてTシャツまで運びます。そっと置いてシートを丸めるようにはがすと、柄だけがきれいに残ります。",
+  "video": "anim-22.mp4",
+  "poster": "anim-22.jpg",
+  "poster_frame": 185
  }
 ]

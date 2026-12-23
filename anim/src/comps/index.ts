@@ -20,6 +20,7 @@ import { NestingTiles } from "./NestingTiles";
 import { ShirtGrid } from "./ShirtGrid";
 import { HalftonePunch } from "./HalftonePunch";
 import { LightCut } from "./LightCut";
+import { TransferTape } from "./TransferTape";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -43,4 +44,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "ShirtGrid", component: ShirtGrid, frames: 240 },
   { id: "HalftonePunch", component: HalftonePunch, frames: 240 },
   { id: "LightCut", component: LightCut, frames: 240 },
+  { id: "TransferTape", component: TransferTape, frames: 240 },
 ];
