@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "0RCSQIzDV6s",
+   "title": "12月23日（水）東京の天気｜晴れ時々くもり☀ 最高13℃ 夜遅く一部で雨 #Shorts",
+   "date": "2026-12-22",
+   "url": "https://www.youtube.com/shorts/0RCSQIzDV6s",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/0RCSQIzDV6s/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-23"
+  },
+  {
    "id": "g1sA6IKrs_M",
    "title": "曲線は1本も使っていません。掛け算だけでこうなります。#shorts",
    "date": "2026-12-22",
@@ -9,6 +20,17 @@
    "thumb": "https://i.ytimg.com/vi/g1sA6IKrs_M/hqdefault.jpg",
    "channel": "tony chan",
    "handle": "tony2love",
+   "seen": "2026-12-23"
+  },
+  {
+   "id": "mpTXS31Exao",
+   "title": "森のエルフの肩に、小さなお客さんが！ #Shorts",
+   "date": "2026-12-22",
+   "url": "https://www.youtube.com/shorts/mpTXS31Exao",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/mpTXS31Exao/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
    "seen": "2026-12-23"
   },
   {
@@ -128,17 +150,6 @@
    "url": "https://www.youtube.com/shorts/O-KQia1wnMw",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/O-KQia1wnMw/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-22"
-  },
-  {
-   "id": "2pKxeWJM-bs",
-   "title": "コーヒーの輪染み、消さずに絵にできる？ #Shorts",
-   "date": "2026-12-21",
-   "url": "https://www.youtube.com/shorts/2pKxeWJM-bs",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/2pKxeWJM-bs/hqdefault.jpg",
    "channel": "アナキンちゃんねる",
    "handle": "anakinart",
    "seen": "2026-12-22"
@@ -318,17 +329,6 @@
    "channel": "ベット法検証ラボ",
    "handle": "ベット法検証ラボ",
    "seen": "2026-12-18"
-  },
-  {
-   "id": "vn9TUgdRsdU",
-   "title": "12月17日（木）東京の天気｜朝から雨☔ 最高8℃ 傘を忘れずに #Shorts",
-   "date": "2026-12-16",
-   "url": "https://www.youtube.com/shorts/vn9TUgdRsdU",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/vn9TUgdRsdU/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-17"
   }
  ],
  "booth": [
@@ -453,7 +453,7 @@
    "seen": "2026-12-20"
   }
  ],
- "updated": "2026-12-23 02:17",
+ "updated": "2026-12-23 10:49",
  "kindle": [
   {
    "id": "B0HSS26T2H",
@@ -463,11 +463,11 @@
    "seen": "2026-12-20"
   },
   {
-   "id": "B0HVPKJQGH",
-   "title": "または",
-   "url": "https://www.amazon.co.jp/dp/B0HVPKJQGH",
-   "thumb": "",
-   "seen": "2026-12-21"
+   "id": "B07G3JBVNR",
+   "title": "Dust: Richard Jury, Book 21",
+   "url": "https://www.amazon.co.jp/dp/B07G3JBVNR",
+   "thumb": "https://m.media-amazon.com/images/I/81v+R5WWuVL._AC_UY218_.jpg",
+   "seen": "2026-12-23"
   }
  ],
  "gumroad": [
