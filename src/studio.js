@@ -263,7 +263,7 @@ export async function studioScheduled(env) {
   let inst;
   try { inst = await findInstance(env); } catch (e) { console.error("studio cron vast:", e.message); return; }
   if (!inst || !isRunning(inst)) {
-    if (st.runningSince) { delete st.runningSince; await putState(env, st); }
+    if (st.runningSince || st.comfySeen) { delete st.runningSince; st.comfySeen = false; await putState(env, st); }
     return;
   }
   const now = Date.now();
@@ -272,7 +272,11 @@ export async function studioScheduled(env) {
     st.lastActive = now; st.runningSince = now; await putState(env, st); return;
   }
   const q = await comfyQueue(env);
+  if (q && !st.comfySeen) { st.comfySeen = true; st.lastActive = now; await putState(env, st); return; }
   if (q && (q.running + q.pending) > 0) { st.lastActive = now; await putState(env, st); return; }
+  // 借りた直後・起動直後のセットアップ中（ComfyUI にまだつながっていない）は止めない。
+  // ただし 2 時間たってもつながらないときは、お金が無駄なので止める
+  if (!q && !st.comfySeen && now - st.runningSince < 120 * 60000) return;
   if (now - st.lastActive < idleMs(env)) return;
   await vast(env, `/instances/${inst.id}/`, { method: "PUT", body: JSON.stringify({ state: "stopped" }) });
   st.lastAutoStop = now; delete st.runningSince;
@@ -317,7 +321,7 @@ async function power(env, b) {
   if (!state) throw new Error("action は start か stop");
   const r = await vast(env, `/instances/${inst.id}/`, { method: "PUT", body: JSON.stringify({ state }) });
   const st = await getState(env);
-  if (state === "running") { st.lastActive = Date.now(); st.runningSince = Date.now(); } else { delete st.runningSince; }
+  if (state === "running") { st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false; } else { delete st.runningSince; }
   await putState(env, st);
   return { ok: r.success !== false, id: inst.id, state, msg: r.msg || r.error || "" };
 }
@@ -407,7 +411,7 @@ async function rent(env, b) {
   if (hash) reqBody.template_hash_id = hash; else { reqBody.image = tpl.image; reqBody.runtype = "jupyter_direct"; }
   const r = await vast(env, `/asks/${id}`, { method: "PUT", body: JSON.stringify(reqBody) });
   if (!r.new_contract) throw new Error("借りられませんでした：" + (r.msg || r.error || "別の人が先に借りた可能性があります。もう一度探してください"));
-  st.instanceId = r.new_contract; st.lastActive = Date.now(); st.runningSince = Date.now();
+  st.instanceId = r.new_contract; st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false;
   await putState(env, st);
   return { ok: true, id: r.new_contract, tunnel: !!env.CF_TUNNEL_TOKEN };
 }
