@@ -178,5 +178,14 @@
   "file": "020.glsl",
   "thumb": "shader-020.jpg",
   "date": "2026-12-23"
+ },
+ {
+  "no": 21,
+  "title": "Sea of Clouds at Dusk",
+  "kind": "雲海",
+  "note": "夕暮れの雲海の上をゆっくり漂い、朱に沈む陽が雲の縁を淡く照らす",
+  "file": "021.glsl",
+  "thumb": "shader-021.jpg",
+  "date": "2026-12-24"
  }
 ]
