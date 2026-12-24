@@ -33,8 +33,9 @@ getv(){ grep -E "^$1=" "$ENVF" 2>/dev/null | tail -1 | cut -d= -f2-; }
 setv(){ grep -vE "^$1=" "$ENVF" > "$ENVF.tmp" 2>/dev/null; echo "$1=$2" >> "$ENVF.tmp"; mv "$ENVF.tmp" "$ENVF"; chmod 600 "$ENVF"; }
 for k in HF_TOKEN CIVITAI_TOKEN CF_TUNNEL_TOKEN; do
   v="${!k:-}"; [ -z "$v" ] && v="$(getv $k)"
-  if [ -z "$v" ] && [ -r /dev/tty ]; then
-    read -r -s -p "$k（無ければ Enter で飛ばす。画面には出ません）: " v < /dev/tty; echo
+  # 人がターミナルで実行したときだけ聞く（自動セットアップ中に止まって待ち続けないように）
+  if [ -z "$v" ] && [ -t 1 ] && [ -r /dev/tty ]; then
+    read -r -s -t 120 -p "$k（無ければ Enter で飛ばす。画面には出ません）: " v < /dev/tty || v=""; echo
   fi
   [ -n "$v" ] && setv "$k" "$v"
 done
@@ -74,9 +75,10 @@ get https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x
 
 # ---- 4. ComfyUI を再起動 ----
 say "ComfyUI を再起動"
-if command -v supervisorctl >/dev/null && supervisorctl status 2>/dev/null | grep -qi comfy; then
-  svc="$(supervisorctl status | awk 'tolower($1) ~ /comfy/ {print $1; exit}')"
-  supervisorctl restart "$svc" && echo "再起動しました（$svc）。1〜2分で使えます"
+svc=""
+command -v supervisorctl >/dev/null && svc="$( (supervisorctl status 2>/dev/null || true) | awk 'tolower($1) ~ /^comfy/ {print $1; exit}')"
+if [ -n "$svc" ]; then
+  supervisorctl restart "$svc" >/dev/null 2>&1 && echo "再起動しました（$svc）。1〜2分で使えます" || echo "ComfyUI は起動の途中です（このあと自動で立ち上がります）"
 else
   echo "自動で再起動できませんでした。Vast の画面でインスタンスを再起動してください"
 fi
