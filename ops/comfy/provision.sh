@@ -73,10 +73,28 @@ mkdir -p "$M/upscale_models"
 get https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth "$M/upscale_models/RealESRGAN_x4plus.pth"
 # それ以外（LTX-2.5・SDXL・LoRA・10Eros など）は、サイトの「モデル」タブから URL で入れる
 
+# ---- 3.5 ComfyUI の起動設定 ----
+# テンプレートの設定（/etc/portal.yaml）に ComfyUI が無いと、Vast の仕組みでは ComfyUI が起動しない。
+# そのときは自前で起動する（ポート 18188 ＝ トンネルの行き先）
+if [ -d /etc/supervisor/conf.d ] && ! grep -qi comfyui /etc/portal.yaml 2>/dev/null; then
+  say "ComfyUI を自前で起動する設定"
+  cat > /etc/supervisor/conf.d/cutpress-comfyui.conf <<CONF
+[program:cutpress-comfyui]
+directory=$CUI
+command=$PY main.py --listen 127.0.0.1 --port 18188
+autostart=true
+autorestart=true
+startsecs=10
+stdout_logfile=/workspace/comfyui.log
+redirect_stderr=true
+CONF
+  (supervisorctl reread && supervisorctl update) >/dev/null 2>&1 && echo "ComfyUI を起動しました（ログ: /workspace/comfyui.log）"
+fi
+
 # ---- 4. ComfyUI を再起動 ----
 say "ComfyUI を再起動"
 svc=""
-command -v supervisorctl >/dev/null && svc="$( (supervisorctl status 2>/dev/null || true) | awk 'tolower($1) ~ /^comfy/ {print $1; exit}')"
+command -v supervisorctl >/dev/null && svc="$( (supervisorctl status 2>/dev/null || true) | awk 'tolower($1) ~ /comfy/ && $2 != "STARTING" {print $1; exit}')"
 if [ -n "$svc" ]; then
   supervisorctl restart "$svc" >/dev/null 2>&1 && echo "再起動しました（$svc）。1〜2分で使えます" || echo "ComfyUI は起動の途中です（このあと自動で立ち上がります）"
 else
