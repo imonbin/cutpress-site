@@ -35,6 +35,7 @@ const SIZES = {
   image: { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] },
   sdxl: { wide: [1344, 768], tall: [768, 1344], square: [1024, 1024] },
   video: { wide: [672, 384], tall: [384, 672], square: [512, 512] },
+  wan: { wide: [832, 480], tall: [480, 832], square: [640, 640] },
   gpt: { wide: "1536x1024", tall: "1024x1536", square: "1024x1024" },
 };
 const GPT_MODELS = { flare: "gpt-image-2.5-flare", sunburst: "gpt-image-2.5-sunburst", g2: "gpt-image-2" };
@@ -85,6 +86,7 @@ const PRESETS = {
         w[id] = { class_type: "LoraLoader", inputs: { model, clip, lora_name: l.name, strength_model: l.strength, strength_clip: l.strength } };
         model = [id, 0]; clip = [id, 1];
       });
+      if (/pony|illustr|noob/i.test(o.ckpt)) { w["9"] = { class_type: "CLIPSetLastLayer", inputs: { clip, stop_at_clip_layer: -2 } }; clip = ["9", 0]; }
       w["2"] = { class_type: "CLIPTextEncode", inputs: { text: o.prompt, clip } };
       w["3"] = { class_type: "CLIPTextEncode", inputs: { text: o.negative || "lowres, bad anatomy, blurry, watermark, text", clip } };
       let latent, denoise = 1;
@@ -173,6 +175,56 @@ PRESETS.smooth = {
   },
 };
 
+// ---- Wan 2.2 14B（画像から動画）。LoRA が豊富で、成人向けを含む表現にも使われる ----
+const WAN = {
+  high: "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", low: "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+  te: "umt5_xxl_fp8_e4m3fn_scaled.safetensors", vae: "wan_2.1_vae.safetensors",
+  fastHigh: "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors", fastLow: "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+};
+PRESETS.wan_i2v = {
+  label: "動画 Wan 2.2（画像から・LoRA）", kind: "video", engine: "comfy",
+  opts: ["refs", "loras", "seconds", "negative", "steps"], refs: { image: 1, video: 0, min: 1 },
+  hint: "参照1枚目を動かします。LoRA が豊富なモデルです（名前に high / low が入った LoRA は、それぞれの段だけにかかります）。ステップ数が空なら高速モード（4ステップ）。音は付きません。",
+  build(o) {
+    need(o.images[0], "動かす画像を、参照に1枚付けてください");
+    const [x, y] = SIZES.wan[o.aspect];
+    const sec = [3, 5, 8].includes(o.seconds) ? o.seconds : 5;
+    const fast = !o.steps || o.steps < 10;
+    const steps = fast ? 4 : Math.min(40, o.steps), cfg = fast ? 1 : (o.cfg || 3.5);
+    const w = {
+      "1": { class_type: "UNETLoader", inputs: { unet_name: WAN.high, weight_dtype: "default" } },
+      "2": { class_type: "UNETLoader", inputs: { unet_name: WAN.low, weight_dtype: "default" } },
+      "3": { class_type: "CLIPLoader", inputs: { clip_name: WAN.te, type: "wan", device: "default" } },
+      "4": { class_type: "VAELoader", inputs: { vae_name: WAN.vae } },
+      "5": { class_type: "CLIPTextEncode", inputs: { text: o.prompt, clip: ["3", 0] } },
+      "6": { class_type: "CLIPTextEncode", inputs: { text: o.negative || "blurry, low quality, distorted, deformed hands, extra limbs, static, watermark, text", clip: ["3", 0] } },
+      "7": { class_type: "LoadImage", inputs: { image: o.images[0] } },
+      "8": { class_type: "WanImageToVideo", inputs: { positive: ["5", 0], negative: ["6", 0], vae: ["4", 0], start_image: ["7", 0], width: x, height: y, length: sec * 16 + 1, batch_size: 1 } },
+    };
+    let hi = ["1", 0], lo = ["2", 0];
+    if (fast) {
+      w["20"] = { class_type: "LoraLoaderModelOnly", inputs: { model: hi, lora_name: WAN.fastHigh, strength_model: 1 } }; hi = ["20", 0];
+      w["21"] = { class_type: "LoraLoaderModelOnly", inputs: { model: lo, lora_name: WAN.fastLow, strength_model: 1 } }; lo = ["21", 0];
+    }
+    o.loras.forEach((l, i) => {
+      const onlyHigh = /high/i.test(l.name), onlyLow = /low/i.test(l.name);
+      if (!onlyLow) { const id = String(30 + i * 2); w[id] = { class_type: "LoraLoaderModelOnly", inputs: { model: hi, lora_name: l.name, strength_model: l.strength } }; hi = [id, 0]; }
+      if (!onlyHigh) { const id = String(31 + i * 2); w[id] = { class_type: "LoraLoaderModelOnly", inputs: { model: lo, lora_name: l.name, strength_model: l.strength } }; lo = [id, 0]; }
+    });
+    w["10"] = { class_type: "ModelSamplingSD3", inputs: { model: hi, shift: 8 } };
+    w["11"] = { class_type: "ModelSamplingSD3", inputs: { model: lo, shift: 8 } };
+    const half = Math.floor(steps / 2);
+    w["12"] = { class_type: "KSamplerAdvanced", inputs: { model: ["10", 0], add_noise: "enable", noise_seed: o.seed, steps, cfg, sampler_name: "euler", scheduler: "simple",
+      positive: ["8", 0], negative: ["8", 1], latent_image: ["8", 2], start_at_step: 0, end_at_step: half, return_with_leftover_noise: "enable" } };
+    w["13"] = { class_type: "KSamplerAdvanced", inputs: { model: ["11", 0], add_noise: "disable", noise_seed: o.seed, steps, cfg, sampler_name: "euler", scheduler: "simple",
+      positive: ["8", 0], negative: ["8", 1], latent_image: ["12", 0], start_at_step: half, end_at_step: 10000, return_with_leftover_noise: "disable" } };
+    w["14"] = { class_type: "VAEDecode", inputs: { samples: ["13", 0], vae: ["4", 0] } };
+    w["15"] = { class_type: "CreateVideo", inputs: { images: ["14", 0], fps: 16, bit_depth: 8 } };
+    w["16"] = { class_type: "SaveVideo", inputs: { video: ["15", 0], filename_prefix: "cutpress/wan", format: "auto", "format.codec": "auto" } };
+    return w;
+  },
+};
+
 function ltxCommon(w, o) {
   const [x, y] = SIZES.video[o.aspect];
   const sec = [3, 5, 8, 10].includes(o.seconds) ? o.seconds : 5;
@@ -218,6 +270,7 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/instance/select" && M === "POST") return json(await selectInstance(env, await body(request)));
     if (path === "/api/instance/destroy" && M === "POST") return json(await destroyInstance(env, await body(request)));
     if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
+    if (path === "/api/translate" && M === "POST") { const b = await body(request); return json({ ok: true, text: await toEnglish(env, String(b.text || "").slice(0, 6000)) }); }
     if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env) });
     if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
     if (path === "/api/form" && M === "POST") return json(await saveForm(env, await body(request)));
@@ -547,6 +600,17 @@ async function customWorkflow(env, id, o) {
   return { wf: JSON.parse(text), kind: m.kind || "image", label: m.label || "カスタム" };
 }
 
+// ---------- 日本語 → 英語（Cloudflare Workers AI の翻訳モデル。無料枠の中で動く） ----------
+const HAS_JA = /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/;
+async function toEnglish(env, text) {
+  if (!text || !HAS_JA.test(text)) return text;
+  if (!env.AI) throw new Error("翻訳の仕組み（Workers AI）がまだ有効になっていません");
+  const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: "japanese", target_lang: "english" });
+  const t = r && (r.translated_text || r.response);
+  if (!t) throw new Error("英語への変換に失敗しました");
+  return String(t).trim();
+}
+
 // ---------- 生成 ----------
 function options(b) {
   const n = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
@@ -590,7 +654,13 @@ async function generate(env, b) {
 
   const now = Date.now();
   const params = { ...o, refItems: refs.map((r) => ({ id: r.id, type: r.type })) }; delete params.seed;
-  if (builtin && builtin.engine === "openai") return openaiGenerate(env, o, imgRefs, params, now);
+  // 日本語のプロンプトは英語にしてから使う（「もう一度」では日本語のまま戻る）
+  const promptJa = HAS_JA.test(o.prompt) ? o.prompt : null;
+  if (b.translate !== false && !(builtin && builtin.noPrompt)) {
+    try { o.prompt = await toEnglish(env, o.prompt); o.negative = await toEnglish(env, o.negative); }
+    catch (e) { if (promptJa) throw new Error(e.message + "（「日本語を英語にする」を切ると、そのまま送れます）"); }
+  }
+  if (builtin && builtin.engine === "openai") { const r = await openaiGenerate(env, o, imgRefs, params, now); if (r.job && promptJa) { r.job.promptEn = o.prompt; r.job.prompt = promptJa; } return r; }
 
   // ComfyUI：参照をサーバーにアップしてから、ワークフローを組み立てる
   o.images = []; o.videos = [];
@@ -608,7 +678,7 @@ async function generate(env, b) {
   if (!r.prompt_id) return { ok: false, error: "comfy", detail: summarizeComfyError(r) };
 
   const rec = { key: jobKey(now, r.prompt_id), engine: "comfy", prompt_id: r.prompt_id, preset: o.preset, label: built.label, kind: built.kind,
-    prompt: o.prompt, seed: o.seed, aspect: o.aspect, seconds: built.kind === "video" ? o.seconds : null, refs: o.refs, params,
+    prompt: promptJa || o.prompt, promptEn: promptJa ? o.prompt : null, seed: o.seed, aspect: o.aspect, seconds: built.kind === "video" ? o.seconds : null, refs: o.refs, params,
     created: now, status: "queued", files: [] };
   await putJob(env, rec);
   const st = await getState(env); st.lastActive = now; await putState(env, st);
@@ -1072,8 +1142,10 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
       <input type="file" id="fileIn" accept="image/*,video/*" multiple hidden>
     </div>
 
-    <div id="promptBox"><label for="prompt">プロンプト</label>
+    <div id="promptBox"><div class="row" style="justify-content:space-between;align-items:flex-end"><label for="prompt">プロンプト（日本語でOK）</label><button class="sub small" id="trBtn" type="button" style="margin-top:8px">英語にしてみる</button></div>
     <textarea id="prompt" placeholder="例：a young woman in a red coat walks through neon Tokyo at night, cinematic"></textarea></div>
+    <label class="toggle" style="margin-top:8px"><input type="checkbox" id="autoTr" checked> 生成するとき、日本語を自動で英語にする（無料）</label>
+    <p id="trOut" class="muted" hidden></p>
     <div id="negBox"><label for="neg">入れたくないもの（ネガティブ）</label><textarea id="neg" style="min-height:60px" placeholder="lowres, bad anatomy, watermark"></textarea></div>
 
     <div class="opts">
@@ -1146,6 +1218,9 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
   <div class="card">
     <h2>モデル・LoRA を入れる</h2>
     <p class="muted">Hugging Face や Civitai のファイルの URL を貼ります。ファイルはGPUサーバーに直接ダウンロードされます。</p>
+    <label>おすすめセット（ボタン1つでまとめて入れる）</label>
+    <div class="row" id="sets"></div>
+    <p class="muted">Civitai の LoRA・モデルは、ページの「Download」ボタンを長押し →「リンクをコピー」で URL を取って、下に貼ります（成人向けなど一部はログインが必要なので、サーバーに CIVITAI_TOKEN を入れておきます）。</p>
     <label for="dlUrl">URL</label><input id="dlUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://huggingface.co/…/xxx.safetensors">
     <div class="opts">
       <div><label for="dlFolder">種類</label><select id="dlFolder"></select></div>
@@ -1379,18 +1454,25 @@ $("#loras").addEventListener("click",e=>{const x=e.target.closest("[data-lx]");i
 $("#ckpt").onchange=e=>localStore("ckpt",e.target.value);$("#upModel").onchange=e=>localStore("upModel",e.target.value);
 $("#denoise").oninput=e=>$("#denoiseV").textContent=Number(e.target.value).toFixed(2);
 
+// ---- 日本語 → 英語 ----
+$("#trBtn").onclick=async()=>{const t=$("#prompt").value.trim();if(!t)return;const b=$("#trBtn");b.disabled=true;b.textContent="変換中…";
+  const r=await api("/translate",{method:"POST",body:JSON.stringify({text:t})});b.disabled=false;b.textContent="英語にしてみる";
+  $("#trOut").hidden=false;$("#trOut").textContent=r.ok?"英語："+r.text:(r.detail||"変換できませんでした")};
+$("#autoTr").checked=localStore("autoTr")!=="0";$("#autoTr").onchange=e=>localStore("autoTr",e.target.checked?"1":"0");
+
 // ---- 生成 ----
 $("#go").onclick=async()=>{
   $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt&&!cur.noPrompt){$("#gmsg").textContent="プロンプトを入れてください";return}
   if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#gmsg").textContent="参照を"+cur.refs.min+"つ以上付けてください";return}
   const num=id=>$(id).value===""?undefined:Number($(id).value);
-  const body={preset:cur.id,prompt,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
+  const body={preset:cur.id,prompt,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
     gptModel:gptModel(),quality:quality(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
     scale:+scale(),upModel:$("#upModel").value};
   if(dramaCtx)body.drama={project:dramaCtx.project,cut:dramaCtx.cut,params:formState()};
   const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":"送っています…";
   const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
   if(!r.ok){$("#gmsg").textContent=r.detail||r.error||"失敗しました";return}
+  if(r.job.promptEn){$("#trOut").hidden=false;$("#trOut").textContent="英語にして送りました："+r.job.promptEn}
   $("#gmsg").className="okmsg";$("#gmsg").textContent=r.job.status==="done"?"できました。「できたもの」に入っています":"受け付けました。「できたもの」で進み具合が見られます";
   setTimeout(()=>{$("#gmsg").className="err"},4000);saveForm(true);
   if(dramaCtx&&drama&&drama.id===dramaCtx.project){const c=drama.cuts.find(x=>x.id===dramaCtx.cut);if(c){c.params=formState();c.takes=[r.job.key,...(c.takes||[])];dramaTakes[r.job.key]=r.job;pollDrama()}
@@ -1406,7 +1488,7 @@ function card(j){
   acts.push('<button data-again="'+j.key+'">もう一度</button>');
   if(["queued","running"].includes(j.status))acts.push('<button data-cancel="'+j.key+'">取り消し</button>');
   acts.push('<button data-del="'+j.key+'">削除</button>');
-  return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p><div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
+  return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p>'+(j.promptEn?'<p class="muted" style="margin:0 0 4px">EN: '+esc(j.promptEn)+"</p>":"")+'<div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
 function drawJobs(){const k=filter();const list=jobList.filter(j=>k==="all"||j.kind===k);
   $("#jobs").innerHTML=list.length?list.map(card).join(""):'<p class="muted">まだありません。</p>'}
 let jobCursor=null;
@@ -1465,6 +1547,27 @@ $("#mReload").onclick=()=>loadModels(true);
 $("#folders").onclick=async e=>{const b=e.target.closest("[data-mdel]");if(!b)return;
   if(!confirm(b.dataset.name+" をサーバーから削除しますか？（元に戻せません。もう一度使うときは入れ直しです）"))return;
   const r=await api("/models/delete",{method:"POST",body:JSON.stringify({folder:b.dataset.mdel,name:b.dataset.name})});if(!r.ok)alert(r.detail||r.error||"失敗しました");loadModels(true)};
+const HF="https://huggingface.co/";
+const SETS={
+  wan:{label:"Wan 2.2 動画（約35GB）",files:[
+    [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors","diffusion_models"],
+    [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors","diffusion_models"],
+    [HF+"Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors","text_encoders"],
+    [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors","vae"],
+    [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors","loras"],
+    [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors","loras"]]},
+  ltx:{label:"LTX-2.5 動画・音付き（約71GB）",files:[
+    [HF+"Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-bf16.safetensors","diffusion_models"],
+    [HF+"Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors","vae"],
+    [HF+"Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors","vae"],
+    [HF+"Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors","text_encoders"],
+    [HF+"Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors","latent_upscale_models"]]},
+};
+$("#sets").innerHTML=Object.entries(SETS).map(([k,v])=>'<button class="sub small" data-set="'+k+'" type="button">'+v.label+"</button>").join("");
+$("#sets").onclick=async e=>{const b=e.target.closest("[data-set]");if(!b)return;const set=SETS[b.dataset.set];
+  if(!confirm(set.label+" をサーバーに入れますか？（入っているものは飛ばします）"))return;b.disabled=true;let ng=0;
+  for(const [url,folder] of set.files){const r=await api("/models/download",{method:"POST",body:JSON.stringify({url,folder})});if(!r.ok)ng++}
+  b.disabled=false;$("#dlMsg").className=ng?"err":"okmsg";$("#dlMsg").textContent=ng?ng+"個を始められませんでした（サーバーの状態を確認）":"ダウンロードを始めました。下で進み具合が見られます";loadDownloads()};
 $("#dlGo").onclick=async()=>{const url=$("#dlUrl").value.trim();$("#dlMsg").textContent="";
   if(!url.startsWith("https://")){$("#dlMsg").textContent="https:// で始まる URL を貼ってください";return}
   const r=await api("/models/download",{method:"POST",body:JSON.stringify({url,folder:$("#dlFolder").value,filename:$("#dlName").value.trim()})});
