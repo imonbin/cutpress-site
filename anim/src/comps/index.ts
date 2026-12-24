@@ -21,6 +21,7 @@ import { ShirtGrid } from "./ShirtGrid";
 import { HalftonePunch } from "./HalftonePunch";
 import { LightCut } from "./LightCut";
 import { TransferTape } from "./TransferTape";
+import { ScrapKaleido } from "./ScrapKaleido";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -45,4 +46,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "HalftonePunch", component: HalftonePunch, frames: 240 },
   { id: "LightCut", component: LightCut, frames: 240 },
   { id: "TransferTape", component: TransferTape, frames: 240 },
+  { id: "ScrapKaleido", component: ScrapKaleido, frames: 240 },
 ];
