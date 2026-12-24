@@ -1122,7 +1122,12 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 .take img,.take video{width:100%;height:100%;object-fit:cover}.take.pick{outline:3px solid #D9A400;outline-offset:-3px}.take .star{position:absolute;right:3px;top:1px;color:#D9A400;font-size:16px;text-shadow:0 0 3px #000}
 .banner{background:#171819;color:#F5F3ED;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px}.banner .row{margin-top:8px}.banner button{min-height:36px;font-size:13px}
 #play video,#play img{width:100%;max-height:72vh;display:block;background:#000;object-fit:contain}
-.flist li span{word-break:break-all}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
+.flist li span{word-break:break-all}
+.guide{padding:12px 14px}.guide h2{display:flex;justify-content:space-between;align-items:center}
+.step{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid #eee;align-items:start}
+.step:first-of-type{border-top:0}.step .no{width:26px;height:26px;border-radius:50%;background:#E8E5DC;color:var(--mute);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.step.done .no{background:#2F6B3A;color:#fff}.step.now .no{background:var(--ink);color:#fff}.step.now{background:#FFF8E6;margin:0 -14px;padding:10px 14px}
+.step b{font-size:14px}.step p{margin:2px 0 0;font-size:12px;color:var(--mute);line-height:1.6}.step .row{margin-top:8px}.step button{min-height:36px;font-size:13px}.flist button{all:unset;color:var(--red);font-size:12px;text-decoration:underline;cursor:pointer;flex:0 0 auto}
 </style></head><body><main>
 <header><h1>STUDIO</h1><div class="row"><button id="pill" class="lamp" type="button"><i></i><span>確認中…</span></button><button id="credit" class="credit" type="button" hidden></button><button id="pwr" class="pwr" type="button" hidden></button><a href="/admin">注文</a></div></header>
 
@@ -1130,6 +1135,10 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 
 <!-- つくる -->
 <section class="tab" id="t-make">
+  <div class="card guide" data-guide>
+    <h2><span>使い方の流れ</span><button class="sub small" data-gtoggle type="button">たたむ</button></h2>
+    <div data-gbody></div>
+  </div>
   <div id="dBanner" class="banner" hidden></div>
   <div class="card">
     <label for="preset" style="margin-top:0">つくるもの</label>
@@ -1242,6 +1251,10 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 
 <!-- サーバー -->
 <section class="tab" id="t-server" hidden>
+  <div class="card guide" data-guide>
+    <h2><span>使い方の流れ</span><button class="sub small" data-gtoggle type="button">たたむ</button></h2>
+    <div data-gbody></div>
+  </div>
   <section class="card">
     <h2>GPUサーバー（Vast.ai）</h2>
     <div class="row" style="justify-content:space-between">
@@ -1346,7 +1359,7 @@ async function refresh(credit){
   $("#vmsg").textContent=m;$("#auto").checked=s.autoStop;
   let al="使っていなければ "+s.idleMin+" 分で自動停止";
   if(s.autoStop&&st==="running"&&s.lastActive){const left=Math.max(0,Math.round((s.lastActive+s.idleMin*60000-Date.now())/60000));al+="（あと約"+left+"分）"}
-  $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;updateGo();
+  $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;updateGo();renderGuide();
 }
 function comfyOk(){return !!(last&&last.comfy&&last.comfy.ok)}
 function updateGo(){const g=$("#go");
@@ -1454,6 +1467,39 @@ $("#loras").addEventListener("click",e=>{const x=e.target.closest("[data-lx]");i
 $("#ckpt").onchange=e=>localStore("ckpt",e.target.value);$("#upModel").onchange=e=>localStore("upModel",e.target.value);
 $("#denoise").oninput=e=>$("#denoiseV").textContent=Number(e.target.value).toFixed(2);
 
+// ---- 使い方の流れ（今どこにいるかを表示して、次にやることを1つずつ案内） ----
+function guideSteps(){
+  const v=last&&last.vast, st=v?v.state:"", ok=comfyOk(), f=(modelCache&&modelCache.folders)||{};
+  const has=(folder,re)=>(f[folder]||[]).some(x=>re.test(x.name));
+  const wan=has("diffusion_models",/wan2\.2_i2v/i), ltx=has("diffusion_models",/ltx-2\.5/i), sd=(f.checkpoints||[]).length>0;
+  const anyModel=wan||ltx||sd;
+  const steps=[
+    {t:"GPUを借りる",d:"「サーバー」タブの「空いているGPUを探す」から。画像だけなら24GB、動画（Wan・LTX）なら48GB。",done:!!v,btn:!v?["GPUを探す","rent"]:null},
+    {t:"起動とセットアップを待つ（10分ほど）",d:"ランプが緑になり、ComfyUIが「接続OK」になれば完了。ターミナル作業はいりません。"+(st==="scheduling"?" ※GPUの空き待ちが長いときは、削除して別のGPUを借りてください。":""),done:!!v&&ok,
+      btn:v&&["stopped","offline"].includes(st)?["起動する","start"]:null},
+    {t:"モデルを入れる（借りるたびに1回）",d:"FLUX（画像）は自動で入っています。動画は「モデル」タブのセットのボタンで（Wan 約35GB・LTX 約71GB）。Civitai の LoRA・モデルも URL を貼るだけ。"+
+      (ok?" いま入っているもの：FLUX"+[wan?"Wan 2.2":"",ltx?"LTX-2.5":"",sd?"SDチェックポイント":""].filter(Boolean).map(x=>"・"+x).join(""):""),
+      done:ok&&anyModel,btn:ok?["モデルタブへ","models"]:null},
+    {t:"つくる",d:"日本語のプロンプトのままでOK（自動で英語に）。できたものは削除しない限りサイトに残ります。",done:false,btn:ok?["つくるタブへ","make"]:null},
+    {t:"終わったら「削除」",d:"止めるだけだとディスク代がかかり続け、次に起動しようとしてもGPUが取られていることが多いです。モデルは消えますが、次に借りたらセットのボタンで入れ直せます。",done:false,
+      btn:v?["今日の作業を終える（削除）","destroy"]:null},
+  ];
+  let cur=steps.findIndex(x=>!x.done);if(cur<0)cur=3;
+  return {steps,cur};
+}
+function renderGuide(){const {steps,cur}=guideSteps();
+  const h=steps.map((x,i)=>'<div class="step'+(x.done?" done":"")+(i===cur?" now":"")+'"><span class="no">'+(x.done?"✓":i+1)+"</span><div><b>"+esc(x.t)+(i===cur?"　← 今ここ":"")+"</b><p>"+esc(x.d)+"</p>"+
+    (x.btn?'<div class="row"><button class="'+(x.btn[1]==="destroy"?"danger":i===cur?"":"sub")+'" data-gact="'+x.btn[1]+'" type="button">'+esc(x.btn[0])+"</button></div>":"")+"</div></div>").join("");
+  // 「つくる」では、準備ができるまでだけ出す（準備ができたら「サーバー」タブで見られる）
+  document.querySelectorAll("[data-guide]").forEach(g=>{g.hidden=!!g.closest("#t-make")&&cur>=3;g.querySelector("[data-gbody]").innerHTML=h;const closed=localStore("guide")==="0";
+    g.querySelector("[data-gbody]").hidden=closed;g.querySelector("[data-gtoggle]").textContent=closed?"ひらく":"たたむ"})}
+document.addEventListener("click",async e=>{const tg=e.target.closest("[data-gtoggle]");if(tg){localStore("guide",localStore("guide")==="0"?"1":"0");renderGuide();return}
+  const b=e.target.closest("[data-gact]");if(!b)return;const a=b.dataset.gact;
+  if(a==="rent"){tab("server");setTimeout(()=>$("#oFind").scrollIntoView({behavior:"smooth",block:"center"}),100)}
+  if(a==="start")power("start");if(a==="models")tab("models");if(a==="make"){tab("make");setTimeout(()=>$("#preset").scrollIntoView({behavior:"smooth",block:"center"}),100)}
+  if(a==="destroy"&&last&&last.vast){if(!confirm("サーバー #"+last.vast.id+" を削除して、今日の作業を終えますか？"+String.fromCharCode(10)+"中のモデルは消えます（できたものはサイトに残ります）。元に戻せません。"))return;
+    const r=await api("/instance/destroy",{method:"POST",body:JSON.stringify({id:last.vast.id})});alert(r.ok?"削除しました。お疲れさまでした。":(r.detail||"削除できませんでした"));modelCache=null;refresh(true)}});
+
 // ---- 日本語 → 英語 ----
 $("#trBtn").onclick=async()=>{const t=$("#prompt").value.trim();if(!t)return;const b=$("#trBtn");b.disabled=true;b.textContent="変換中…";
   const r=await api("/translate",{method:"POST",body:JSON.stringify({text:t})});b.disabled=false;b.textContent="英語にしてみる";
@@ -1532,7 +1578,7 @@ $("#reload").onclick=()=>{loadJobs();refresh(true)};$("#more").onclick=()=>loadJ
 // ---- モデルタブ ----
 $("#dlFolder").innerHTML=Object.entries(FOLDERS).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("");
 async function loadModels(render){const r=await api("/models");
-  if(r.ok){modelCache=r;fillModelPickers()}
+  if(r.ok){modelCache=r;fillModelPickers()}renderGuide();
   if(!render)return;
   $("#mNote").hidden=r.ok&&r.tools;
   $("#mNote").innerHTML=!r.ok?esc(r.detail||"サーバーに接続できません"):'サイトからモデルを入れる部品がまだサーバーに入っていません。「サーバー」タブの<b>セットアップ</b>を Vast のターミナルで実行してください。（今はチェックポイントと LoRA の一覧だけ表示しています）';
