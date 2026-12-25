@@ -69,22 +69,27 @@
    "date": "2026-12-25",
    "kind": "shader",
    "no": 21
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "anim",
+   "no": 23
   }
  ],
  "today": {
-  "date": "2026-12-25",
-  "kind": "shader",
-  "no": 21,
-  "title": "Sea of Clouds at Dusk",
-  "file": "promo-20261225.mp4",
+  "date": "2026-12-26",
+  "kind": "anim",
+  "no": 23,
+  "title": "カスの万華鏡",
+  "file": "promo-20261226.mp4",
   "captions": {
-   "threads": "今日のシェーダー「Sea of Clouds at Dusk」\n\n夕暮れの雲海の上をゆっくり漂い、朱に沈む陽が雲の縁を淡く照らす\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nhttps://cutpress.net/shaders.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：GLOW v2（アーカイブ）（Strudel で作曲）",
-   "instagram": "今日のシェーダー「Sea of Clouds at Dusk」\n\n夕暮れの雲海の上をゆっくり漂い、朱に沈む陽が雲の縁を淡く照らす\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：GLOW v2（アーカイブ）（Strudel で作曲）\n\n\n#シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "x": "今日のシェーダー「Sea of Clouds at Dusk」\n夕暮れの雲海の上をゆっくり漂い、朱に沈む陽が雲の縁を淡く照らす\nhttps://cutpress.net/shaders.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のシェーダー「Sea of Clouds at Dusk」　夕暮れの雲海の上をゆっくり漂い、朱に沈む陽が雲の縁を淡く照らす　サイトはプロフィールから #シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "link": "https://cutpress.net/shaders.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
+   "threads": "今日のアニメーション「カスの万華鏡」\n\nカス取りで出た小さな切れはしを、鏡でうつす万華鏡に入れました。ゆらゆら動くたびに模様が変わり、最後は花のような形にぴたりとそろいます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：GLOW（Strudel で作曲）",
+   "instagram": "今日のアニメーション「カスの万華鏡」\n\nカス取りで出た小さな切れはしを、鏡でうつす万華鏡に入れました。ゆらゆら動くたびに模様が変わり、最後は花のような形にぴたりとそろいます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：GLOW（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「カスの万華鏡」\nカス取りで出た小さな切れはしを、鏡でうつす万華鏡に入れました。ゆらゆら動くたびに模様が変わり、最…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「カスの万華鏡」　カス取りで出た小さな切れはしを、鏡でうつす万華鏡に入れました。ゆらゆら動くたびに模様が変わり、最後は花のような形にぴたりとそろいます。　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
    "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261225.mp4"
+   "video_url": "https://cutpress.net/assets/promo/promo-20261226.mp4"
   },
   "posted": {}
  }
