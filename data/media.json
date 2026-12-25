@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "Et-qLUTga-Y",
+   "title": "12月25日（金）東京の天気｜朝から夕方まで雨☔ 最高6℃ 冷たい雨のクリスマス #Shorts",
+   "date": "2026-12-24",
+   "url": "https://www.youtube.com/shorts/Et-qLUTga-Y",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/Et-qLUTga-Y/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-25"
+  },
+  {
    "id": "J2QAlBrtRrI",
    "title": "何本も線が見えるのに、黄色い点は何個？ #Shorts",
    "date": "2026-12-24",
@@ -9,6 +20,17 @@
    "thumb": "https://i.ytimg.com/vi/J2QAlBrtRrI/hqdefault.jpg",
    "channel": "tony chan",
    "handle": "tony2love",
+   "seen": "2026-12-25"
+  },
+  {
+   "id": "_ZGmUiWyIWk",
+   "title": "青と紫の剣士、戦う相手はお互い？ #Shorts",
+   "date": "2026-12-24",
+   "url": "https://www.youtube.com/shorts/_ZGmUiWyIWk",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/_ZGmUiWyIWk/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
    "seen": "2026-12-25"
   },
   {
@@ -199,17 +221,6 @@
    "seen": "2026-12-23"
   },
   {
-   "id": "mpTXS31Exao",
-   "title": "森のエルフの肩に、小さなお客さんが！ #Shorts",
-   "date": "2026-12-22",
-   "url": "https://www.youtube.com/shorts/mpTXS31Exao",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/mpTXS31Exao/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-23"
-  },
-  {
    "id": "TDdc7OLFgEU",
    "title": "バーネット法を1000人で試したら破産率47.5%だった",
    "date": "2026-12-22",
@@ -307,17 +318,6 @@
    "channel": "ベット法検証ラボ",
    "handle": "ベット法検証ラボ",
    "seen": "2026-12-20"
-  },
-  {
-   "id": "aSy6kGpnZtw",
-   "title": "12月19日（土）東京の天気｜くもり時々晴れ 最高14℃ 傘いらず #Shorts",
-   "date": "2026-12-18",
-   "url": "https://www.youtube.com/shorts/aSy6kGpnZtw",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/aSy6kGpnZtw/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-19"
   },
   {
    "id": "L9BnaqVitSk",
@@ -453,8 +453,15 @@
    "seen": "2026-12-20"
   }
  ],
- "updated": "2026-12-25 01:53",
+ "updated": "2026-12-25 10:55",
  "kindle": [
+  {
+   "id": "B0HXD7HSVJ",
+   "title": "Dino Jobs: Coloring Book for Kids Ages 4-8: 50 Bold & Easy Coloring Pages of Friendly Dinosaurs at Work",
+   "url": "https://www.amazon.co.jp/dp/B0HXD7HSVJ",
+   "thumb": "https://m.media-amazon.com/images/I/71ypYc0JA7L._AC_UY218_.jpg",
+   "seen": "2026-12-25"
+  },
   {
    "id": "B0HSS26T2H",
    "title": "Big Cleaning Trucks: Coloring Book for Kids Ages 2-6: 50 Bold & Easy Coloring Pages of Garbage Trucks, Street Sweepers, Construction Vehicles and More",
@@ -463,11 +470,11 @@
    "seen": "2026-12-20"
   },
   {
-   "id": "B07G3JBVNR",
-   "title": "Dust: Richard Jury, Book 21",
-   "url": "https://www.amazon.co.jp/dp/B07G3JBVNR",
-   "thumb": "https://m.media-amazon.com/images/I/81v+R5WWuVL._AC_UY218_.jpg",
-   "seen": "2026-12-23"
+   "id": "B0HQ4BXTGY",
+   "title": "または",
+   "url": "https://www.amazon.co.jp/dp/B0HQ4BXTGY",
+   "thumb": "",
+   "seen": "2026-12-25"
   }
  ],
  "gumroad": [
