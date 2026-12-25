@@ -187,5 +187,14 @@
   "file": "021.glsl",
   "thumb": "shader-021.jpg",
   "date": "2026-12-24"
+ },
+ {
+  "no": 22,
+  "title": "Suminagashi",
+  "kind": "墨流し",
+  "note": "生成りの水面に落とした墨の輪が、ゆるやかな流れに引かれて広がり、朱の一輪が混じってたゆたう",
+  "file": "022.glsl",
+  "thumb": "shader-022.jpg",
+  "date": "2026-12-25"
  }
 ]
