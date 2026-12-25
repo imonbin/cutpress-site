@@ -228,5 +228,15 @@
   "video": "anim-23.mp4",
   "poster": "anim-23.jpg",
   "poster_frame": 210
+ },
+ {
+  "no": 24,
+  "date": "2026-12-26",
+  "title": "裏から切って、くるり",
+  "comp": "MirrorFlip",
+  "note": "Tシャツに貼るシートは裏から切るので、柄を左右反対にして切ります。カスを取ってくるりと裏返すと正しい向きの帆船があらわれ、胸に貼ってフィルムをはがすと完成です。",
+  "video": "anim-24.mp4",
+  "poster": "anim-24.jpg",
+  "poster_frame": 250
  }
 ]
