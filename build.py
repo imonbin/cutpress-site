@@ -998,6 +998,45 @@ def gallery_html():
             f'<div class="gallery gallery-all">{"".join(t[3] for t in items)}</div>')
 
 
+def library_items():
+    """ライブラリに並べる作品。各データから自動で作るので、作品を足せばここにも増える。
+    slot は組み合わせの枠（shape=形 / style=画風 / motion=動き・模様）"""
+    out = []
+
+    def add(key, kind, slot, d, style, img, **kw):
+        out.append(dict({"id": f"{key}-{d['no']:03d}", "kind": kind, "slot": slot, "no": d["no"], "date": d.get("date", ""),
+                         "title": d["title"], "note": d.get("note", ""), "style": style, "img": img}, **kw))
+
+    for d in _load("designs.json"):
+        if not d.get("archived") and (ROOT / "assets" / "img" / d["image"]).exists():
+            add("tee", "Tシャツ案", "shape", d, d.get("mood", ""), "assets/img/" + d["image"],
+                spec=[["シート", d.get("sheet", "")], ["ボディ", d.get("body", "")], ["切りやすさ", d.get("cut", "")]],
+                tags=[x for x in (d.get("sheet"), d.get("body")) if x],
+                link=f"contact?design={d['no']:03d}", linkText="このデザインで相談する")
+    for d in _load("art.json"):
+        if (ROOT / "assets" / "img" / d["image"]).exists():
+            add("art", "AIアート", "style", d, d.get("series", ""), "assets/img/" + d["image"], tags=[])
+    for d in _load("animations.json"):
+        if (ROOT / "assets" / "anim" / d["video"]).exists():
+            add("anim", "アニメーション", "motion", d, "", "assets/anim/" + d["poster"],
+                video="assets/anim/" + d["video"], tags=["動画"])
+    for d in shaders_list():
+        add("shader", "シェーダー", "motion", d, d.get("kind", ""), "assets/img/" + d["thumb"], tags=["GLSL"],
+            link=f"shaders/{d['no']:03d}", linkText="動かす・コードを見る")
+    out.sort(key=lambda x: (x["date"], x["no"]), reverse=True)
+    return out
+
+
+def library_html():
+    items = library_items()
+    data = json.dumps(items, ensure_ascii=False).replace("<", "\\u003c")
+    links = "".join(f'<li><a href="{esc(x["img"])}">{esc(x["kind"])}　{esc(x["title"])}</a></li>' for x in items)
+    return (f'<div id="library"></div><noscript><ul>{links}</ul></noscript>'
+            f'<script type="application/json" id="library-data">{data}</script>'
+            f'<link rel="stylesheet" href="assets/library.css?v={BUILD_ID}">'
+            f'<script src="assets/library.js?v={BUILD_ID}" defer></script>')
+
+
 def line_html():
     f = ROOT / "data" / "line_stickers.json"
     sets = json.loads(f.read_text(encoding="utf-8")).get("sets", []) if f.exists() else []
@@ -1055,6 +1094,8 @@ def fill_tokens(text, arts):
         text = text.replace("<!--THEATER-->", games_html(kind="video"))
     if "<!--GALLERY-->" in text:
         text = text.replace("<!--GALLERY-->", gallery_html())
+    if "<!--LIBRARY-->" in text:
+        text = text.replace("<!--LIBRARY-->", library_html())
     if "<!--ANIMS-->" in text:
         text = text.replace("<!--ANIMS-->", anims_html())
     for tok, fn in (("<!--MEDIA_YT-->", media_youtube_html), ("<!--MEDIA_NEW-->", media_new_html), ("<!--MEDIA_GUMROAD-->", media_gumroad_html), ("<!--STRUDEL-->", strudel_html)):
