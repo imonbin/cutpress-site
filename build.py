@@ -824,6 +824,10 @@ def dust_shop_html():
         rows.append(f'<a class="row" href="{esc(L["bet_lab"])}" target="_blank" rel="noopener"><span class="row-key">YouTube</span>'
                     '<span class="row-main"><strong>ベット法検証ラボ</strong><span class="muted">いろいろなベット法（賭け方）を、データとシミュレーションで検証するチャンネルです。</span></span>'
                     '<span class="row-side">@ベット法検証ラボ</span></a>')
+    if L.get("substack"):
+        rows.append(f'<a class="row" href="{esc(L["substack"])}" target="_blank" rel="noopener"><span class="row-key">Substack</span>'
+                    '<span class="row-main"><strong>ダストのニュースレター</strong><span class="muted">AIで作った競馬予想の実際の結果や、CUTPRESSの今週の作品をお届けします。</span></span>'
+                    '<span class="row-side">@dustai</span></a>')
     return '<div class="rows">' + "".join(rows) + '</div>' if rows else ""
 
 
