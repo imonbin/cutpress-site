@@ -196,5 +196,14 @@
   "file": "022.glsl",
   "thumb": "shader-022.jpg",
   "date": "2026-12-25"
+ },
+ {
+  "no": 23,
+  "title": "Gyroid Drift",
+  "kind": "ジャイロイド",
+  "note": "球に切り取ったジャイロイドの網目が生成りの部屋でゆっくり回り、朱の光の帯が内側をくぐり抜ける",
+  "file": "023.glsl",
+  "thumb": "shader-023.jpg",
+  "date": "2026-12-26"
  }
 ]
