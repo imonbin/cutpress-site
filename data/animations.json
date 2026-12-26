@@ -238,5 +238,15 @@
   "video": "anim-24.mp4",
   "poster": "anim-24.jpg",
   "poster_frame": 250
+ },
+ {
+  "no": 25,
+  "date": "2026-12-27",
+  "title": "折りたたまれた帯",
+  "comp": "FoldedBand",
+  "note": "まっすぐな黒い帯を、先のほうから1回ずつ折り返していきます。折るたびに裏の赤があらわれ、デザイン案040のジグザグの形になって、Tシャツの胸におさまります。",
+  "video": "anim-25.mp4",
+  "poster": "anim-25.jpg",
+  "poster_frame": 250
  }
 ]

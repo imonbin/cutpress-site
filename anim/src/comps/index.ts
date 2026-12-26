@@ -23,6 +23,7 @@ import { LightCut } from "./LightCut";
 import { TransferTape } from "./TransferTape";
 import { ScrapKaleido } from "./ScrapKaleido";
 import { MirrorFlip } from "./MirrorFlip";
+import { FoldedBand } from "./FoldedBand";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -49,4 +50,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "TransferTape", component: TransferTape, frames: 240 },
   { id: "ScrapKaleido", component: ScrapKaleido, frames: 240 },
   { id: "MirrorFlip", component: MirrorFlip, frames: 270 },
+  { id: "FoldedBand", component: FoldedBand, frames: 300 },
 ];
