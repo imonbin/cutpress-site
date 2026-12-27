@@ -1165,6 +1165,78 @@ def seo_files():
 
 
 
+def substack_feed():
+    """Substack に取り込む用の RSS（dist/substack.xml）。作品1点＝1記事。毎日のビルドで新しい作品が足される"""
+    from email.utils import format_datetime
+    U = "utm_source=substack&utm_medium=email&utm_campaign=archive"
+
+    def link(path, frag=""):
+        return f"{SITE}/{path}?{U}" + (f"#{frag}" if frag else "")
+
+    def pub(d):
+        try:
+            y, m, dd = (int(x) for x in d[:10].split("-"))
+            return format_datetime(datetime(y, m, dd, 12, 0, tzinfo=JST))
+        except Exception:
+            return format_datetime(datetime.now(JST))
+
+    def body(img, alt, text, url, label, ai=""):
+        h = f'<p><img src="{SITE}/{img}" alt="{esc(alt)}"></p>' if img else ""
+        if ai:
+            h += f"<p><em>{esc(ai)}</em></p>"
+        return h + f"<p>{esc(text)}</p>" + f'<p><a href="{esc(url)}">{esc(label)}</a></p>'
+
+    items = []
+    for d in [x for x in _load("designs.json") if not x.get("archived")]:
+        if not (ROOT / "assets" / "img" / d["image"]).exists():
+            continue
+        url = link("designs", f'd{d["no"]:03d}')
+        spec = f'シート：{d.get("sheet", "")}　ボディ：{d.get("body", "")}　雰囲気：{d.get("mood", "")}'
+        items.append((d["date"], f'design-{d["no"]:03d}', f'Tシャツ案 No.{d["no"]:03d}「{d["title"]}」', url,
+                      body(f'assets/img/{d["image"]}', d["title"], d.get("note", "") + "　" + spec, url,
+                           "CUTPRESS でこのデザインを見る・相談する", "このデザイン案は AI（Higgsfield）で作りました。")))
+    for a in _load("animations.json"):
+        if not (ROOT / "assets" / "anim" / a["video"]).exists():
+            continue
+        url = link("animations")
+        items.append((a["date"], f'anim-{a["no"]:03d}', f'アニメーション No.{a["no"]:03d}「{a["title"]}」', url,
+                      body(f'assets/anim/{a["poster"]}', a["title"], a.get("note", ""), url, "CUTPRESS で動画を見る")))
+    for a in _load("art.json"):
+        if not (ROOT / "assets" / "img" / a["image"]).exists():
+            continue
+        url = link("gallery")
+        items.append((a["date"], f'art-{a["no"]:03d}', f'AIアート No.{a["no"]:03d}「{a["title"]}」', url,
+                      body(f'assets/img/{a["image"]}', a["title"], a.get("note", ""), url, "CUTPRESS のギャラリーで見る",
+                           "この作品は AI で作りました。")))
+    for s in shaders_list():
+        url = link(f'shaders/{s["no"]:03d}')
+        items.append((s["date"], f'shader-{s["no"]:03d}', f'シェーダー No.{s["no"]:03d}「{s["title"]}」', url,
+                      body(f'assets/img/{s["thumb"]}', s["title"], s.get("note", ""), url, "CUTPRESS で動く絵を見る")))
+    for t in _load("strudel.json"):
+        url = link("duststudio", "strudel")
+        items.append((t.get("date", ""), f'strudel-{t.get("slug") or t["title"]}', f'曲「{t["title"]}」（Strudel）', url,
+                      body("", "", f'{t.get("bpm", "")}　{t.get("note", "")}', url, "CUTPRESS で曲を聴く")))
+    for a in load_articles():
+        href = article_href(a)
+        path = href if not href.startswith("http") else ""
+        url = link(path[:-5] if path.endswith(".html") else path) if path else href
+        img = a.get("image") or ""
+        img = f"assets/img/{img}" if img and not img.startswith(("http", "/")) else ""
+        items.append((a.get("date", ""), f'journal-{a["slug"]}', a.get("title", a["slug"]), url,
+                      body(img, a.get("title", ""), a.get("summary", ""), url, "CUTPRESS のブログで続きを読む")))
+    items.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    out = []
+    for date, gid, title, url, html in items:
+        out.append(f"<item><title>{esc(title)}</title><link>{esc(url)}</link>"
+                   f'<guid isPermaLink="false">cutpress-{esc(gid)}</guid><pubDate>{pub(date)}</pubDate>'
+                   f"<content:encoded><![CDATA[{html}]]></content:encoded></item>")
+    (DIST / "substack.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+        f"<channel><title>CUTPRESS</title><link>{SITE}/</link><description>CUTPRESS の作品（Tシャツ案・アニメーション・AIアート・シェーダー・曲・ブログ）</description>"
+        f"<language>ja</language>\n" + "\n".join(out) + "\n</channel></rss>\n", encoding="utf-8")
+    return len(out)
+
+
 def ticker_html(days=7, limit=24):
     """トップのバナー下に流す「更新情報」。毎日増えるデータから、最近の更新を新しい順に集める。"""
     from datetime import timedelta
@@ -1356,6 +1428,7 @@ def build():
             (DIST / "shaders" / f'{d["no"]:03d}.html').write_text(
                 shader_page(d, sh[i + 1] if i + 1 < len(sh) else None, sh[i - 1] if i > 0 else None), encoding="utf-8")
 
+    substack_feed()
     seo_files()
     print(f"built: dist/ ({TODAY}) pages={count} wear={len(WEAR)} articles={len(arts)}")
 
