@@ -22,8 +22,10 @@ async function handle(req,env){
  if(p==='/shop')return Response.redirect(u.origin+'/shop/'+u.search,308)
  if(!p.startsWith('/shop/'))return reply(404)
  const endpoint=p.slice(6)
- const ready=Boolean(env.SALES==='on'&&store&&env.STRIPE_SECRET_KEY&&u.origin===env.ORIGIN&&u.protocol==='https:')
- if(endpoint==='status')return reply(200,{active:ready})
+ // 本番にテスト鍵が入ると、テスト用カードで曲を受け取れてしまうので、鍵の種類を確かめる
+ const key=(env.STRIPE_TEST?/^(sk|rk)_test_/:/^(sk|rk)_live_/).test(env.STRIPE_SECRET_KEY||'')
+ const ready=Boolean(env.SALES==='on'&&store&&key&&u.origin===env.ORIGIN&&u.protocol==='https:')
+ if(endpoint==='status')return reply(200,{active:ready,key})
  if(endpoint==='listen')return listenable(store)
  if(/^listen\/[a-z0-9-]+$/.test(endpoint))return listen(req,store,endpoint.slice(7))
  if(endpoint==='checkout'){
@@ -55,7 +57,7 @@ async function handle(req,env){
  }
  if(endpoint==='download'||endpoint==='order'){
   const token=req.headers.get('Authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1]
-  if(!store||!token||!env.STRIPE_SECRET_KEY||req.method!=='GET')return reply(403)
+  if(!store||!token||!key||req.method!=='GET')return reply(403)
   const order=await store.get('orders/'+token)
   if(!order)return reply(403)
   const {session,items,expires}=await order.json(),id=u.searchParams.get('id'),format=u.searchParams.get('format')||'flac'

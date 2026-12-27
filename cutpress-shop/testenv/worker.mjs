@@ -29,8 +29,6 @@ async function seed(store){
 export default {async fetch(req,env){
  const {pathname,origin}=new URL(req.url)
  if(pathname==='/')return Response.redirect(origin+'/shop/',302)
- // 本番の鍵では動かさない
- const key=/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||'')?env.STRIPE_SECRET_KEY:undefined
  if(pathname==='/shop/')await seed(env.VAULT)
- return shop.fetch(req,{SALES:env.SALES,ORIGIN:env.ORIGIN,VAULT:env.VAULT,ASSETS,STRIPE_SECRET_KEY:key})
+ return shop.fetch(req,{SALES:env.SALES,ORIGIN:env.ORIGIN,VAULT:env.VAULT,ASSETS,STRIPE_TEST:true,STRIPE_SECRET_KEY:env.STRIPE_SECRET_KEY})
 }}

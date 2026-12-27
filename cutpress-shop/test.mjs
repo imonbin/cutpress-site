@@ -10,7 +10,7 @@ const flac=i=>(i.startsWith('ritual-protocol-')?'05_Ritual_Protocol_20_FLAC/':'c
 const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.flatMap(i=>[[flac(i),'FLAC'],['mp3/'+i+'.mp3','MP3']]))
 assert.equal(map.size,160)
 const origin='https://cutpress.net'
-const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async({prefix})=>({objects:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
+const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'sk_live_mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async({prefix})=>({objects:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
 let token,total,charge,s
 globalThis.fetch=async(url,{body,headers})=>{
  assert.equal(headers['Stripe-Version'],'2026-09-30.endive')
@@ -30,6 +30,10 @@ const check=async(p,status,data)=>assert.equal((await get(p,data)).status,status
 await check('checkout',503,ids)
 await check('private/test.flac',404)
 env.SALES='on'
+// 鍵の種類が違えば販売しない
+env.STRIPE_SECRET_KEY='sk_test_mock';await check('checkout',503,ids);assert.deepEqual(await (await get('status')).json(),{active:false,key:false})
+env.STRIPE_TEST=true;assert.deepEqual(await (await get('status')).json(),{active:true,key:true})
+env.STRIPE_SECRET_KEY='sk_live_mock';await check('checkout',503,ids);delete env.STRIPE_TEST
 await check('checkout',400,['unknown'])
 await check('checkout',400,[ids[0],ids[0]])
 await check('checkout',200,ids)
