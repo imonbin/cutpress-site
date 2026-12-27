@@ -20,6 +20,10 @@
   // スタジオ（/admin/studio）：使っていない GPU サーバーを10分ごとに確かめて止める
   "triggers": { "crons": ["*/10 * * * *"] },
   "ai": { "binding": "AI" },
+  // 音楽ショップで売る曲と注文の保存先（非公開）
+  "r2_buckets": [
+    { "binding": "VAULT", "bucket_name": "cutpress-private-audio" }
+  ],
   // 音楽ショップ（/shop）：SALES が "on" のときだけ購入できる。手順は cutpress-shop/README.md
   "vars": { "SALES": "off", "ORIGIN": "https://cutpress.net" },
   // ダッシュボードで登録した変数を、公開のたびに消さない

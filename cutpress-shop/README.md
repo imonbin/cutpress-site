@@ -8,8 +8,8 @@ Shyko-ne の7作品60曲。1曲50円。サイト本体（`src/worker.js`）が `
 ## 販売を始める手順
 
 1. Cloudflare で R2 を有効にし、非公開バケット `cutpress-private-audio` を作る（r2.dev と公開ドメインは無効のまま）
-2. FLAC 60曲を `masters/<SKU>.flac` に入れる。手元で確認するときは `python3 upload.py "/path/to/01_Masters_FLAC_60"`、送るときは `--remote` を付ける
-3. `orders/` だけに、4日で消すライフサイクルルールを付ける（`masters/` には付けない）
+2. FLAC 60曲を `cutpress-private-audio/masters/<SKU>.flac`（バケット名と同じフォルダの中）に入れる。手元で確認するときは `python3 upload.py "/path/to/01_Masters_FLAC_60"`、送るときは `--remote` を付ける
+3. `orders/` だけに、4日で消すライフサイクルルールを付ける（曲のフォルダには付けない）
 4. `wrangler.jsonc` に `"r2_buckets": [{ "binding": "VAULT", "bucket_name": "cutpress-private-audio" }]` を足す
 5. テスト用の別 Worker、別バケット、Stripe のテスト鍵で購入・取消・返金・ダウンロードを確かめる
 6. 商用利用権、特商法の表記、税、返金条件、Stripe の本番審査を確認する
