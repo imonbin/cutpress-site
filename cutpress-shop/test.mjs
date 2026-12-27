@@ -12,7 +12,9 @@ assert.equal(map.size,160)
 const origin='https://cutpress.net'
 const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async({prefix})=>({objects:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
 let token,total,charge,s
-globalThis.fetch=async(url,{body})=>{
+globalThis.fetch=async(url,{body,headers})=>{
+ assert.equal(headers['Stripe-Version'],'2026-09-30.endive')
+ if(body){assert.ok(!body.has('payment_method_types[0]'));assert.equal(body.get('allowed_payment_method_types[0]'),'card')}
  assert.ok(url.startsWith('https://api.stripe.com/'))
  if(body){
  token=body.get('success_url').split('#order=')[1]
