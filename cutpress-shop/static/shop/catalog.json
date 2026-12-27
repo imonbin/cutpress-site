@@ -135,7 +135,8 @@
     "price": 50
    }
   ],
-  "cover": "art/ritual-protocol.jpg"
+  "cover": "art/ritual-protocol.jpg",
+  "credit": "企画・制作方針：Shyko-ne／作曲・合成・ミックス：ChatGPT＋Python（Suno・Udioなどは不使用）"
  },
  {
   "id": "switchyard",
