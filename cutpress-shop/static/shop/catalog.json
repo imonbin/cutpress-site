@@ -7,7 +7,7 @@
   "genre": "Techno / Electro",
   "preview_path": "audio/Ritual_Protocol_Sampler.mp3",
   "preview_seconds": 268.643265,
-  "description": "地下貯水槽に集まった20人が、音と身体を同期させる。入場、同期、飽和、帰還の4章を134〜154 BPMで巡る。",
+  "description": "地下の貯水槽に集まった二十人。輪を閉じるには全員の動きを揃えなければならない。けれど、外に出るには誰かが先に拍を外す必要がある。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 1000,
   "sale_ready": false,
@@ -18,121 +18,141 @@
     "id": "ritual-protocol-01",
     "title": "Intake Chamber",
     "seconds": 231,
-    "price": 50
+    "price": 50,
+    "story": "薄い和音の奥から、低い打音が水を押しのける。地下貯水槽の入口で靴を脱ぐと、足裏に最初の合図が届いた。"
    },
    {
     "id": "ritual-protocol-02",
     "title": "Salt Reader",
     "seconds": 242,
-    "price": 50
+    "price": 50,
+    "story": "折れたビートの隙間を、ざらついた和音が横切る。係員が手のひらに残った塩を読み、昨夜どこまで歩いたかを言い当てる。"
    },
    {
     "id": "ritual-protocol-03",
     "title": "Three Knocks",
     "seconds": 224,
-    "price": 50
+    "price": 50,
+    "story": "十六分音符を三つ続けて叩き、あとは返事を待つ。扉の向こうから聞こえた三打目だけが、自分の胸の内側で鳴った。"
    },
    {
     "id": "ritual-protocol-04",
     "title": "Blind Calibration",
     "seconds": 254,
-    "price": 50
+    "price": 50,
+    "story": "長い和音が左右に広がり、拍の位置を一度見失わせる。目を閉じたまま、隣の人の呼吸に歩幅を合わせていく。"
    },
    {
     "id": "ritual-protocol-05",
     "title": "Red Perimeter",
     "seconds": 249,
-    "price": 50
+    "price": 50,
+    "story": "細かく揺れる和音を、変則的なキックから四つ打ちへ渡す。水面の赤い線がつながり、全員が輪の内側に立つ。"
    },
    {
     "id": "ritual-protocol-06",
     "title": "Body Checksum",
     "seconds": 218,
-    "price": 50
+    "price": 50,
+    "story": "低く歪んだ二つの音が噛み合い、拍の抜けた場所に身体が勝手に重心を置く。照合を通った者から影が消える。"
    },
    {
     "id": "ritual-protocol-07",
     "title": "Dry Relay",
     "seconds": 228,
-    "price": 50
+    "price": 50,
+    "story": "余韻の短い金属音が、次の一打へ電流を渡す。隣の指先に触れた瞬間、輪の反対側で小さな火花が散った。"
    },
    {
     "id": "ritual-protocol-08",
     "title": "Mercury Floor",
     "seconds": 243,
-    "price": 50
+    "price": 50,
+    "story": "丸い鍵盤の響きと細かく割れた足音が交互に浮く。床が液体のように傾き、同じ場所に立ち続けるために踊り始める。"
    },
    {
     "id": "ritual-protocol-09",
     "title": "False Consent",
     "seconds": 212,
-    "price": 50
+    "price": 50,
+    "story": "半音の緊張を引きずったまま、二度目の上昇が始まる。誰もボタンに触れなかったのに、壁の承認灯が一斉に点いた。"
    },
    {
     "id": "ritual-protocol-10",
     "title": "Ritual Protocol",
     "seconds": 274,
-    "price": 50
+    "price": 50,
+    "story": "厚みのある六つのコードの刻みが、長い空白を越えて戻る。二十人が一度だけ同時に息を止め、その瞬間を装置が儀式と名づける。"
    },
    {
     "id": "ritual-protocol-11",
     "title": "Heat Map",
     "seconds": 221,
-    "price": 50
+    "price": 50,
+    "story": "歪んだ中域を七つの位置に刻む。天井の温度計に赤い点が増え、誰もいないはずの中央がいちばん熱くなる。"
    },
    {
     "id": "ritual-protocol-12",
     "title": "Parallel Bodies",
     "seconds": 219,
-    "price": 50
+    "price": 50,
+    "story": "左右に散らした柔らかな和音を、崩したキックと均等な脈が奪い合う。水に映った自分は、半歩先の振りを知っている。"
    },
    {
     "id": "ritual-protocol-13",
     "title": "Locked Jaw",
     "seconds": 204,
-    "price": 50
+    "price": 50,
+    "story": "三つずつ進む刻みが小節の終わりで詰まる。噛みしめた奥歯から低音が伝わり、言いかけた名前が消えた。"
    },
    {
     "id": "ritual-protocol-14",
     "title": "White Interval",
     "seconds": 237,
-    "price": 50
+    "price": 50,
+    "story": "三つの区画を費やしてパッドを立ち上げる。白い照明が一度だけ点き、全員が同じ顔をしていると気づく。"
    },
    {
     "id": "ritual-protocol-15",
     "title": "Zero Witness",
     "seconds": 239,
-    "price": 50
+    "price": 50,
+    "story": "最速の154 BPM。細かく切った低音と歪みが走り抜け、最後に拍の並びが崩れる。監視カメラには静かな水面しか残らない。"
    },
    {
     "id": "ritual-protocol-16",
     "title": "Reverse Baptism",
     "seconds": 235,
-    "price": 50
+    "price": 50,
+    "story": "鐘のような倍音が裏拍から立ち上がる。水に沈めていた手を引き上げると、指から落ちた雫が天井へ向かった。"
    },
    {
     "id": "ritual-protocol-17",
     "title": "Soft Override",
     "seconds": 228,
-    "price": 50
+    "price": 50,
+    "story": "柔らかい和音を短く切り、一度消えた四つ打ちを迎え入れる。端末に手を置く代わりに、二人がそっと手をつなぐ。"
    },
    {
     "id": "ritual-protocol-18",
     "title": "Waterline",
     "seconds": 249,
-    "price": 50
+    "price": 50,
+    "story": "長く伸びる音の下で低音が退き、水位の目盛りが見える。壁に残った線は、ここを訪れた人々の背丈だった。"
    },
    {
     "id": "ritual-protocol-19",
     "title": "Manual Release",
     "seconds": 252,
-    "price": 50
+    "price": 50,
+    "story": "金属音の短い連なりに、ずれたキックが応える。錆びたレバーを全員で引くと、赤い輪が一か所だけ開く。"
    },
    {
     "id": "ritual-protocol-20",
     "title": "After the Ring",
     "seconds": 288,
-    "price": 50
+    "price": 50,
+    "story": "冒頭と同じ134 BPMへ。長い終奏にパッドを残す。地上へ戻っても、歩道の水たまりを踏むたびに輪の続きが灯る。"
    }
   ],
   "cover": "art/ritual-protocol.jpg",
@@ -146,7 +166,7 @@
   "genre": "Electro",
   "preview_path": "audio/Shyko-ne_Switchyard_Preview.mp3",
   "preview_seconds": 240.039,
-  "description": "乾いたビートと短く切った低音が交差する20曲のエレクトロ。",
+  "description": "雪の操車場で過ごす一晩。短く切ったベースを車両に、ビートを分岐器に見立て、同じ線路から二十通りの行先をつくる。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 1000,
   "sale_ready": false,
@@ -157,121 +177,141 @@
     "id": "switchyard-01",
     "title": "Slip Ring",
     "seconds": 233,
-    "price": 50
+    "price": 50,
+    "story": "乾いた打点を拾いながら、回転部に電気が通る瞬間を想像する。夜勤の手袋にひと筋の油がつく。"
    },
    {
     "id": "switchyard-02",
     "title": "Polyphase",
     "seconds": 238,
-    "price": 50
+    "price": 50,
+    "story": "重なる拍を別々の車線として追う。三本の列車が同時に発車しても、窓の明かりは一列に見えた。"
    },
    {
     "id": "switchyard-03",
     "title": "Brake Light",
     "seconds": 223,
-    "price": 50
+    "price": 50,
+    "story": "早めに訪れる低音の切れ目が、赤い尾灯を遠くする。最後尾の席にはまだ温かい缶が残っている。"
    },
    {
     "id": "switchyard-04",
     "title": "Inverse Square",
     "seconds": 243,
-    "price": 50
+    "price": 50,
+    "story": "音の遠近に耳を合わせる。歩道橋を一段上がるごとに、車輪の重さが小さな点へ変わっていく。"
    },
    {
     "id": "switchyard-05",
     "title": "Phantom Rail",
     "seconds": 248,
-    "price": 50
+    "price": 50,
+    "story": "低音が引いたあとも拍を数えていると、廃線の向こうに来るはずのない列車が見える。"
    },
    {
     "id": "switchyard-06",
     "title": "Shunt",
     "seconds": 219,
-    "price": 50
+    "price": 50,
+    "story": "短く切った音を連結器の衝突に見立てた入換作業。ひとつの車両を外すだけで行先が変わる。"
    },
    {
     "id": "switchyard-07",
     "title": "Floating Point",
     "seconds": 257,
-    "price": 50
+    "price": 50,
+    "story": "低い支えを失った数秒、踏み出した足が宙に残る。足元の番線表示だけが先に次の駅へ移った。"
    },
    {
     "id": "switchyard-08",
     "title": "Chrome Index",
     "seconds": 254,
-    "price": 50
+    "price": 50,
+    "story": "磨かれた面に映るように、鋭い打点が深い低音の上に浮く。車体の傷を一つずつ台帳に写す夜。"
    },
    {
     "id": "switchyard-09",
     "title": "Cut Voltage",
     "seconds": 213,
-    "price": 50
+    "price": 50,
+    "story": "低い成分をわずかに残した切断。電源を落としたあともホームの端に小さな電球が一つ点いている。"
    },
    {
     "id": "switchyard-10",
     "title": "Local Echo",
     "seconds": 244,
-    "price": 50
+    "price": 50,
+    "story": "拍の後ろの空間に耳を向ける。構内放送が壁から跳ね返り、車掌の名だけを繰り返す。"
    },
    {
     "id": "switchyard-11",
     "title": "Grid Error",
     "seconds": 249,
-    "price": 50
+    "price": 50,
+    "story": "規則的な脈の中ほどで足場が大きく抜ける。運行図に定規を置くと、一駅だけ線からはみ出していた。"
    },
    {
     "id": "switchyard-12",
     "title": "Palm Reader",
     "seconds": 230,
-    "price": 50
+    "price": 50,
+    "story": "丸い低域と細い打音を手相の線に重ねる。改札に手をかざした人の帰り道が、掌に印刷される。"
    },
    {
     "id": "switchyard-13",
     "title": "Half Life",
     "seconds": 244,
-    "price": 50
+    "price": 50,
+    "story": "消え際の音量を追う一曲。積荷を半分ずつ降ろしても、最後の一箱にはなかなか手が届かない。"
    },
    {
     "id": "switchyard-14",
     "title": "Relay Race",
     "seconds": 250,
-    "price": 50
+    "price": 50,
+    "story": "前半の空白を境に、耳が次の打点を待ち始める。二人の係員が走りながら一つの鍵を受け渡す。"
    },
    {
     "id": "switchyard-15",
     "title": "Sea Return",
     "seconds": 236,
-    "price": 50
+    "price": 50,
+    "story": "低い波の引き際を聴く。港から戻った貨車が、街の真ん中に濡れた海藻を落とした。"
    },
    {
     "id": "switchyard-16",
     "title": "Bit Garden",
     "seconds": 228,
-    "price": 50
+    "price": 50,
+    "story": "細かな音をひと粒ずつ数える。使われなくなった信号箱の小さな穴から、新芽が顔を出す。"
    },
    {
     "id": "switchyard-17",
     "title": "Submerged",
     "seconds": 240,
-    "price": 50
+    "price": 50,
+    "story": "深い帯域が底を支え、その上の音だけが近くなる。冠水した地下通路を渡る長靴の視点。"
    },
    {
     "id": "switchyard-18",
     "title": "Asymmetric",
     "seconds": 245,
-    "price": 50
+    "price": 50,
+    "story": "序盤の大きな抜けが、左右で違う歩幅をつくる。片側だけ交換した車輪でゆっくりとカーブを曲がる。"
    },
    {
     "id": "switchyard-19",
     "title": "Motor Memory",
     "seconds": 245,
-    "price": 50
+    "price": 50,
+    "story": "反復を記憶の単位として聴く。退職した運転士の手は、眠っていても曲がり角で動く。"
    },
    {
     "id": "switchyard-20",
     "title": "Light Leak",
     "seconds": 224,
-    "price": 50
+    "price": 50,
+    "story": "低音の壁に穴が開き、高い成分が輪郭を持つ。格納庫の扉の隙間から朝が一本差し込んだ。"
    }
   ],
   "cover": "art/switchyard.jpg"
@@ -284,7 +324,7 @@
   "genre": "IDM / Techno",
   "preview_path": "audio/Shyko-ne_Cold_Work_Preview.mp3",
   "preview_seconds": 150.047,
-  "description": "金属の冷間加工をテーマに、圧力と反復を音で描く5曲。",
+  "description": "一枚の鋼板が工場に入り、海辺に流れ着くまで。圧力と解放の間に、加工した人の手の跡を探す。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 250,
   "sale_ready": false,
@@ -295,31 +335,36 @@
     "id": "cold-work-01",
     "title": "Cold Work",
     "seconds": 306,
-    "price": 50
+    "price": 50,
+    "story": "圧力を抜いても低い振動が残る。熱を加えずに曲げた鋼板に、機械を止めた時刻が刻まれる。"
    },
    {
     "id": "cold-work-02",
     "title": "Contact Print",
     "seconds": 255,
-    "price": 50
+    "price": 50,
+    "story": "中盤の深い落差が、打った音の輪郭をむき出しにする。金属板を剥がすと、裏面に手袋の繊維まで写っていた。"
    },
    {
     "id": "cold-work-03",
     "title": "Odd Meter",
     "seconds": 252,
-    "price": 50
+    "price": 50,
+    "story": "拍を二つ、次は三つとまとめ直して聴く。作業員が一人帰ったラインで、残る手が空席の分まで動く。"
    },
    {
     "id": "cold-work-04",
     "title": "Pressure Door",
     "seconds": 279,
-    "price": 50
+    "price": 50,
+    "story": "低い圧が一度緩むまでを長く取った曲。扉の向こうとこちらで、二人が同時にハンドルを回す。"
    },
    {
     "id": "cold-work-05",
     "title": "Sea Glass",
     "seconds": 286,
-    "price": 50
+    "price": 50,
+    "story": "前半で足元がすっと軽くなる。工場を出た鋭い破片が、何年も波に揉まれて子どものポケットに収まる。"
    }
   ],
   "cover": "art/cold-work.jpg"
@@ -332,7 +377,7 @@
   "genre": "Electronica",
   "preview_path": "audio/safetensors_diffusion_preview.mp3",
   "preview_seconds": 108.042,
-  "description": "拡散モデルを題材に、ノイズから輪郭が現れる過程を描く。",
+  "description": "白い粒から部屋が現れ、最後に誰かの瞳へ収まる。画像が少しずつ形を得る過程を、六つの音の風景に置き換えた。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 300,
   "sale_ready": false,
@@ -343,37 +388,43 @@
     "id": "safetensors-diffusion-01",
     "title": "White Seed",
     "seconds": 196,
-    "price": 50
+    "price": 50,
+    "story": "低域が消える瞬間を白紙に見立てる。何も描かれていない面の一点に、次の五曲の風景が眠っている。"
    },
    {
     "id": "safetensors-diffusion-02",
     "title": "Soft Clamp",
     "seconds": 219,
-    "price": 50
+    "price": 50,
+    "story": "序盤で音の重さをやわらかく絞る。画面の端からはみ出す雲を、指でそっと中へ押し戻す。"
    },
    {
     "id": "safetensors-diffusion-03",
     "title": "Hidden State",
     "seconds": 233,
-    "price": 50
+    "price": 50,
+    "story": "低い脈が潜った場所で、背後の細部が浮かぶ。保存した覚えのない部屋の間取りを、なぜか知っている。"
    },
    {
     "id": "safetensors-diffusion-04",
     "title": "Residual Blue",
     "seconds": 215,
-    "price": 50
+    "price": 50,
+    "story": "輪郭を薄くすると、色だけが記憶に残る。消したはずの海が窓ガラスの青に混じった。"
    },
    {
     "id": "safetensors-diffusion-05",
     "title": "Denoise",
     "seconds": 255,
-    "price": 50
+    "price": 50,
+    "story": "後半の引き算で、どの音を残したかったかが見える。埃を拭き取るほど、古い写真の人物が遠ざかる。"
    },
    {
     "id": "safetensors-diffusion-06",
     "title": "Last Pixel",
     "seconds": 220,
-    "price": 50
+    "price": 50,
+    "story": "細部と全体を行き来する終曲。最後の一点を塗ったとき、それは誰かの目に映る小さな窓だった。"
    }
   ],
   "cover": "art/safetensors-diffusion.jpg"
@@ -386,7 +437,7 @@
   "genre": "Electronic",
   "preview_path": "audio/lora_desgin_preview.mp3",
   "preview_seconds": 150.047,
-  "description": "LoRAとデザインをテーマにした10曲の電子音楽。",
+  "description": "複写と修正を繰り返す小さな工房。同じ型にわずかな癖を足すと、どの時点で別の柄が生まれるのか。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 500,
   "sale_ready": false,
@@ -397,61 +448,71 @@
     "id": "lora-desgin-01",
     "title": "Carbon Copy",
     "seconds": 207,
-    "price": 50
+    "price": 50,
+    "story": "深い振動の上に薄い紙を重ねるような導入。複写紙を持ち上げると、原本になかった指紋がついていた。"
    },
    {
     "id": "lora-desgin-02",
     "title": "Snap Fit",
     "seconds": 229,
-    "price": 50
+    "price": 50,
+    "story": "低い支えが外れる瞬間を留め具の感触に重ねる。二枚の型が、指一本の力でぴたりと重なる。"
    },
    {
     "id": "lora-desgin-03",
     "title": "Seven Pins",
     "seconds": 198,
-    "price": 50
+    "price": 50,
+    "story": "音が大きく引く場所を待って、微細な点を拾う。七本目のピンを抜いた途端、布が元の形を思い出す。"
    },
    {
     "id": "lora-desgin-04",
     "title": "Offset Press",
     "seconds": 199,
-    "price": 50
+    "price": 50,
+    "story": "反復する打点を少しずつ違う版として聴く。赤だけがずれたポスターの人影が歩き出した。"
    },
    {
     "id": "lora-desgin-05",
     "title": "Ink Bleed",
     "seconds": 223,
-    "price": 50
+    "price": 50,
+    "story": "二分の境目で低い色が大きく引く。文字の外へ広がったインクが、隣の行と川をつくる。"
    },
    {
     "id": "lora-desgin-06",
     "title": "Velvet Hinge",
     "seconds": 196,
-    "price": 50
+    "price": 50,
+    "story": "柔らかな面と硬い支点を行き来する一曲。重い扉が布一枚で音もなく開いた。"
    },
    {
     "id": "lora-desgin-07",
     "title": "Negative Space",
     "seconds": 229,
-    "price": 50
+    "price": 50,
+    "story": "長めの流れに彫り込まれた空白が主役。切り抜いた紙を窓に貼ると、空が新しい図柄になった。"
    },
    {
     "id": "lora-desgin-08",
     "title": "Colour Index",
     "seconds": 248,
-    "price": 50
+    "price": 50,
+    "story": "低域の濃淡を色見本のように並べて聴く。名前の付かない一色だけを校正台に残す。"
    },
    {
     "id": "lora-desgin-09",
     "title": "Needle Run",
     "seconds": 229,
-    "price": 50
+    "price": 50,
+    "story": "深い切れ目の前後を一本の糸でつなぐ。針は印刷された線を越えて、袖の裏側まで走っていく。"
    },
    {
     "id": "lora-desgin-10",
     "title": "Ghost Pattern",
     "seconds": 206,
-    "price": 50
+    "price": 50,
+    "story": "ほかの曲より低音の落差を小さく保つ結び。型を片づけた机に、何度拭いても消えない模様がある。"
    }
   ],
   "cover": "art/lora-desgin.jpg"
@@ -464,7 +525,7 @@
   "genre": "Drum & Bass",
   "preview_path": "audio/amen_dream_preview.mp3",
   "preview_seconds": 225.045,
-  "description": "細かく刻むブレイクビーツを中心にした15曲。",
+  "description": "眠っている間にだけ走れる街がある。細かなブレイクビーツを足場に、高架下から干潮の道路、朝の配達へ駆け抜ける。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 750,
   "sale_ready": false,
@@ -475,91 +536,106 @@
     "id": "amen-dream-01",
     "title": "Wake Channel",
     "seconds": 211,
-    "price": 50
+    "price": 50,
+    "story": "細かな打音が眠りに穴を開ける。枕元のラジオが、まだ明けていない街の足音を拾った。"
    },
    {
     "id": "amen-dream-02",
     "title": "Carbon Jungle",
     "seconds": 213,
-    "price": 50
+    "price": 50,
+    "story": "密な刻みを枝の重なりとして追う。黒い樹々をすり抜けるたび、上着に煤の葉が貼りつく。"
    },
    {
     "id": "amen-dream-03",
     "title": "Soft Focus",
     "seconds": 229,
-    "price": 50
+    "price": 50,
+    "story": "速い拍の輪郭を遠目に眺める。ピントの合わない交差点で、ひとりだけ歩き方で見分けられた。"
    },
    {
     "id": "amen-dream-04",
     "title": "Underpass",
     "seconds": 199,
-    "price": 50
+    "price": 50,
+    "story": "低域の落差が通路の奥行きをつくる。高架下に駆け込むと、足音だけが先に出口へ着く。"
    },
    {
     "id": "amen-dream-05",
     "title": "Paper Kites",
     "seconds": 192,
-    "price": 50
+    "price": 50,
+    "story": "刻みの軽さと低音の重さが糸を引き合う。ビルの谷間から紙の凧が電線を越えた。"
    },
    {
     "id": "amen-dream-06",
     "title": "Cut Signal",
     "seconds": 218,
-    "price": 50
+    "price": 50,
+    "story": "流れる拍を途中で切り離す。無線が途絶えたあと、受信機の裏で小さな爪がリズムを刻む。"
    },
    {
     "id": "amen-dream-07",
     "title": "Low Tide",
     "seconds": 208,
-    "price": 50
+    "price": 50,
+    "story": "低い波が引くと細かな拍が露出する。潮の退いた道路に、昨日の自転車の跡が現れた。"
    },
    {
     "id": "amen-dream-08",
     "title": "Latchkey",
     "seconds": 212,
-    "price": 50
+    "price": 50,
+    "story": "後半の切れ目で小さな打音に意識が移る。走る子どもの首から、家の鍵が跳ねている。"
    },
    {
     "id": "amen-dream-09",
     "title": "Mirror Rain",
     "seconds": 227,
-    "price": 50
+    "price": 50,
+    "story": "跳ね返る拍を雨粒として聴く。地面に映った窓の中だけ、雨が下から上へ降っていた。"
    },
    {
     "id": "amen-dream-10",
     "title": "Rush Print",
     "seconds": 194,
-    "price": 50
+    "price": 50,
+    "story": "低音を浅く引いて速度感をつなぐ。刷りたての号外を追い越して、記事の主人公が通りを走る。"
    },
    {
     "id": "amen-dream-11",
     "title": "Dust Garden",
     "seconds": 201,
-    "price": 50
+    "price": 50,
+    "story": "大きく空いた低域の上に細かな音が舞う。朝日の筋に浮く埃の一粒ずつに、小さな庭が見える。"
    },
    {
     "id": "amen-dream-12",
     "title": "Day Shift",
     "seconds": 219,
-    "price": 50
+    "price": 50,
+    "story": "後半の抜けを合図に、拍の受け取り方が変わる。夜勤を終えた街が、始発の客に時計を渡す。"
    },
    {
     "id": "amen-dream-13",
     "title": "No Address",
     "seconds": 215,
-    "price": 50
+    "price": 50,
+    "story": "刻みをたどっても着地点が見えない。宛先のない封筒が、何度も同じ配達員の鞄に戻る。"
    },
    {
     "id": "amen-dream-14",
     "title": "After The Sirens",
     "seconds": 233,
-    "price": 50
+    "price": 50,
+    "story": "低い層が退いたあとの静けさを長く感じる曲。サイレンが去ってから、街じゅうの犬が一斉に息をついた。"
    },
    {
     "id": "amen-dream-15",
     "title": "Sleep Return",
     "seconds": 219,
-    "price": 50
+    "price": 50,
+    "story": "最初の曲で開いた穴を、走り続けた拍で縫い閉じる。目を覚ますとラジオはまだ枕の下にある。"
    }
   ],
   "cover": "art/amen-dream.jpg"
@@ -572,7 +648,7 @@
   "genre": "Tech House",
   "preview_path": "audio/Catchy_Tech_House_Sessions_Preview.mp3",
   "preview_seconds": 72.046,
-  "description": "Pocket Dial / Check One / Daylight Rebate。軽快なグルーヴを3曲に凝縮。",
+  "description": "偶然つながった通話から始まる、知らないパーティーの三場面。ポケットの中、マイクの前、夜明けのプールサイド。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 150,
   "sale_ready": false,
@@ -583,19 +659,22 @@
     "id": "catchy-tech-house-01",
     "title": "Pocket Dial",
     "seconds": 270,
-    "price": 50
+    "price": 50,
+    "story": "弾む拍をポケット越しの会話に見立てる。誤発信の向こうから聞こえたパーティーへ、電話を切らずに向かう。"
    },
    {
     "id": "catchy-tech-house-02",
     "title": "Check One",
     "seconds": 251,
-    "price": 50
+    "price": 50,
+    "story": "低い反復を基準に、アクセントの位置を探す。マイクのチェックに客が一人だけ返事をして、そのまま夜が始まる。"
    },
    {
     "id": "catchy-tech-house-03",
     "title": "Daylight Rebate",
     "seconds": 292,
-    "price": 50
+    "price": 50,
+    "story": "三分を過ぎて重さが緩み、朝の光が入り込む。帰りの小銭を使って、もう一曲だけかけてもらった。"
    }
   ],
   "cover": "art/catchy-tech-house.jpg"
@@ -608,7 +687,7 @@
   "genre": "Tech House",
   "preview_path": "audio/Carousel_After_Hours_Preview.mp3",
   "preview_seconds": 48.039,
-  "description": "閉園後の遊園地をテーマにした124 BPMのテックハウス。",
+  "description": "誰も並んでいない回転木馬に灯りが戻る。閉園のアナウンスのあとに始まる、係員ひとりのためのダンスミュージック。",
   "price_per_track_jpy": 50,
   "album_total_jpy": 50,
   "sale_ready": false,
@@ -619,7 +698,8 @@
     "id": "carousel-after-hours-01",
     "title": "Carousel After Hours",
     "seconds": 248,
-    "price": 50
+    "price": 50,
+    "story": "124 BPMの周回に深い切れ目をつくる。閉園後、係員が最後の一周を自分のために回す。木馬が同じ柱を通り過ぎるたび、今日ここで別れた人たちの顔が一人ずつ灯る。"
    }
   ],
   "cover": "art/carousel-after-hours.jpg"
