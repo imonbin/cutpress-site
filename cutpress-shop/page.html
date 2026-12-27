@@ -8,7 +8,7 @@ description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM�
 .rs article{min-width:0}.rs-cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#171819;margin:0 0 16px}.rs article h2{margin:8px 0;overflow-wrap:anywhere}
 .rs .rs-credit{font-size:14px;color:#55524B}
 .rs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;font-size:14px}
-.rs audio{display:block;width:100%;margin:16px 0}.rs summary{padding:14px 0;font-weight:700;cursor:pointer}
+.rs audio{display:block;width:100%;margin:16px 0}.rs summary{padding:12px 16px;margin:16px 0 8px;border:1px solid #171819;font-weight:700;cursor:pointer}
 .rs-track{border-top:1px solid #D9D5CA;padding-bottom:12px}.rs label{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;cursor:pointer}.rs .rs-story{margin:0 0 0 39px;font-size:14px;line-height:1.8;color:#55524B}.rs label span{flex:1;min-width:0;overflow-wrap:anywhere}.rs time,.rs label b{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums}
 .rs input{width:20px;height:20px;accent-color:#B4472A}.rs-row{display:flex;align-items:center;gap:12px}.rs-row label{flex:1;min-width:0}
 .rs-play{flex:none;width:44px;height:44px;padding:0;border:1px solid #171819;border-radius:50%;background:none;color:#171819;cursor:pointer;display:grid;place-items:center}.rs-play svg{width:16px;height:16px;fill:currentColor}.rs-play[aria-pressed=true]{background:#171819;color:#F5F3ED}
@@ -69,11 +69,12 @@ for (const [i, r] of releases.entries()) {
   const audio = el('audio', '', { controls: true, preload: 'none', src: '/shop/' + r.preview_path })
   audio.setAttribute('aria-label', r.title + ' の試聴')
   audio.setAttribute('controlslist', 'nodownload noplaybackrate'); audio.oncontextmenu = () => false
+  audio.onerror = () => { note.textContent = '試聴を読み込めませんでした。ページを開き直してください。' }
   audio.onplay = () => { player.pause(); all('audio').forEach(x => { if (x !== audio) x.pause() }) }
   const pick = el('button', '全曲を選ぶ ' + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
   mid.append(el('span', 'ダイジェスト ' + clock(Math.round(r.preview_seconds))), pick)
   const d = el('details', '', { open: i === 0 })
-  d.append(el('summary', '曲とストーリー'))
+  d.append(el('summary', '1曲ずつ聴く・選ぶ（' + r.track_count + '曲）'))
   for (const t of r.tracks) {
     const l = el('label'), box = el('div', '', { className: 'rs-track' })
     l.append(el('input', '', { type: 'checkbox', value: t.id }), el('span', t.title), el('time', clock(t.seconds)), el('b', yen(50)))

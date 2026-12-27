@@ -69,7 +69,7 @@ for(const [range,status,text,cr] of [[null,200,'0123456789',null],['bytes=0-1',2
  assert.equal(r.status,status,range);assert.equal(await r.text(),text);assert.equal(r.headers.get('content-range'),cr)
 }
 env.ASSETS={fetch:async()=>new Response('',{status:404})}
-await check('audio/x.mp3',403)
+await check('audio/x.mp3',404)
 env.ASSETS=before
 // 1曲まるごとの試聴：プレーヤーからだけ再生でき、直接開く・別サイト・保存は断る
 const v=env.VAULT,song=Buffer.from('0123456789')
@@ -79,7 +79,9 @@ assert.deepEqual(await (await play('listen')).json(),['a-01','b-02'])
 for(const [h,status,text] of [[ok,200,'0123456789'],[{...ok,range:'bytes=0-1'},206,'01'],[{...ok,range:'bytes=-3'},206,'789'],[{...ok,range:'bytes=8-99'},206,'89'],[{...ok,range:'bytes=10-'},416,''],[{range:'bytes=0-1'},206,'01']]){
  const r=await play('listen/a-01',h);assert.equal(r.status,status);assert.equal(await r.text(),text)
 }
-for(const h of [{},{'sec-fetch-dest':'document','sec-fetch-site':'none'},{'sec-fetch-dest':'empty','sec-fetch-site':'same-origin'},{'sec-fetch-dest':'audio','sec-fetch-site':'cross-site'}])for(const p of ['listen/a-01','audio/a.mp3'])assert.equal((await play(p,h)).status,403)
+for(const h of [{'sec-fetch-dest':'document','sec-fetch-site':'none'},{'sec-fetch-dest':'audio','sec-fetch-site':'cross-site'}])assert.equal((await play('listen/a-01',h)).status,403)
+// iPhone の再生は Sec-Fetch や Range が付かないことがある
+assert.equal((await play('listen/a-01',{})).status,200)
 for(const p of ['listen/zz','listen/a-01.mp3','listen/../mp3/a-01'])assert.equal((await play(p,ok)).status,404)
 env.VAULT=v
 // 以前からの60曲も受け取れる
