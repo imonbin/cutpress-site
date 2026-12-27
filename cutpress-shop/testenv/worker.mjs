@@ -3,7 +3,7 @@ import shop from '../worker.mjs'
 import page from '../page.html'
 import catalog from '../static/shop/catalog.json'
 import mp3 from './dummy.mp3'
-import flac from './dummy.flac'
+import flac from './dummy-flac.bin'
 const body=page.replace(/^---[\s\S]*?---\s*/,'')
 const html=`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>【テスト環境】音楽ショップ</title>
 <style>body{margin:0;font:16px/1.8 sans-serif;background:#F5F3ED;color:#171819}.wrap{max-width:1000px;margin:auto;padding:0 20px}.page-hero{padding:40px 0}.btn{padding:10px 20px;border:1px solid currentColor;background:#fff;color:#171819;font:inherit}.test{background:#B4472A;color:#fff;padding:12px 20px;margin:0}</style>
