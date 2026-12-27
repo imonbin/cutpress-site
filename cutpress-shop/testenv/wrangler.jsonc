@@ -1,0 +1,15 @@
+{
+  // 音楽ショップの決済テスト専用。本番（cutpress-site）とは別の Worker、別のバケット、ダミーの音だけを使う
+  "name": "cutpress-shop-test",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.mp3", "**/*.flac"], "fallthrough": true }
+  ],
+  "r2_buckets": [{ "binding": "VAULT", "bucket_name": "cutpress-shop-test" }],
+  "vars": { "SALES": "on", "ORIGIN": "https://cutpress-shop-test.shykone.workers.dev" },
+  "keep_vars": true
+}
