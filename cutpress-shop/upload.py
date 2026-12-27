@@ -14,4 +14,4 @@ for r in rows:
 print('60 FLAC verified')
 if args.remote:
  for p in paths:
-  subprocess.run(['npx','wrangler@4','r2','object','put',bucket+'/masters/'+p.name,'--file',str(p),'--remote'],check=True)
+  subprocess.run(['npx','wrangler@4','r2','object','put',bucket+'/cutpress-private-audio/masters/'+p.name,'--file',str(p),'--remote'],check=True)

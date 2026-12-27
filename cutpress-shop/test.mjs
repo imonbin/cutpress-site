@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 const catalog=JSON.parse(fs.readFileSync('static/shop/catalog.json'))
 assert.equal(catalog.length,7)
 for(const r of catalog)assert.equal(createHash('sha256').update(fs.readFileSync('static/shop/'+r.preview_path)).digest('hex'),r.sha256)
-const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.map(i=>['masters/'+i+'.flac','test']))
+const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.map(i=>['cutpress-private-audio/masters/'+i+'.flac','test']))
 assert.equal(map.size,60)
 const origin='https://cutpress.net'
 const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async()=>({objects:Array.from(map.keys(),key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
@@ -30,7 +30,7 @@ await check('checkout',400,['unknown'])
 await check('checkout',400,[ids[0],ids[0]])
 await check('checkout',200,ids)
 assert.equal(total,3000)
-map.delete('masters/'+ids[1]+'.flac')
+map.delete('cutpress-private-audio/masters/'+ids[1]+'.flac')
 await check('checkout',409,ids)
 await check('checkout',200,[ids[0]])
 assert.equal(total,50)
