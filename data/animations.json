@@ -248,5 +248,15 @@
   "video": "anim-25.mp4",
   "poster": "anim-25.jpg",
   "poster_frame": 250
+ },
+ {
+  "no": 26,
+  "date": "2026-12-28",
+  "title": "重さで詰まる山形",
+  "comp": "SpringStack",
+  "note": "山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズムが生まれます。",
+  "video": "anim-26.mp4",
+  "poster": "anim-26.jpg",
+  "poster_frame": 180
  }
 ]
