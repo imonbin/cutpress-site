@@ -3,7 +3,7 @@ title: Shyko-ne 音楽ショップ
 description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM、ジャングル、テックハウスを、作品のテーマと曲ごとのストーリーと一緒に試聴できます。
 ---
 <style>
-.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(23,24,25,.92),rgba(23,24,25,.55) 60%,rgba(23,24,25,.15)),#171819 url(art/ritual-protocol.jpg) 50% 58%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}
+.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(23,24,25,.92),rgba(23,24,25,.55) 60%,rgba(23,24,25,.15)),#171819 var(--rs-hero-image,url(art/ritual-protocol.jpg)) 75% 50%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}
 #rs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:56px 40px;align-items:start}
 .rs article{min-width:0}.rs-cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#171819;margin:0 0 16px}.rs article h2{margin:8px 0;overflow-wrap:anywhere}
 .rs .rs-credit{font-size:14px;color:#55524B}
@@ -29,6 +29,31 @@ const el = (tag, text = '', props = {}) => Object.assign(document.createElement(
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 const yen = n => n.toLocaleString('ja-JP') + '円'
 const icon = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 1.5v13l10-6.5z') + '"/></svg>'
+// Independent visual rotation. Never block catalog loading or checkout.
+async function rotateShopHero() {
+  const hero = $('.rs-hero')
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
+  const key = 'cutpress-shop-hero-v1'
+  let previous = null
+  try { previous = JSON.parse(sessionStorage.getItem(key) || 'null') } catch {}
+  const list = await fetch('/shop/banners.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => [])
+  if (!Array.isArray(list)) return
+  const images = [...new Set(list.filter(x => x && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date <= day && typeof x.image === 'string' && /^shop-hero-[a-z0-9-]+\.(jpg|webp|png)$/.test(x.image)).sort((a,b) => b.date.localeCompare(a.date)).map(x => x.image))].slice(0,30)
+  if (!images.length) return
+  const last = images.indexOf(previous?.image)
+  const start = previous?.day === day && last >= 0 ? (last + 1) % images.length : (last === 0 && images.length > 1 ? 1 : 0)
+  for (let i = 0; i < images.length; i++) {
+    const image = images[(start + i) % images.length]
+    const url = '/shop/art/' + image
+    const loaded = await new Promise(resolve => { const img = new Image(); img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = url })
+    if (!loaded) continue
+    hero.style.setProperty('--rs-hero-image', 'url("' + url + '")')
+    try { sessionStorage.setItem(key, JSON.stringify({ day, image })) } catch {}
+    return
+  }
+}
+rotateShopHero().catch(() => {})
+
 let releases = [], active = false, full = new Set()
 try {
   releases = await fetch('/shop/catalog.json').then(r => { if (!r.ok) throw Error(); return r.json() })
