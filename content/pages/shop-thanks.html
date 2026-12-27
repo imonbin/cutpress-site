@@ -1,0 +1,27 @@
+---
+title: ダウンロード
+description: ご購入いただいた曲のダウンロードページです。
+---
+<meta name="robots" content="noindex">
+<section class="page-hero"><div class="wrap narrow"><h1 id="t-h">確認しています…</h1><p class="lead" id="t-p"></p></div></section>
+<section class="section"><div class="wrap narrow"><div class="rows" id="t-list"></div><p class="note">このページのURLを保存しておくと、期間中はもう一度ダウンロードできます。URLを知っている人は誰でもダウンロードできるので、ほかの人には送らないでください。困ったときは info@cutpress.net までご連絡ください。</p></div></section>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get("session_id") || "", h = document.getElementById("t-h"), p = document.getElementById("t-p"), n = 0;
+  function show(a, b) { h.textContent = a; p.textContent = b; }
+  function load() {
+    fetch("/api/shop/order?session_id=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) return show("購入が見つかりません", "リンクが途中で切れていないかご確認ください。");
+      if (d.state === "waiting") { show("お支払いを待っています", "コンビニ払いなどは、入金が確認できるとこのページからダウンロードできます。"); if (n++ < 20) setTimeout(load, 5000); return; }
+      if (d.state !== "paid") return show("ダウンロードできません", d.state === "expired" ? "ダウンロード期間が終わっているか、お支払いの期限が切れています。" : "返金済み、または確認中のお支払いです。");
+      show("ありがとうございます。", "曲を選んでダウンロードしてください。" + d.days + "日間、何度でも受け取れます。");
+      try { localStorage.removeItem("cp_cart"); } catch (e) {}
+      document.getElementById("t-list").replaceChildren.apply(document.getElementById("t-list"), d.tracks.map(function (t) {
+        var a = document.createElement("a"), m = document.createElement("span"), s = document.createElement("strong"), k = document.createElement("span");
+        a.className = "row"; a.href = t.url; m.className = "row-main"; s.textContent = t.title; m.append(s, t.artist); k.className = "row-side"; k.textContent = "ダウンロード"; a.append(m, k); return a;
+      }));
+    }).catch(function () { show("読み込めませんでした", "少し待ってから、もう一度開いてください。"); });
+  }
+  load();
+})();
+</script>

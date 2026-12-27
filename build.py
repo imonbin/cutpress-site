@@ -1067,6 +1067,73 @@ def line_html():
     return '<div class="line-sets">' + "".join(out) + '</div>'
 
 
+# ---------- 音楽ショップ（data/shop.json） ----------
+def shop_data():
+    f = ROOT / "data" / "shop.json"
+    d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if d.get("open") and not d.get("tracks"):
+        raise ValueError("shop.json: open ですが曲がありません")
+    seen = set()
+    for t in d.get("tracks", []):
+        if not re.fullmatch(r"[a-z0-9-]+", t["slug"]) or t["slug"] == "all" or t["slug"] in seen:
+            raise ValueError(f"shop.json: slug が使えないか重複しています: {t['slug']}")
+        if not isinstance(t.get("price_yen"), int) or t["price_yen"] < 50:
+            raise ValueError(f"shop.json: 価格は50円以上の整数にしてください: {t['slug']}")
+        for sub, ext in (("cover", "png"), ("preview", "mp3")):
+            if not (ROOT / "assets" / "shop" / sub / f"{t['slug']}.{ext}").exists():
+                raise ValueError(f"shop.json: {sub} がありません: {t['slug']}")
+        seen.add(t["slug"])
+    return d
+
+
+def shop_meta(t):
+    return " ／ ".join(str(v) for v in (t.get("genre"), f"{t['bpm']} BPM" if t.get("bpm") else "", t.get("key"),
+                                        f"{t['seconds'] // 60}:{t['seconds'] % 60:02d}" if t.get("seconds") else "") if v)
+
+
+def shop_card(t, p="", heading="h3", link=True):
+    name = f'<a href="{p}shop/{t["slug"]}.html">{esc(t["title"])}</a>' if link else esc(t["title"])
+    return (f'<article class="sh-card" data-kind="{esc(t.get("genre", ""))}" data-slug="{t["slug"]}">'
+            f'<button type="button" class="sh-play" data-src="{p}assets/shop/preview/{t["slug"]}.mp3" aria-pressed="false" aria-label="{esc(t["title"])} を試聴">'
+            f'<img src="{p}assets/shop/cover/{t["slug"]}.png" alt="" width="600" height="600" loading="lazy"><span class="sh-ico" aria-hidden="true"></span><span class="sh-bar"></span></button>'
+            f'<{heading} class="sh-t">{name}</{heading}><p class="sh-m">{esc(t["artist"])}<br>{esc(shop_meta(t))}</p>'
+            f'<button type="button" class="sh-add" data-add="{t["slug"]}" data-title="{esc(t["title"])}" data-price="{t["price_yen"]}" aria-pressed="false">'
+            f'<b>{jyen(t["price_yen"])}</b><span>カートに入れる</span></button></article>')
+
+
+def shop_cart_html(d, p=""):
+    return (f'<div class="sh-cart" id="sh-cart" hidden><div class="wrap"><p id="sh-sum" role="status"></p>'
+            f'<button type="button" class="sh-clear" id="sh-clear">空にする</button><button type="button" class="btn btn-primary" id="sh-buy">支払いへ進む</button>'
+            f'</div><p class="wrap" id="sh-err" role="alert"></p></div><script src="{p}assets/shop/shop.js?v={BUILD_ID}" defer></script>')
+
+
+def shop_html(d):
+    ts = d["tracks"]
+    kinds = list(dict.fromkeys(t.get("genre", "") for t in ts if t.get("genre")))
+    btns = ('<div class="filters" data-filters=".sh-card" role="group" aria-label="ジャンルで絞り込む"><button type="button" data-value="all" aria-pressed="true">すべて</button>'
+            + "".join(f'<button type="button" data-value="{esc(k)}" aria-pressed="false">{esc(k)}</button>' for k in kinds) + '</div>') if len(kinds) > 1 else ""
+    b = d.get("bundle")
+    bundle = (f'<div class="sh-bundle"><div><h2>{esc(b["title"])}</h2><p>全{len(ts)}曲。1曲ずつ買うと{jyen(sum(t["price_yen"] for t in ts))}。</p></div>'
+              f'<button type="button" class="sh-add" data-add="all" data-title="{esc(b["title"])}" data-price="{b["price_yen"]}" aria-pressed="false">'
+              f'<b>{jyen(b["price_yen"])}</b><span>カートに入れる</span></button></div>') if b else ""
+    return bundle + btns + '<div class="sh-grid">' + "".join(shop_card(t) for t in ts) + '</div>' + shop_cart_html(d)
+
+
+def shop_pages(d):
+    out = DIST / "shop"
+    out.mkdir()
+    for t in d["tracks"]:
+        more = [x for x in d["tracks"] if x is not t and x.get("genre") == t.get("genre")][:4]
+        body = ('<link rel="stylesheet" href="../assets/shop/shop.css?v=' + BUILD_ID + '"><section class="section sh"><div class="wrap">'
+                '<p class="eyebrow"><a href="../shop.html">ショップ</a></p><div class="sh-one">' + shop_card(t, "../", "h1", False)
+                + (f'<p class="lead">{esc(t["note"])}</p>' if t.get("note") else "") + '</div>'
+                + ('<h2>近い曲</h2><div class="sh-grid">' + "".join(shop_card(x, "../") for x in more) + '</div>' if more else "")
+                + shop_cart_html(d, "../") + '</div></section>')
+        h = page(f'{t["title"]} — {t["artist"]}', f'{shop_meta(t)}。試聴とダウンロード購入。', body, prefix="../")
+        h = h.replace("https://cutpress.net/assets/brand/og.jpg", f'{SITE}/assets/shop/cover/{t["slug"]}.png')
+        (out / f'{t["slug"]}.html').write_text(h, encoding="utf-8")
+
+
 def fill_tokens(text, arts):
     def ev(m):
         n = m.group(1)
@@ -1111,6 +1178,8 @@ def fill_tokens(text, arts):
         text = text.replace("<!--LINE_STICKERS-->", line_html())
     if "<!--PRICING-->" in text:
         text = text.replace("<!--PRICING-->", pricing_html())
+    if "<!--SHOP-->" in text:
+        text = text.replace("<!--SHOP-->", shop_html(shop_data())).replace("{{V}}", BUILD_ID)
     text = text.replace("<!--EVENTS_UPDATED-->", esc(EVENTS_DATA.get("updated", "")))
     return text
 
@@ -1143,7 +1212,7 @@ def seo_files():
     """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る。
     Cloudflare は /xxx.html を /xxx へ転送するので、URL は .html なしにそろえる（Google の「リダイレクトあり」「正規ページ違い」対策）"""
     urls = []
-    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html"))
+    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html")) + list((DIST / "shop").glob("*.html"))
     for f in sorted(files):
         rel = f.relative_to(DIST).as_posix()
         html = f.read_text(encoding="utf-8")
@@ -1335,7 +1404,7 @@ def build():
             shutil.copy(src, DIST / name)
     # 注文ページが読むデータ
     (DIST / "data").mkdir()
-    for name in ("pricing.json", "printify_variants.json", "estimate_config.json", "wear.json", "price_list.json"):
+    for name in ("pricing.json", "printify_variants.json", "estimate_config.json", "wear.json", "price_list.json", "shop.json"):
         if (ROOT / "data" / name).exists():
             shutil.copy(ROOT / "data" / name, DIST / "data" / name)
 
@@ -1356,9 +1425,12 @@ def build():
     top = top.replace("<!--UPDATED-->", f"{TODAY:%Y.%m.%d} 更新")
     (DIST / "index.html").write_text(top, encoding="utf-8")
 
-    # 各ページ
+    # 各ページ（ショップは data/shop.json の open が true のときだけ出す）
     count = 0
+    shop = shop_data()
     for p in sorted((ROOT / "content" / "pages").glob("*.html")):
+        if p.stem in ("shop", "shop-thanks") and not shop.get("open"):
+            continue
         meta, body = front_matter(p.read_text(encoding="utf-8"))
         body = fill_tokens(body, arts)
         (DIST / f"{p.stem}.html").write_text(page(meta.get("title", p.stem), meta.get("description", ""), body), encoding="utf-8")
@@ -1427,6 +1499,15 @@ def build():
         for i, d in enumerate(sh):
             (DIST / "shaders" / f'{d["no"]:03d}.html').write_text(
                 shader_page(d, sh[i + 1] if i + 1 < len(sh) else None, sh[i - 1] if i > 0 else None), encoding="utf-8")
+
+    if shop.get("open"):
+        shop_pages(shop)
+    # メニューの「ショップ」も、開店しているときだけ出す
+    for f in DIST.rglob("*.html"):
+        h = f.read_text(encoding="utf-8")
+        if "<!--SHOP_NAV-->" in h:
+            pre = "../" * (len(f.relative_to(DIST).parts) - 1)
+            f.write_text(h.replace("<!--SHOP_NAV-->", f'<a href="{pre}shop.html" style="text-decoration:none;font-weight:700">ショップ</a>' if shop.get("open") else ""), encoding="utf-8")
 
     substack_feed()
     seo_files()

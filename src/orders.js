@@ -35,10 +35,10 @@ const STATUS = {
 export function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 }
-function html(body, status = 200, headers = {}) {
+export function html(body, status = 200, headers = {}) {
   return new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...headers } });
 }
-function esc(s) {
+export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function randHex(n) {
@@ -56,10 +56,10 @@ async function sha256(s) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
-function yen(n) {
+export function yen(n) {
   return "¥" + Number(n).toLocaleString("ja-JP");
 }
-function sameOrigin(request, url) {
+export function sameOrigin(request, url) {
   const o = request.headers.get("Origin");
   return !o || new URL(o).host === url.host;
 }
@@ -92,7 +92,7 @@ async function loadVariants(env, url) {
   return r.ok ? r.json() : {};
 }
 
-async function mailOwner(env, subject, body) {
+export async function mailOwner(env, subject, body) {
   if (!env.CONTACT_TO || !env.SEND_EMAIL) return false;
   const b64 = (s) => {
     const bytes = new TextEncoder().encode(s);
@@ -312,7 +312,7 @@ async function refreshPrintify(env, o) {
 }
 
 // ---------- 管理ページ ----------
-async function isAdmin(request, env) {
+export async function isAdmin(request, env) {
   if (!env.ADMIN_KEY) return false;
   const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)cp_admin=([0-9a-f]{64})/);
   return !!m && m[1] === (await sha256("cutpress:" + env.ADMIN_KEY));
@@ -329,7 +329,7 @@ button.sub{background:#fff;color:#171819}input{box-sizing:border-box;width:100%;
 pre{white-space:pre-wrap;background:#F5F3ED;padding:8px;border-radius:4px;font-size:13px}
 .filters a{margin-right:12px}`;
 
-function adminPage(title, inner) {
+export function adminPage(title, inner) {
   return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${ADMIN_CSS}</style></head><body><main>${inner}</main></body></html>`;
 }
 

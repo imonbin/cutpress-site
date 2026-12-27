@@ -1,6 +1,7 @@
 // CUTPRESS サイトの入り口。
 // ・/api/contact … お問い合わせフォームの送信を受けて、メールで届ける
 // ・/api/order ほか … 注文の受付と管理（src/orders.js）
+// ・/api/shop/* … 音楽ショップの支払いとダウンロード（src/shop.js）
 // ・/admin/studio  … Vast.ai の GPU と ComfyUI を操作するスタジオ（src/studio.js）
 // ・それ以外     … dist/ の公開ファイルをそのまま返す
 //
@@ -10,6 +11,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { handleOrder, handleStatus, handleImage, handleAdmin } from "./orders.js";
 import { handlePrinteezRequest, handlePrinteezArt } from "./printeez.js";
+import { handleShop, handleShopAdmin } from "./shop.js";
 import { handleStudio, studioScheduled } from "./studio.js";
 
 const FROM_ADDRESS = "form@cutpress.net";
@@ -34,11 +36,14 @@ export default {
       const has = (k) => !!env[k];
       return json({ ADMIN_KEY: has("ADMIN_KEY"), BANK_INFO: has("BANK_INFO"), PRINTIFY_TOKEN: has("PRINTIFY_TOKEN"),
         CONTACT_TO: has("CONTACT_TO"), ORDERS: has("ORDERS"), SEND_EMAIL: has("SEND_EMAIL"),
-        VAST_API_KEY: has("VAST_API_KEY"), COMFY_URL: has("COMFY_URL") });
+        VAST_API_KEY: has("VAST_API_KEY"), COMFY_URL: has("COMFY_URL"),
+        STRIPE_SECRET_KEY: has("STRIPE_SECRET_KEY"), STRIPE_WEBHOOK_SECRET: has("STRIPE_WEBHOOK_SECRET"), MUSIC: has("MUSIC") });
     }
+    if (url.pathname.startsWith("/api/shop/")) return handleShop(request, env, url);
     if (url.pathname === "/api/order-status") return handleStatus(request, env, url);
     if (url.pathname.startsWith("/img/")) return handleImage(request, env, url);
     if (url.pathname === "/admin/studio" || url.pathname.startsWith("/admin/studio/")) return handleStudio(request, env, url);
+    if (url.pathname === "/admin/shop" || url.pathname.startsWith("/admin/shop/")) return handleShopAdmin(request, env, url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env, url);
     // http で来たら https へ
     if (url.protocol === "http:" && /cutpress\.net$/.test(url.hostname)) {

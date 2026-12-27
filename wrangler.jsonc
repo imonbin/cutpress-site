@@ -17,6 +17,10 @@
   "kv_namespaces": [
     { "binding": "ORDERS" }
   ],
+  // 音楽ショップで売る音源の保存先（非公開）
+  "r2_buckets": [
+    { "binding": "MUSIC", "bucket_name": "cutpress-music" }
+  ],
   // スタジオ（/admin/studio）：使っていない GPU サーバーを10分ごとに確かめて止める
   "triggers": { "crons": ["*/10 * * * *"] },
   "ai": { "binding": "AI" },
