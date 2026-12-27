@@ -205,5 +205,14 @@
   "file": "023.glsl",
   "thumb": "shader-023.jpg",
   "date": "2026-12-26"
+ },
+ {
+  "no": 24,
+  "title": "Ink Ridges",
+  "kind": "山水",
+  "note": "墨の稜線が霧の奥へ幾重にも重なって流れ、朱の陽が湖面に揺れて映る",
+  "file": "024.glsl",
+  "thumb": "shader-024.jpg",
+  "date": "2026-12-27"
  }
 ]
