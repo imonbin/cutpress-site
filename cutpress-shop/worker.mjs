@@ -6,6 +6,9 @@ const FORMATS={
  flac:{dir:id=>id.startsWith('ritual-protocol-')?RITUAL:MASTERS,type:'audio/flac'},
  mp3:{dir:()=>MP3,type:'audio/mpeg'}
 }
+// 購入を止める国：EU27か国とイギリス（VATの手続きをしていないため。モナコMCはフランス、マン島IMはイギリスと同じ扱い）
+// 国が分からない接続（T1・XX）も止める。試聴と、購入済みのダウンロードは国で止めない
+const NO_SALE=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GB MC IM T1 XX'.split(' '))
 const fileKey=(id,f)=>FORMATS[f].dir(id)+id+'.'+f
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
 const reply=(code,value={})=>Response.json(value,{status:code,headers})
@@ -26,11 +29,13 @@ async function handle(req,env){
  // 本番にテスト鍵が入ると、テスト用カードで曲を受け取れてしまうので、鍵の種類を確かめる
  const key=(env.STRIPE_TEST?/^(sk|rk)_test_/:/^(sk|rk)_live_/).test(env.STRIPE_SECRET_KEY||'')
  const ready=Boolean(env.SALES==='on'&&store&&key&&u.origin===env.ORIGIN&&u.protocol==='https:')
- if(endpoint==='status')return reply(200,{active:ready,key})
+ const region=Boolean(req.cf?.country)&&!NO_SALE.has(req.cf.country)
+ if(endpoint==='status')return reply(200,{active:ready&&region,key,region})
  if(endpoint==='listen')return listenable(store)
  if(/^listen\/[a-z0-9-]+$/.test(endpoint))return listen(req,store,endpoint.slice(7))
  if(endpoint==='checkout'){
   if(!ready)return reply(503)
+  if(!region)return reply(451)
   if(req.method!=='POST'||req.headers.get('origin')!==env.ORIGIN||req.headers.get('content-type')!=='application/json')return reply(403)
   const len=Number(req.headers.get('content-length'))
   if(!len||len>4096)return reply(413)

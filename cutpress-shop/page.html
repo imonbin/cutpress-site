@@ -32,19 +32,19 @@ const EN = document.documentElement.lang === 'en', L = (ja, en) => EN ? en : ja
 const yen = n => L(n.toLocaleString('ja-JP') + '円', '¥' + n.toLocaleString('en-US'))
 const songs = n => L(n + '曲', n + (n === 1 ? ' track' : ' tracks'))
 const icon = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 1.5v13l10-6.5z') + '"/></svg>'
-let releases = [], active = false, full = new Set()
+let releases = [], active = false, region = true, full = new Set()
 try {
   releases = await fetch('/shop/catalog.json').then(r => { if (!r.ok) throw Error(); return r.json() })
   const get = p => fetch('/shop/' + p).then(r => { if (!r.ok) throw Error(); return r.json() })
-  ;[active, full] = await Promise.all([get('status').then(s => s.active).catch(() => false), get('listen').then(a => new Set(a)).catch(() => new Set())])
+  ;[{ active, region = true }, full] = await Promise.all([get('status').catch(() => ({ active: false })), get('listen').then(a => new Set(a)).catch(() => new Set())])
 } catch { $('#rs-list').textContent = L('曲の一覧を読み込めませんでした。ページを開き直してください。', 'Could not load the tracks. Please reload the page.') }
 const selected = () => all('#rs-list input[type=checkbox]:checked').map(e => e.value)
 function update() {
   const n = selected().length
   $('#rs-count').textContent = songs(n) + '　' + yen(50 * n)
   pay.disabled = !n || !active
-  pay.textContent = active ? L('支払いへ進む', 'Checkout') : L('販売準備中', 'Coming soon')
-  note.textContent = active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
+  pay.textContent = active ? L('支払いへ進む', 'Checkout') : !region ? L('購入できない地域です', 'Not available here') : L('販売準備中', 'Coming soon')
+  note.textContent = active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : !region ? L('EUとイギリスからは購入できません。試聴はできます', 'Not on sale in the EU or UK yet. You can still listen to every track in full') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
 }
 // 曲ごとのフル試聴。プレーヤーは1つだけで、押した曲の下に再生位置を出す
 const player = new Audio(), seek = el('div', '', { className: 'rs-seek' }), pos = el('input', '', { type: 'range', min: 0, step: 1, value: 0 }), now = el('span', '0:00')
