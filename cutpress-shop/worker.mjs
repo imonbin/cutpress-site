@@ -19,6 +19,7 @@ async function stripe(env,path,body){
 }
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname,store=env.VAULT
+ if(p==='/shop/en')return Response.redirect(u.origin+'/shop/en/'+u.search,308)
  if(p==='/shop')return Response.redirect(u.origin+'/shop/'+u.search,308)
  if(!p.startsWith('/shop/'))return reply(404)
  const endpoint=p.slice(6)
@@ -42,7 +43,8 @@ async function handle(req,env){
   const lists=await Promise.all([RITUAL,MASTERS,MP3].map(prefix=>store.list({prefix,limit:1000})))
   const files=new Set(lists.flatMap(l=>l.objects).filter(x=>x.size>0).map(x=>x.key))
   if(ids.some(id=>Object.keys(FORMATS).some(f=>!files.has(fileKey(id,f)))))return reply(409)
-  const token=random(),body=new URLSearchParams({mode:'payment','allowed_payment_method_types[0]':'card','adaptive_pricing[enabled]':'false',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
+  const en=u.searchParams.get('lang')==='en',home=u.origin+(en?'/shop/en/':'/shop/')
+  const token=random(),body=new URLSearchParams({mode:'payment','allowed_payment_method_types[0]':'card','adaptive_pricing[enabled]':'false',success_url:home+'#order='+token,cancel_url:home,'metadata[store]':'cutpress60',locale:en?'en':'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':en?'After payment, save the URL of the page that opens. Downloads are available for 72 hours from when the order was created.':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
   ids.forEach((id,i)=>{
    const l='line_items['+i+']'
    body.set(l+'[quantity]',1)
@@ -70,7 +72,7 @@ async function handle(req,env){
   if(!obj)return reply(404)
   return new Response(obj.body,{headers:{...headers,'Content-Type':FORMATS[format].type,'Content-Disposition':'attachment; filename="'+id+'.'+format+'"'}})
  }
- if(!/^(|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(!/^(|en\/|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
  if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
  return audio(req,env,u)
 }

@@ -3,7 +3,7 @@ title: Shyko-ne 音楽ショップ
 description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM、ジャングル、テックハウスを、作品のテーマと曲ごとのストーリーと一緒に試聴できます。
 ---
 <style>
-.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(23,24,25,.92),rgba(23,24,25,.55) 60%,rgba(23,24,25,.15)),#171819 url(art/ritual-protocol.jpg) 50% 58%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}
+.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(23,24,25,.92),rgba(23,24,25,.55) 60%,rgba(23,24,25,.15)),#171819 url(/shop/art/ritual-protocol.jpg) 50% 58%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}.rs-lang{margin:20px 0 0}.rs-lang a{display:inline-block;padding:10px 0;color:#F5F3ED}
 #rs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:56px 40px;align-items:start}
 .rs article{min-width:0}.rs-cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#171819;margin:0 0 16px}.rs article h2{margin:8px 0;overflow-wrap:anywhere}
 .rs .rs-credit{font-size:14px;color:#55524B}
@@ -18,7 +18,7 @@ description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM�
 #rs-receipt{padding:24px 0;border-bottom:1px solid #D9D5CA}.rs-get{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #D9D5CA}.rs-get strong{flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 <section id="rs-receipt" hidden aria-live="polite"><div class="wrap"></div></section>
-<section class="page-hero rs-hero"><div class="wrap"><h1>Shyko-ne</h1><p class="lead">1曲50円（税込）。<br>試聴は、音質を抑えた軽いデータです。<br>購入した曲は、高音質のFLACとMP3でダウンロードできます。</p></div></section>
+<section class="page-hero rs-hero"><div class="wrap"><h1>Shyko-ne</h1><p class="lead">1曲50円（税込）。<br>試聴は、音質を抑えた軽いデータです。<br>購入した曲は、高音質のFLACとMP3でダウンロードできます。</p><p class="rs-lang"><a href="/shop/en/" lang="en" hreflang="en">English</a></p></div></section>
 <section class="section rs"><div class="wrap"><div id="rs-list"></div>
 <noscript><p>試聴にはJavaScriptが必要です。</p></noscript>
 <p class="note">ダウンロードできるのは注文の作成から72時間です。購入後に開くページのURLを保存してください。自動のメールは届きません。困ったときは<a href="../contact.html">お問い合わせ</a>ください。<br><a href="../tokushoho.html">特定商取引法に基づく表記</a>　<a href="../privacy.html">プライバシー</a></p></div></section>
@@ -27,27 +27,30 @@ description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM�
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], pay = $('#rs-pay'), note = $('#rs-note')
 const el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props)
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
-const yen = n => n.toLocaleString('ja-JP') + '円'
+// 日本語と英語（/shop/en/）で同じページを使う
+const EN = document.documentElement.lang === 'en', L = (ja, en) => EN ? en : ja
+const yen = n => L(n.toLocaleString('ja-JP') + '円', '¥' + n.toLocaleString('en-US'))
+const songs = n => L(n + '曲', n + (n === 1 ? ' track' : ' tracks'))
 const icon = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 1.5v13l10-6.5z') + '"/></svg>'
 let releases = [], active = false, full = new Set()
 try {
   releases = await fetch('/shop/catalog.json').then(r => { if (!r.ok) throw Error(); return r.json() })
   const get = p => fetch('/shop/' + p).then(r => { if (!r.ok) throw Error(); return r.json() })
   ;[active, full] = await Promise.all([get('status').then(s => s.active).catch(() => false), get('listen').then(a => new Set(a)).catch(() => new Set())])
-} catch { $('#rs-list').textContent = '曲の一覧を読み込めませんでした。ページを開き直してください。' }
+} catch { $('#rs-list').textContent = L('曲の一覧を読み込めませんでした。ページを開き直してください。', 'Could not load the tracks. Please reload the page.') }
 const selected = () => all('#rs-list input[type=checkbox]:checked').map(e => e.value)
 function update() {
   const n = selected().length
-  $('#rs-count').textContent = n + '曲　' + yen(50 * n)
+  $('#rs-count').textContent = songs(n) + '　' + yen(50 * n)
   pay.disabled = !n || !active
-  pay.textContent = active ? '支払いへ進む' : '販売準備中'
-  note.textContent = active ? '注文の作成から72時間ダウンロードできます' : 'いまは試聴と曲選びだけできます'
+  pay.textContent = active ? L('支払いへ進む', 'Checkout') : L('販売準備中', 'Coming soon')
+  note.textContent = active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
 }
 // 曲ごとのフル試聴。プレーヤーは1つだけで、押した曲の下に再生位置を出す
 const player = new Audio(), seek = el('div', '', { className: 'rs-seek' }), pos = el('input', '', { type: 'range', min: 0, step: 1, value: 0 }), now = el('span', '0:00')
-player.preload = 'none'; pos.setAttribute('aria-label', '再生位置'); seek.append(pos, now)
+player.preload = 'none'; pos.setAttribute('aria-label', L('再生位置', 'Playback position')); seek.append(pos, now)
 let current = null, dragging = false
-const mark = () => { if (!current) return; const on = !player.paused; current.btn.innerHTML = icon(on); current.btn.setAttribute('aria-pressed', on); current.btn.setAttribute('aria-label', current.t.title + (on ? ' を止める' : ' をフルで試聴')) }
+const mark = () => { if (!current) return; const on = !player.paused; current.btn.innerHTML = icon(on); current.btn.setAttribute('aria-pressed', on); current.btn.setAttribute('aria-label', L(current.t.title + (on ? ' を止める' : ' をフルで試聴'), (on ? 'Pause ' : 'Play ') + current.t.title)) }
 function listen(t, r, btn, box) {
   if (current?.btn === btn) return player.paused ? player.play().catch(fail) : player.pause()
   player.pause(); mark()
@@ -56,7 +59,7 @@ function listen(t, r, btn, box) {
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: 'Shyko-ne', album: r.title, artwork: [{ src: '/shop/' + r.cover, sizes: '1000x1000', type: 'image/jpeg' }] })
   player.play().catch(fail)
 }
-const fail = e => { if (e?.name !== 'AbortError') now.textContent = '再生できません' }
+const fail = e => { if (e?.name !== 'AbortError') now.textContent = L('再生できません', 'Cannot play') }
 player.onplay = () => { all('audio').forEach(x => x.pause()); mark() }
 player.onpause = player.onended = mark
 player.ontimeupdate = () => { if (!dragging) { pos.value = player.currentTime; now.textContent = clock(Math.floor(player.currentTime)) } }
@@ -64,17 +67,17 @@ pos.oninput = () => { dragging = true; now.textContent = clock(Number(pos.value)
 pos.onchange = () => { dragging = false; player.currentTime = Number(pos.value) }
 for (const [i, r] of releases.entries()) {
   const a = el('article'), top = el('div', '', { className: 'rs-bar' }), mid = el('div', '', { className: 'rs-bar' })
-  top.append(el('span', r.genre + '　' + r.track_count + '曲'))
+  top.append(el('span', r.genre + '　' + songs(r.track_count)))
   if (r.soundcloud_url) top.append(el('a', 'SoundCloud', { href: r.soundcloud_url, target: '_blank', rel: 'noopener' }))
   const audio = el('audio', '', { controls: true, preload: 'none', src: '/shop/' + r.preview_path })
-  audio.setAttribute('aria-label', r.title + ' の試聴')
+  audio.setAttribute('aria-label', L(r.title + ' の試聴', r.title + ' digest'))
   audio.setAttribute('controlslist', 'nodownload noplaybackrate'); audio.oncontextmenu = () => false
-  audio.onerror = () => { note.textContent = '試聴を読み込めませんでした。ページを開き直してください。' }
+  audio.onerror = () => { note.textContent = L('試聴を読み込めませんでした。ページを開き直してください。', 'Could not load the preview. Please reload the page.') }
   audio.onplay = () => { player.pause(); all('audio').forEach(x => { if (x !== audio) x.pause() }) }
-  const pick = el('button', '全曲を選ぶ ' + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
-  mid.append(el('span', 'ダイジェスト ' + clock(Math.round(r.preview_seconds))), pick)
+  const pick = el('button', L('全曲を選ぶ ', 'Select all ') + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
+  mid.append(el('span', L('ダイジェスト ', 'Digest ') + clock(Math.round(r.preview_seconds))), pick)
   const d = el('details', '', { open: i === 0 })
-  d.append(el('summary', '1曲ずつ聴く・選ぶ（' + r.track_count + '曲）'))
+  d.append(el('summary', L('1曲ずつ聴く・選ぶ（' + r.track_count + '曲）', 'Listen and choose tracks (' + r.track_count + ')')))
   for (const t of r.tracks) {
     const l = el('label'), box = el('div', '', { className: 'rs-track' })
     l.append(el('input', '', { type: 'checkbox', value: t.id }), el('span', t.title), el('time', clock(t.seconds)), el('b', yen(50)))
@@ -82,58 +85,58 @@ for (const [i, r] of releases.entries()) {
     row.append(l)
     if (full.has(t.id)) {
       const b = el('button', '', { type: 'button', className: 'rs-play', innerHTML: icon(false) })
-      b.setAttribute('aria-label', t.title + ' をフルで試聴'); b.setAttribute('aria-pressed', false)
+      b.setAttribute('aria-label', L(t.title + ' をフルで試聴', 'Play ' + t.title)); b.setAttribute('aria-pressed', false)
       b.onclick = () => listen(t, r, b, box)
       row.append(b)
     }
     box.append(row)
-    if (t.story) box.append(el('p', t.story, { className: 'rs-story' }))
+    if (t.story) box.append(el('p', L(t.story, t.story_en || t.story), { className: 'rs-story' }))
     d.append(box)
   }
   pick.onclick = () => { const c = [...d.querySelectorAll('input[type=checkbox]')], on = !c.every(e => e.checked); c.forEach(e => e.checked = on); d.open = true; update() }
-  const cover = el('img', '', { className: 'rs-cover', src: '/shop/' + r.cover, alt: r.title + ' のジャケット', width: 1000, height: 1000, loading: i ? 'lazy' : 'eager' })
-  a.append(cover, top, el('h2', r.title), el('p', r.description))
-  if (r.credit) a.append(el('p', r.credit, { className: 'rs-credit' }))
+  const cover = el('img', '', { className: 'rs-cover', src: '/shop/' + r.cover, alt: L(r.title + ' のジャケット', r.title + ' cover art'), width: 1000, height: 1000, loading: i ? 'lazy' : 'eager' })
+  a.append(cover, top, el('h2', r.title), el('p', L(r.description, r.description_en || r.description)))
+  if (r.credit) a.append(el('p', L(r.credit, r.credit_en || r.credit), { className: 'rs-credit' }))
   a.append(audio, mid, d)
   $('#rs-list').append(a)
 }
 $('#rs-list').onchange = update
 addEventListener('pageshow', update); update()
 pay.onclick = async () => {
-  pay.disabled = true; pay.textContent = '移動中…'
+  pay.disabled = true; pay.textContent = L('移動中…', 'Opening…')
   try {
-    const r = await fetch('/shop/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(selected()) })
+    const r = await fetch('/shop/checkout' + L('', '?lang=en'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(selected()) })
     if (!r.ok) throw Error()
     location.assign((await r.json()).url)
-  } catch { update(); note.textContent = '支払い画面を開けませんでした。少し待ってからお試しください。' }
+  } catch { update(); note.textContent = L('支払い画面を開けませんでした。少し待ってからお試しください。', 'Could not open the payment page. Please try again shortly.') }
 }
 const token = location.hash.slice(7)
 if (location.hash.startsWith('#order=') && /^[0-9a-f]{64}$/.test(token)) {
-  const headers = { Authorization: 'Bearer ' + token }, box = $('#rs-receipt .wrap'), msg = el('p', 'お支払いを確認しています…')
+  const headers = { Authorization: 'Bearer ' + token }, box = $('#rs-receipt .wrap'), msg = el('p', L('お支払いを確認しています…', 'Checking your payment…'))
   $('#rs-receipt').hidden = false; box.append(msg)
   let order
   for (let n = 0; n < 4 && !order; n++) {
     if (n) await new Promise(r => setTimeout(r, 3000))
     order = await fetch('/shop/order', { headers }).then(r => r.ok ? r.json() : null).catch(() => null)
   }
-  if (!order) msg.textContent = '注文を確認できません。お支払い直後なら、少し待ってからページを開き直してください。期限切れや返金済みの注文は開けません。'
+  if (!order) msg.textContent = L('注文を確認できません。お支払い直後なら、少し待ってからページを開き直してください。期限切れや返金済みの注文は開けません。', 'We could not confirm this order. If you have just paid, wait a moment and reload the page. Expired or refunded orders cannot be opened.')
   else {
-    msg.textContent = '購入ありがとうございます。' + new Date(order.expires).toLocaleString('ja-JP') + ' までダウンロードできます。このページのURLを保存し、ほかの人には送らないでください。スマホで聴くならMP3、音質を優先するならFLACがおすすめです。'
+    msg.textContent = L('購入ありがとうございます。' + new Date(order.expires).toLocaleString('ja-JP') + ' までダウンロードできます。このページのURLを保存し、ほかの人には送らないでください。スマホで聴くならMP3、音質を優先するならFLACがおすすめです。', 'Thank you for your purchase. You can download your tracks until ' + new Date(order.expires).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + '. Save the URL of this page and do not share it. Choose MP3 for phones, or FLAC for the best sound quality.')
     const tracks = releases.flatMap(r => r.tracks)
     for (const id of order.items) {
       const title = tracks.find(t => t.id === id)?.title || id, row = el('div', '', { className: 'rs-get' })
       row.append(el('strong', title))
       for (const f of ['mp3', 'flac']) {
         const b = el('button', f.toUpperCase(), { type: 'button', className: 'btn btn-line btn-sm' })
-        b.setAttribute('aria-label', title + ' の' + f.toUpperCase() + 'をダウンロード')
+        b.setAttribute('aria-label', L(title + ' の' + f.toUpperCase() + 'をダウンロード', 'Download ' + title + ' as ' + f.toUpperCase()))
         b.onclick = async () => {
-          b.disabled = true; b.textContent = '取得中…'
+          b.disabled = true; b.textContent = L('取得中…', 'Loading…')
           try {
             const r = await fetch('/shop/download?id=' + id + '&format=' + f, { headers })
             if (!r.ok) throw Error()
             const a = el('a', '', { href: URL.createObjectURL(await r.blob()), download: title + '.' + f })
             a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); b.textContent = f.toUpperCase() + ' ✓'
-          } catch { b.textContent = f.toUpperCase() + ' 再試行' }
+          } catch { b.textContent = f.toUpperCase() + L(' 再試行', ' – retry') }
           b.disabled = false
         }
         row.append(b)
