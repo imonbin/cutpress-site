@@ -1,0 +1,64 @@
+import app from './worker.mjs'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+const catalog=JSON.parse(fs.readFileSync('static/shop/catalog.json'))
+assert.equal(catalog.length,7)
+for(const r of catalog)assert.equal(createHash('sha256').update(fs.readFileSync('static/shop/'+r.preview_path)).digest('hex'),r.sha256)
+const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.map(i=>['masters/'+i+'.flac','test']))
+assert.equal(map.size,60)
+const origin='https://cutpress.net'
+const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async()=>({objects:Array.from(map.keys(),key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
+let token,total,charge,s
+globalThis.fetch=async(url,{body})=>{
+ assert.ok(url.startsWith('https://api.stripe.com/'))
+ if(body){
+ token=body.get('success_url').split('#order=')[1]
+ total=Array.from(body).filter(([k])=>k.endsWith('[unit_amount]')).reduce((n,[k,v])=>n+Number(v),0)
+ charge={paid:true,amount_refunded:0,disputed:false}
+ s={id:'mock',status:'complete',payment_status:'paid',currency:'jpy',amount_total:total,metadata:{store:'cutpress60'},payment_intent:{latest_charge:charge}}
+ return Response.json({id:s.id,url:'https://example.org/'})
+ }
+ return Response.json(s)
+}
+const get=(p,data)=>{const body=JSON.stringify(data);return app.fetch(new Request(origin+'/shop/'+p,body?{method:'POST',headers:{origin,'content-type':'application/json','content-length':String(body.length)},body}:{headers:{authorization:'Bearer '+token}}),env)}
+const check=async(p,status,data)=>assert.equal((await get(p,data)).status,status,p)
+await check('checkout',503,ids)
+await check('private/test.flac',404)
+env.SALES='on'
+await check('checkout',400,['unknown'])
+await check('checkout',400,[ids[0],ids[0]])
+await check('checkout',200,ids)
+assert.equal(total,3000)
+map.delete('masters/'+ids[1]+'.flac')
+await check('checkout',409,ids)
+await check('checkout',200,[ids[0]])
+assert.equal(total,50)
+await check('order',200)
+const path='download?id='+ids[0]
+await check(path,200)
+await check('download?id='+ids[1],403)
+for(const [obj,key,val] of [[s,'payment_status','unpaid'],[s,'amount_total',25],[charge,'amount_refunded',50],[charge,'disputed',true]]){
+ const old=obj[key];obj[key]=val;await check(path,403);obj[key]=old
+}
+const k='orders/'+token
+map.set(k,JSON.stringify({...JSON.parse(map.get(k)),expires:0}))
+await check(path,403)
+// 販売を止めても、購入済みの曲は受け取れる
+map.set(k,JSON.stringify({...JSON.parse(map.get(k)),expires:Date.now()+1000}))
+env.SALES='off';await check(path,200);await check('checkout',503,ids);env.SALES='on'
+// 注文番号のない・違う番号のアクセスは断る
+const good=token;token='0'.repeat(64);await check(path,403);token='x';await check(path,403);token=good
+// マスターや注文データは、どのURLからも出さない
+for(const p of ['masters/switchyard-01.flac','orders/'+token,'audio/../../masters/switchyard-01.flac','audio/x.flac'])assert.ok([404].includes((await get(p)).status),p)
+// 試聴の部分読み込み
+const before=env.ASSETS
+env.ASSETS={fetch:async()=>new Response('0123456789')}
+for(const [range,status,text,cr] of [[null,200,'0123456789',null],['bytes=0-1',206,'01','bytes 0-1/10'],['bytes=4-',206,'456789','bytes 4-9/10'],['bytes=-3',206,'789','bytes 7-9/10'],['bytes=8-99',206,'89','bytes 8-9/10'],['bytes=10-',416,'','bytes */10']]){
+ const r=await app.fetch(new Request(origin+'/shop/audio/a.mp3',{headers:range?{range}:{}}),env)
+ assert.equal(r.status,status,range);assert.equal(await r.text(),text);assert.equal(r.headers.get('content-range'),cr)
+}
+env.ASSETS={fetch:async()=>new Response('',{status:404})}
+await check('audio/x.mp3',404)
+env.ASSETS=before
+console.log('PASS 7 previews, 60 items, checkout and access controls (mock)')

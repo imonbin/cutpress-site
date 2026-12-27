@@ -1,0 +1,8 @@
+private/
+*.flac
+*.wav
+*.zip
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
