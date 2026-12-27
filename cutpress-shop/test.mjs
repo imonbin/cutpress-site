@@ -3,10 +3,12 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 const catalog=JSON.parse(fs.readFileSync('static/shop/catalog.json'))
-assert.equal(catalog.length,7)
+assert.equal(catalog.length,8)
+for(const r of catalog)assert.ok(fs.statSync('static/shop/'+r.cover).size>10000)
 for(const r of catalog)assert.equal(createHash('sha256').update(fs.readFileSync('static/shop/'+r.preview_path)).digest('hex'),r.sha256)
-const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.flatMap(i=>[['cutpress-private-audio/masters/'+i+'.flac','FLAC'],['mp3/'+i+'.mp3','MP3']]))
-assert.equal(map.size,120)
+const flac=i=>(i.startsWith('ritual-protocol-')?'05_Ritual_Protocol_20_FLAC/':'cutpress-private-audio/masters/')+i+'.flac'
+const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.flatMap(i=>[[flac(i),'FLAC'],['mp3/'+i+'.mp3','MP3']]))
+assert.equal(map.size,160)
 const origin='https://cutpress.net'
 const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async({prefix})=>({objects:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
 let token,total,charge,s
@@ -29,13 +31,16 @@ env.SALES='on'
 await check('checkout',400,['unknown'])
 await check('checkout',400,[ids[0],ids[0]])
 await check('checkout',200,ids)
-assert.equal(total,3000)
-map.delete('cutpress-private-audio/masters/'+ids[1]+'.flac')
+assert.equal(total,4000)
+await check('checkout',200,ids.slice(0,20))
+assert.equal(total,1000)
+map.delete(flac(ids[1]))
 await check('checkout',409,ids)
 map.delete('mp3/'+ids[2]+'.mp3')
 await check('checkout',409,[ids[2]])
 await check('checkout',200,[ids[0]])
 assert.equal(total,50)
+assert.ok(ids[0].startsWith('ritual-protocol-'))
 await check('order',200)
 const path='download?id='+ids[0]
 await check(path,200)
@@ -66,4 +71,6 @@ for(const [range,status,text,cr] of [[null,200,'0123456789',null],['bytes=0-1',2
 env.ASSETS={fetch:async()=>new Response('',{status:404})}
 await check('audio/x.mp3',404)
 env.ASSETS=before
-console.log('PASS 7 previews, 60 items, checkout and access controls (mock)')
+// 以前からの60曲も受け取れる
+const last=ids.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
+console.log('PASS 8 previews, 80 items, checkout and access controls (mock)')
