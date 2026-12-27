@@ -1,6 +1,7 @@
 // CUTPRESS サイトの入り口。
 // ・/api/contact … お問い合わせフォームの送信を受けて、メールで届ける
 // ・/api/order ほか … 注文の受付と管理（src/orders.js）
+// ・/shop        … Shyko-ne の音楽ショップ（cutpress-shop/worker.mjs）
 // ・/admin/studio  … Vast.ai の GPU と ComfyUI を操作するスタジオ（src/studio.js）
 // ・それ以外     … dist/ の公開ファイルをそのまま返す
 //
@@ -10,6 +11,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { handleOrder, handleStatus, handleImage, handleAdmin } from "./orders.js";
 import { handlePrinteezRequest, handlePrinteezArt } from "./printeez.js";
+import recordShop from "../cutpress-shop/worker.mjs";
 import { handleStudio, studioScheduled } from "./studio.js";
 
 const FROM_ADDRESS = "form@cutpress.net";
@@ -48,6 +50,7 @@ export default {
     if (/(^|\.)cuttpress\.net$/.test(url.hostname)) {
       return Response.redirect("https://cutpress.net" + url.pathname + url.search, 301);
     }
+    if (url.pathname === "/shop" || url.pathname.startsWith("/shop/")) return recordShop.fetch(request, env);
     // 古い「.html 付き」のURLは、.html なしのURLへ恒久的に転送する（検索エンジン向け）
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname.endsWith(".html")) {
       let p = url.pathname.slice(0, -5);

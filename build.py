@@ -1143,7 +1143,7 @@ def seo_files():
     """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る。
     Cloudflare は /xxx.html を /xxx へ転送するので、URL は .html なしにそろえる（Google の「リダイレクトあり」「正規ページ違い」対策）"""
     urls = []
-    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html"))
+    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html")) + list((DIST / "shop").glob("*.html"))
     for f in sorted(files):
         rel = f.relative_to(DIST).as_posix()
         html = f.read_text(encoding="utf-8")
@@ -1427,6 +1427,12 @@ def build():
         for i, d in enumerate(sh):
             (DIST / "shaders" / f'{d["no"]:03d}.html').write_text(
                 shader_page(d, sh[i + 1] if i + 1 < len(sh) else None, sh[i - 1] if i > 0 else None), encoding="utf-8")
+
+    # 音楽ショップ（/shop/）。公開するのは試聴MP3と曲目だけ
+    sd = ROOT / "cutpress-shop"
+    shutil.copytree(sd / "static" / "shop", DIST / "shop")
+    meta, body = front_matter((sd / "page.html").read_text(encoding="utf-8"))
+    (DIST / "shop" / "index.html").write_text(page(meta["title"], meta["description"], body, prefix="../"), encoding="utf-8")
 
     substack_feed()
     seo_files()

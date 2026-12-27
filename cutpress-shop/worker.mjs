@@ -1,0 +1,74 @@
+const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
+const reply=(code,value={})=>Response.json(value,{status:code,headers})
+const random=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
+async function stripe(env,path,body){
+ const res=await fetch('https://api.stripe.com/v1/checkout/sessions'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.STRIPE_SECRET_KEY},body,signal:AbortSignal.timeout(15000)})
+ if(!res.ok){const e=await res.json().catch(()=>({}));throw Error('Stripe '+res.status+' '+(e.error?.code||e.error?.type||''))}
+ return res.json()
+}
+async function handle(req,env){
+ const u=new URL(req.url),p=u.pathname,store=env.VAULT
+ if(p==='/shop')return Response.redirect(u.origin+'/shop/'+u.search,308)
+ if(!p.startsWith('/shop/'))return reply(404)
+ const endpoint=p.slice(6)
+ const ready=Boolean(env.SALES==='on'&&store&&env.STRIPE_SECRET_KEY&&u.origin===env.ORIGIN&&u.protocol==='https:')
+ if(endpoint==='status')return reply(200,{active:ready})
+ if(endpoint==='checkout'){
+  if(!ready)return reply(503)
+  if(req.method!=='POST'||req.headers.get('origin')!==env.ORIGIN||req.headers.get('content-type')!=='application/json')return reply(403)
+  const len=Number(req.headers.get('content-length'))
+  if(!len||len>4096)return reply(413)
+  const ids=await req.json().catch(()=>null)
+  if(!Array.isArray(ids)||!ids.length||ids.length>60||new Set(ids).size!==ids.length)return reply(400)
+  const catalog=await (await env.ASSETS.fetch(u.origin+'/shop/catalog.json')).json()
+  const tracks=new Map(catalog.flatMap(r=>r.tracks.map(t=>[t.id,t.title])))
+  if(ids.some(id=>!tracks.has(id)))return reply(400)
+  const full=await store.list({prefix:'masters/',limit:1000})
+  const files=new Set(full.objects.filter(x=>x.size>0).map(x=>x.key))
+  if(ids.some(id=>!files.has('masters/'+id+'.flac')))return reply(409)
+  const token=random(),body=new URLSearchParams({mode:'payment','payment_method_types[0]':'card',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
+  ids.forEach((id,i)=>{
+   const l='line_items['+i+']'
+   body.set(l+'[quantity]',1)
+   body.set(l+'[price_data][currency]','jpy')
+   body.set(l+'[price_data][unit_amount]',50)
+   body.set(l+'[price_data][product_data][name]','Shyko-ne / '+tracks.get(id))
+  })
+  const s=await stripe(env,'',body)
+  if(!s.id||!s.url)throw Error()
+  await store.put('orders/'+token,JSON.stringify({session:s.id,items:ids,expires:Date.now()+72*3600000}))
+  return reply(200,{url:s.url})
+ }
+ if(endpoint==='download'||endpoint==='order'){
+  const token=req.headers.get('Authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1]
+  if(!store||!token||!env.STRIPE_SECRET_KEY||req.method!=='GET')return reply(403)
+  const order=await store.get('orders/'+token)
+  if(!order)return reply(403)
+  const {session,items,expires}=await order.json(),id=u.searchParams.get('id')
+  if(Date.now()>=expires||endpoint==='download'&&!items.includes(id))return reply(403)
+  const s=await stripe(env,'/'+encodeURIComponent(session)+'?expand[]=payment_intent.latest_charge')
+  const c=s.payment_intent?.latest_charge
+  if(s.id!==session||s.status!=='complete'||s.payment_status!=='paid'||s.currency!=='jpy'||s.amount_total!==50*items.length||s.metadata?.store!=='cutpress60'||!c?.paid||c.amount_refunded!==0||c.disputed)return reply(403)
+  if(endpoint==='order')return reply(200,{items,expires})
+  const obj=await store.get('masters/'+id+'.flac')
+  if(!obj)return reply(404)
+  return new Response(obj.body,{headers:{...headers,'Content-Type':'audio/flac','Content-Disposition':'attachment; filename="'+id+'.flac"'}})
+ }
+ if(!/^(|catalog\.json|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
+ return audio(req,env,u)
+}
+// iPhone の再生とシークには部分読み込み（Range）が要るが、静的ファイルの配信は対応していないのでここで切り出す
+async function audio(req,env,u){
+ if(req.method!=='GET'&&req.method!=='HEAD')return reply(405)
+ const res=await env.ASSETS.fetch(new Request(u.origin+u.pathname))
+ if(!res.ok)return reply(404)
+ const h={'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}
+ const m=req.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
+ if(!m||!m[1]&&!m[2])return new Response(req.method==='HEAD'?null:res.body,{headers:h})
+ const data=await res.arrayBuffer(),size=data.byteLength
+ const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),end=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1
+ if(start>=size||start>end)return new Response(null,{status:416,headers:{...h,'Content-Range':'bytes */'+size}})
+ return new Response(req.method==='HEAD'?null:data.slice(start,end+1),{status:206,headers:{...h,'Content-Range':'bytes '+start+'-'+end+'/'+size}})
+}
+export default {async fetch(req,env){try{return await handle(req,env)}catch(e){console.error('shop:',e?.message);return reply(502)}}}

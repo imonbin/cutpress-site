@@ -1,0 +1,481 @@
+[
+  {
+    "id": "switchyard",
+    "title": "Switchyard",
+    "artist": "Shyko-ne",
+    "track_count": 20,
+    "genre": "Electro",
+    "preview_path": "audio/Shyko-ne_Switchyard_Preview.mp3",
+    "preview_seconds": 240.039,
+    "description": "乾いたビートと短く切った低音が交差する20曲のエレクトロ。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 1000,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/switchyard-preview",
+    "sha256": "17ecae6c8b953d5b0cf96537da5a62e28b0f550a6e8bc9493f790f623f94a287",
+    "tracks": [
+      {
+        "id": "switchyard-01",
+        "title": "Slip Ring",
+        "seconds": 233,
+        "price": 50
+      },
+      {
+        "id": "switchyard-02",
+        "title": "Polyphase",
+        "seconds": 238,
+        "price": 50
+      },
+      {
+        "id": "switchyard-03",
+        "title": "Brake Light",
+        "seconds": 223,
+        "price": 50
+      },
+      {
+        "id": "switchyard-04",
+        "title": "Inverse Square",
+        "seconds": 243,
+        "price": 50
+      },
+      {
+        "id": "switchyard-05",
+        "title": "Phantom Rail",
+        "seconds": 248,
+        "price": 50
+      },
+      {
+        "id": "switchyard-06",
+        "title": "Shunt",
+        "seconds": 219,
+        "price": 50
+      },
+      {
+        "id": "switchyard-07",
+        "title": "Floating Point",
+        "seconds": 257,
+        "price": 50
+      },
+      {
+        "id": "switchyard-08",
+        "title": "Chrome Index",
+        "seconds": 254,
+        "price": 50
+      },
+      {
+        "id": "switchyard-09",
+        "title": "Cut Voltage",
+        "seconds": 213,
+        "price": 50
+      },
+      {
+        "id": "switchyard-10",
+        "title": "Local Echo",
+        "seconds": 244,
+        "price": 50
+      },
+      {
+        "id": "switchyard-11",
+        "title": "Grid Error",
+        "seconds": 249,
+        "price": 50
+      },
+      {
+        "id": "switchyard-12",
+        "title": "Palm Reader",
+        "seconds": 230,
+        "price": 50
+      },
+      {
+        "id": "switchyard-13",
+        "title": "Half Life",
+        "seconds": 244,
+        "price": 50
+      },
+      {
+        "id": "switchyard-14",
+        "title": "Relay Race",
+        "seconds": 250,
+        "price": 50
+      },
+      {
+        "id": "switchyard-15",
+        "title": "Sea Return",
+        "seconds": 236,
+        "price": 50
+      },
+      {
+        "id": "switchyard-16",
+        "title": "Bit Garden",
+        "seconds": 228,
+        "price": 50
+      },
+      {
+        "id": "switchyard-17",
+        "title": "Submerged",
+        "seconds": 240,
+        "price": 50
+      },
+      {
+        "id": "switchyard-18",
+        "title": "Asymmetric",
+        "seconds": 245,
+        "price": 50
+      },
+      {
+        "id": "switchyard-19",
+        "title": "Motor Memory",
+        "seconds": 245,
+        "price": 50
+      },
+      {
+        "id": "switchyard-20",
+        "title": "Light Leak",
+        "seconds": 224,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "cold-work",
+    "title": "Cold Work",
+    "artist": "Shyko-ne",
+    "track_count": 5,
+    "genre": "IDM / Techno",
+    "preview_path": "audio/Shyko-ne_Cold_Work_Preview.mp3",
+    "preview_seconds": 150.047,
+    "description": "金属の冷間加工をテーマに、圧力と反復を音で描く5曲。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 250,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/cold-work-preview",
+    "sha256": "5dd24c98de29ad76c8c8675a70c9fc358be0a850b7e7cb515c24c8620f374f2b",
+    "tracks": [
+      {
+        "id": "cold-work-01",
+        "title": "Cold Work",
+        "seconds": 306,
+        "price": 50
+      },
+      {
+        "id": "cold-work-02",
+        "title": "Contact Print",
+        "seconds": 255,
+        "price": 50
+      },
+      {
+        "id": "cold-work-03",
+        "title": "Odd Meter",
+        "seconds": 252,
+        "price": 50
+      },
+      {
+        "id": "cold-work-04",
+        "title": "Pressure Door",
+        "seconds": 279,
+        "price": 50
+      },
+      {
+        "id": "cold-work-05",
+        "title": "Sea Glass",
+        "seconds": 286,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "safetensors-diffusion",
+    "title": "safetensors diffusion",
+    "artist": "Shyko-ne",
+    "track_count": 6,
+    "genre": "Electronica",
+    "preview_path": "audio/safetensors_diffusion_preview.mp3",
+    "preview_seconds": 108.042,
+    "description": "拡散モデルを題材に、ノイズから輪郭が現れる過程を描く。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 300,
+    "sale_ready": false,
+    "soundcloud_url": null,
+    "sha256": "9dff0968c5f902219d795e2b45141e7c32826ca8786ade088c3f7069163280f5",
+    "tracks": [
+      {
+        "id": "safetensors-diffusion-01",
+        "title": "White Seed",
+        "seconds": 196,
+        "price": 50
+      },
+      {
+        "id": "safetensors-diffusion-02",
+        "title": "Soft Clamp",
+        "seconds": 219,
+        "price": 50
+      },
+      {
+        "id": "safetensors-diffusion-03",
+        "title": "Hidden State",
+        "seconds": 233,
+        "price": 50
+      },
+      {
+        "id": "safetensors-diffusion-04",
+        "title": "Residual Blue",
+        "seconds": 215,
+        "price": 50
+      },
+      {
+        "id": "safetensors-diffusion-05",
+        "title": "Denoise",
+        "seconds": 255,
+        "price": 50
+      },
+      {
+        "id": "safetensors-diffusion-06",
+        "title": "Last Pixel",
+        "seconds": 220,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "lora-desgin",
+    "title": "lora desgin",
+    "artist": "Shyko-ne",
+    "track_count": 10,
+    "genre": "Electronic",
+    "preview_path": "audio/lora_desgin_preview.mp3",
+    "preview_seconds": 150.047,
+    "description": "LoRAとデザインをテーマにした10曲の電子音楽。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 500,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/lora-desgin-preview",
+    "sha256": "d76fffdbc34904ce52285bd0d6648f20c9fdc1ea8c6768432daf6a04a94e065e",
+    "tracks": [
+      {
+        "id": "lora-desgin-01",
+        "title": "Carbon Copy",
+        "seconds": 207,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-02",
+        "title": "Snap Fit",
+        "seconds": 229,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-03",
+        "title": "Seven Pins",
+        "seconds": 198,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-04",
+        "title": "Offset Press",
+        "seconds": 199,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-05",
+        "title": "Ink Bleed",
+        "seconds": 223,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-06",
+        "title": "Velvet Hinge",
+        "seconds": 196,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-07",
+        "title": "Negative Space",
+        "seconds": 229,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-08",
+        "title": "Colour Index",
+        "seconds": 248,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-09",
+        "title": "Needle Run",
+        "seconds": 229,
+        "price": 50
+      },
+      {
+        "id": "lora-desgin-10",
+        "title": "Ghost Pattern",
+        "seconds": 206,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "amen-dream",
+    "title": "amen dream",
+    "artist": "Shyko-ne",
+    "track_count": 15,
+    "genre": "Drum & Bass",
+    "preview_path": "audio/amen_dream_preview.mp3",
+    "preview_seconds": 225.045,
+    "description": "細かく刻むブレイクビーツを中心にした15曲。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 750,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/amen-dream-preview",
+    "sha256": "f49f8221106eb164a168dd0f46bb5324f6f9e4f810f603eca172093be303bc1c",
+    "tracks": [
+      {
+        "id": "amen-dream-01",
+        "title": "Wake Channel",
+        "seconds": 211,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-02",
+        "title": "Carbon Jungle",
+        "seconds": 213,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-03",
+        "title": "Soft Focus",
+        "seconds": 229,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-04",
+        "title": "Underpass",
+        "seconds": 199,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-05",
+        "title": "Paper Kites",
+        "seconds": 192,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-06",
+        "title": "Cut Signal",
+        "seconds": 218,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-07",
+        "title": "Low Tide",
+        "seconds": 208,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-08",
+        "title": "Latchkey",
+        "seconds": 212,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-09",
+        "title": "Mirror Rain",
+        "seconds": 227,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-10",
+        "title": "Rush Print",
+        "seconds": 194,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-11",
+        "title": "Dust Garden",
+        "seconds": 201,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-12",
+        "title": "Day Shift",
+        "seconds": 219,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-13",
+        "title": "No Address",
+        "seconds": 215,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-14",
+        "title": "After The Sirens",
+        "seconds": 233,
+        "price": 50
+      },
+      {
+        "id": "amen-dream-15",
+        "title": "Sleep Return",
+        "seconds": 219,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "catchy-tech-house",
+    "title": "Catchy Tech House Sessions",
+    "artist": "Shyko-ne",
+    "track_count": 3,
+    "genre": "Tech House",
+    "preview_path": "audio/Catchy_Tech_House_Sessions_Preview.mp3",
+    "preview_seconds": 72.046,
+    "description": "Pocket Dial / Check One / Daylight Rebate。軽快なグルーヴを3曲に凝縮。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 150,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/catchy-tech-house-sessions-preview",
+    "sha256": "f172947079505a44a436d7085d8c8cf505285cd297317a6762dfdecffdb9fd9a",
+    "tracks": [
+      {
+        "id": "catchy-tech-house-01",
+        "title": "Pocket Dial",
+        "seconds": 270,
+        "price": 50
+      },
+      {
+        "id": "catchy-tech-house-02",
+        "title": "Check One",
+        "seconds": 251,
+        "price": 50
+      },
+      {
+        "id": "catchy-tech-house-03",
+        "title": "Daylight Rebate",
+        "seconds": 292,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "carousel-after-hours",
+    "title": "Carousel After Hours",
+    "artist": "Shyko-ne",
+    "track_count": 1,
+    "genre": "Tech House",
+    "preview_path": "audio/Carousel_After_Hours_Preview.mp3",
+    "preview_seconds": 48.039,
+    "description": "閉園後の遊園地をテーマにした124 BPMのテックハウス。",
+    "price_per_track_jpy": 50,
+    "album_total_jpy": 50,
+    "sale_ready": false,
+    "soundcloud_url": "https://soundcloud.com/shyko-ne/carousel-after-hours-preview",
+    "sha256": "90875a1b89fdfeff7a9556d99af3ba89d04c88e371c9878d6032158882ffe5cc",
+    "tracks": [
+      {
+        "id": "carousel-after-hours-01",
+        "title": "Carousel After Hours",
+        "seconds": 248,
+        "price": 50
+      }
+    ]
+  }
+]
