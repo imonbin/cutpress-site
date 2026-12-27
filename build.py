@@ -1143,7 +1143,7 @@ def seo_files():
     """各ページに正式なURL（canonical）を入れ、sitemap.xml と robots.txt を作る。
     Cloudflare は /xxx.html を /xxx へ転送するので、URL は .html なしにそろえる（Google の「リダイレクトあり」「正規ページ違い」対策）"""
     urls = []
-    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html")) + list((DIST / "shop").glob("*.html"))
+    files = list(DIST.glob("*.html")) + list((DIST / "journal").glob("*.html")) + list((DIST / "shaders").glob("*.html")) + list((DIST / "shop").rglob("*.html"))
     for f in sorted(files):
         rel = f.relative_to(DIST).as_posix()
         html = f.read_text(encoding="utf-8")
@@ -1309,6 +1309,33 @@ def ticker_html(days=7, limit=24):
             f'<div class="tk-view"><div class="tk-track" style="--tk-dur:{secs}s"><div class="tk-row">{row}</div>'
             f'<div class="tk-row" aria-hidden="true">{row.replace("<a ", "<a tabindex=\"-1\" ")}</div></div></div></section>')
 
+SHOP_HREFLANG = f'<link rel="alternate" hreflang="ja" href="{SITE}/shop/"><link rel="alternate" hreflang="en" href="{SITE}/shop/en/">\n'
+
+
+def shop_english(h):
+    """音楽ショップの英語版。日本語版のHTMLから、見出し・案内・メニューだけを差し替える"""
+    en = (ROOT / "cutpress-shop" / "en.html").read_text(encoding="utf-8")
+    part = dict(re.findall(r"<!--(\w+)-->\n(.*?)\n(?=<!--|\Z)", en, re.S))
+    for pat, new in [
+        (r'<html lang="ja">', '<html lang="en">'),
+        (r"<title>.*?</title>", f"<title>{part['title']}</title>"),
+        (r'(<meta (?:name="description"|property="og:description") content=")[^"]*', r"\g<1>" + part["description"]),
+        (r'(<meta property="og:title" content=")[^"]*', r"\g<1>" + part["title"]),
+        (r'(<link rel="canonical" href="[^"]*/shop/)"', r'\g<1>en/"'),
+        (r'(<meta property="og:url" content="[^"]*/shop/)"', r'\g<1>en/"'),
+        (r'(?s)<nav class="nav".*?</nav>', part["nav"]),
+        (r'(?s)<p class="lead">.*?</p><p class="rs-lang">.*?</p>', part["lead"]),
+        (r"<noscript>.*?</noscript>", "<noscript><p>JavaScript is required to listen.</p></noscript>"),
+        (r'(?s)<p class="note">.*?</p>', part["note"]),
+        (r"販売準備中</button>", "Coming soon</button>"),
+        (r'(?s)<footer class="site-footer">.*?</footer>', part["footer"]),
+    ]:
+        h, n = re.subn(pat, new, h)
+        if not n and "canonical" not in pat and "og:url" not in pat:
+            raise SystemExit(f"音楽ショップ英語版：差し替え先が見つかりません {pat}")
+    return h.replace('="../', '="../../')
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -1434,7 +1461,10 @@ def build():
     meta, body = front_matter((sd / "page.html").read_text(encoding="utf-8"))
     h = page(meta["title"], meta["description"], body, prefix="../")
     h = h.replace(f"{SITE}/assets/brand/og.jpg", f"{SITE}/shop/art/ritual-protocol.jpg")
+    h = h.replace("</head>", SHOP_HREFLANG + "</head>")
     (DIST / "shop" / "index.html").write_text(h, encoding="utf-8")
+    (DIST / "shop" / "en").mkdir(exist_ok=True)
+    (DIST / "shop" / "en" / "index.html").write_text(shop_english(h), encoding="utf-8")
 
     substack_feed()
     seo_files()

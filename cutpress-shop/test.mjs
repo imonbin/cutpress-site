@@ -90,6 +90,11 @@ for(const h of [{'sec-fetch-dest':'document','sec-fetch-site':'none'},{'sec-fetc
 assert.equal((await play('listen/a-01',{})).status,200)
 for(const p of ['listen/zz','listen/a-01.mp3','listen/../mp3/a-01'])assert.equal((await play(p,ok)).status,404)
 env.VAULT=v
+// 英語版：支払い画面と戻り先が英語になる
+{const keep=globalThis.fetch;let b;globalThis.fetch=async(u,o)=>{b=o.body;return keep(u,o)}
+const r=await app.fetch(new Request(origin+'/shop/checkout?lang=en',{method:'POST',headers:{origin,'content-type':'application/json','content-length':'20'},body:JSON.stringify([ids[0]])}),env)
+assert.equal(r.status,200);assert.equal(b.get('locale'),'en');assert.ok(b.get('success_url').startsWith(origin+'/shop/en/#order='));assert.equal(b.get('cancel_url'),origin+'/shop/en/')
+globalThis.fetch=keep}
 // 以前からの60曲も受け取れる
 const last=ids.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
 console.log('PASS 8 previews, 80 items, checkout and access controls (mock)')
