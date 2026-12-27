@@ -1432,7 +1432,9 @@ def build():
     sd = ROOT / "cutpress-shop"
     shutil.copytree(sd / "static" / "shop", DIST / "shop")
     meta, body = front_matter((sd / "page.html").read_text(encoding="utf-8"))
-    (DIST / "shop" / "index.html").write_text(page(meta["title"], meta["description"], body, prefix="../"), encoding="utf-8")
+    h = page(meta["title"], meta["description"], body, prefix="../")
+    h = h.replace(f"{SITE}/assets/brand/og.jpg", f"{SITE}/shop/art/ritual-protocol.jpg")
+    (DIST / "shop" / "index.html").write_text(h, encoding="utf-8")
 
     substack_feed()
     seo_files()

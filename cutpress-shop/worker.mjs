@@ -1,5 +1,10 @@
 // R2 の中で販売用の曲を置いている場所（アップロードしたときのフォルダのまま）
-const MASTERS='cutpress-private-audio/masters/'
+const RITUAL='05_Ritual_Protocol_20_FLAC/',MASTERS='cutpress-private-audio/masters/',MP3='mp3/'
+const FORMATS={
+ flac:{dir:id=>id.startsWith('ritual-protocol-')?RITUAL:MASTERS,type:'audio/flac'},
+ mp3:{dir:()=>MP3,type:'audio/mpeg'}
+}
+const fileKey=(id,f)=>FORMATS[f].dir(id)+id+'.'+f
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
 const reply=(code,value={})=>Response.json(value,{status:code,headers})
 const random=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
@@ -21,13 +26,14 @@ async function handle(req,env){
   const len=Number(req.headers.get('content-length'))
   if(!len||len>4096)return reply(413)
   const ids=await req.json().catch(()=>null)
-  if(!Array.isArray(ids)||!ids.length||ids.length>60||new Set(ids).size!==ids.length)return reply(400)
+  if(!Array.isArray(ids)||!ids.length||ids.length>80||new Set(ids).size!==ids.length)return reply(400)
   const catalog=await (await env.ASSETS.fetch(u.origin+'/shop/catalog.json')).json()
   const tracks=new Map(catalog.flatMap(r=>r.tracks.map(t=>[t.id,t.title])))
   if(ids.some(id=>!tracks.has(id)))return reply(400)
-  const full=await store.list({prefix:MASTERS,limit:1000})
-  const files=new Set(full.objects.filter(x=>x.size>0).map(x=>x.key))
-  if(ids.some(id=>!files.has(MASTERS+id+'.flac')))return reply(409)
+  // FLAC と MP3 の両方がそろっている曲だけ売る
+  const lists=await Promise.all([RITUAL,MASTERS,MP3].map(prefix=>store.list({prefix,limit:1000})))
+  const files=new Set(lists.flatMap(l=>l.objects).filter(x=>x.size>0).map(x=>x.key))
+  if(ids.some(id=>Object.keys(FORMATS).some(f=>!files.has(fileKey(id,f)))))return reply(409)
   const token=random(),body=new URLSearchParams({mode:'payment','payment_method_types[0]':'card',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
   ids.forEach((id,i)=>{
    const l='line_items['+i+']'
@@ -46,17 +52,17 @@ async function handle(req,env){
   if(!store||!token||!env.STRIPE_SECRET_KEY||req.method!=='GET')return reply(403)
   const order=await store.get('orders/'+token)
   if(!order)return reply(403)
-  const {session,items,expires}=await order.json(),id=u.searchParams.get('id')
-  if(Date.now()>=expires||endpoint==='download'&&!items.includes(id))return reply(403)
+  const {session,items,expires}=await order.json(),id=u.searchParams.get('id'),format=u.searchParams.get('format')||'flac'
+  if(Date.now()>=expires||endpoint==='download'&&(!items.includes(id)||!Object.hasOwn(FORMATS,format)))return reply(403)
   const s=await stripe(env,'/'+encodeURIComponent(session)+'?expand[]=payment_intent.latest_charge')
   const c=s.payment_intent?.latest_charge
   if(s.id!==session||s.status!=='complete'||s.payment_status!=='paid'||s.currency!=='jpy'||s.amount_total!==50*items.length||s.metadata?.store!=='cutpress60'||!c?.paid||c.amount_refunded!==0||c.disputed)return reply(403)
   if(endpoint==='order')return reply(200,{items,expires})
-  const obj=await store.get(MASTERS+id+'.flac')
+  const obj=await store.get(fileKey(id,format))
   if(!obj)return reply(404)
-  return new Response(obj.body,{headers:{...headers,'Content-Type':'audio/flac','Content-Disposition':'attachment; filename="'+id+'.flac"'}})
+  return new Response(obj.body,{headers:{...headers,'Content-Type':FORMATS[format].type,'Content-Disposition':'attachment; filename="'+id+'.'+format+'"'}})
  }
- if(!/^(|catalog\.json|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(!/^(|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
  if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
  return audio(req,env,u)
 }
