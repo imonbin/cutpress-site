@@ -10,8 +10,10 @@ const fileKey=(id,f)=>FORMATS[f].dir(id)+id+'.'+f
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
 const reply=(code,value={})=>Response.json(value,{status:code,headers})
 const random=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
+// Stripe の仕様変更で急に動かなくならないよう、確認済みの版に固定する
+const STRIPE_VERSION='2026-09-30.endive'
 async function stripe(env,path,body){
- const res=await fetch('https://api.stripe.com/v1/checkout/sessions'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.STRIPE_SECRET_KEY},body,signal:AbortSignal.timeout(15000)})
+ const res=await fetch('https://api.stripe.com/v1/checkout/sessions'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.STRIPE_SECRET_KEY,'Stripe-Version':STRIPE_VERSION},body,signal:AbortSignal.timeout(15000)})
  if(!res.ok){const e=await res.json().catch(()=>({}));throw Error('Stripe '+res.status+' '+(e.error?.code||e.error?.type||''))}
  return res.json()
 }
@@ -38,7 +40,7 @@ async function handle(req,env){
   const lists=await Promise.all([RITUAL,MASTERS,MP3].map(prefix=>store.list({prefix,limit:1000})))
   const files=new Set(lists.flatMap(l=>l.objects).filter(x=>x.size>0).map(x=>x.key))
   if(ids.some(id=>Object.keys(FORMATS).some(f=>!files.has(fileKey(id,f)))))return reply(409)
-  const token=random(),body=new URLSearchParams({mode:'payment','payment_method_types[0]':'card',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
+  const token=random(),body=new URLSearchParams({mode:'payment','allowed_payment_method_types[0]':'card','adaptive_pricing[enabled]':'false',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
   ids.forEach((id,i)=>{
    const l='line_items['+i+']'
    body.set(l+'[quantity]',1)
