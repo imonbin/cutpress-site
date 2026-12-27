@@ -10,7 +10,9 @@ description: Shyko-ne の音楽ショップ。テクノ、エレクトロ、IDM�
 .rs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;font-size:14px}
 .rs audio{display:block;width:100%;margin:16px 0}.rs summary{padding:14px 0;font-weight:700;cursor:pointer}
 .rs-track{border-top:1px solid #D9D5CA;padding-bottom:12px}.rs label{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;cursor:pointer}.rs .rs-story{margin:0 0 0 39px;font-size:14px;line-height:1.8;color:#55524B}.rs label span{flex:1;min-width:0;overflow-wrap:anywhere}.rs time,.rs label b{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums}
-.rs input{width:20px;height:20px;accent-color:#B4472A}
+.rs input{width:20px;height:20px;accent-color:#B4472A}.rs-row{display:flex;align-items:center;gap:12px}.rs-row label{flex:1;min-width:0}
+.rs-play{flex:none;width:44px;height:44px;padding:0;border:1px solid #171819;border-radius:50%;background:none;color:#171819;cursor:pointer;display:grid;place-items:center}.rs-play svg{width:16px;height:16px;fill:currentColor}.rs-play[aria-pressed=true]{background:#171819;color:#F5F3ED}
+.rs-seek{display:flex;align-items:center;gap:12px;margin:0 0 8px 39px;font-size:14px;font-variant-numeric:tabular-nums}.rs .rs-seek input{flex:1;min-width:0;width:auto;height:32px;margin:0}
 #rs-cart{position:fixed;z-index:20;left:0;right:0;bottom:0;background:#171819;color:#F5F3ED;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}#rs-cart .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}#rs-cart b{font-size:18px}#rs-note{flex:1 1 200px;font-size:13px}#rs-pay:disabled{background:#3A3B3D;color:#D9D5CA;cursor:default}
 @media(max-width:600px){#rs-note{order:3;flex-basis:100%}#rs-cart .btn{min-height:46px;padding:0 20px}}
 #rs-receipt{padding:24px 0;border-bottom:1px solid #D9D5CA}.rs-get{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #D9D5CA}.rs-get strong{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -26,12 +28,14 @@ const $ = s => document.querySelector(s), all = s => [...document.querySelectorA
 const el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props)
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 const yen = n => n.toLocaleString('ja-JP') + '円'
-let releases = [], active = false
+const icon = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 1.5v13l10-6.5z') + '"/></svg>'
+let releases = [], active = false, full = new Set()
 try {
   releases = await fetch('/shop/catalog.json').then(r => { if (!r.ok) throw Error(); return r.json() })
-  active = await fetch('/shop/status').then(r => r.json()).then(s => s.active).catch(() => false)
+  const get = p => fetch('/shop/' + p).then(r => { if (!r.ok) throw Error(); return r.json() })
+  ;[active, full] = await Promise.all([get('status').then(s => s.active).catch(() => false), get('listen').then(a => new Set(a)).catch(() => new Set())])
 } catch { $('#rs-list').textContent = '曲の一覧を読み込めませんでした。ページを開き直してください。' }
-const selected = () => all('#rs-list input:checked').map(e => e.value)
+const selected = () => all('#rs-list input[type=checkbox]:checked').map(e => e.value)
 function update() {
   const n = selected().length
   $('#rs-count').textContent = n + '曲　' + yen(50 * n)
@@ -39,25 +43,53 @@ function update() {
   pay.textContent = active ? '支払いへ進む' : '販売準備中'
   note.textContent = active ? '注文の作成から72時間ダウンロードできます' : 'いまは試聴と曲選びだけできます'
 }
+// 曲ごとのフル試聴。プレーヤーは1つだけで、押した曲の下に再生位置を出す
+const player = new Audio(), seek = el('div', '', { className: 'rs-seek' }), pos = el('input', '', { type: 'range', min: 0, step: 1, value: 0 }), now = el('span', '0:00')
+player.preload = 'none'; pos.setAttribute('aria-label', '再生位置'); seek.append(pos, now)
+let current = null, dragging = false
+const mark = () => { if (!current) return; const on = !player.paused; current.btn.innerHTML = icon(on); current.btn.setAttribute('aria-pressed', on); current.btn.setAttribute('aria-label', current.t.title + (on ? ' を止める' : ' をフルで試聴')) }
+function listen(t, r, btn, box) {
+  if (current?.btn === btn) return player.paused ? player.play().catch(fail) : player.pause()
+  player.pause(); mark()
+  current = { t, btn }; player.src = '/shop/listen/' + t.id; pos.max = t.seconds; pos.value = 0; now.textContent = '0:00'
+  box.firstChild.after(seek)
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: 'Shyko-ne', album: r.title, artwork: [{ src: '/shop/' + r.cover, sizes: '1000x1000', type: 'image/jpeg' }] })
+  player.play().catch(fail)
+}
+const fail = e => { if (e?.name !== 'AbortError') now.textContent = '再生できません' }
+player.onplay = () => { all('audio').forEach(x => x.pause()); mark() }
+player.onpause = player.onended = mark
+player.ontimeupdate = () => { if (!dragging) { pos.value = player.currentTime; now.textContent = clock(Math.floor(player.currentTime)) } }
+pos.oninput = () => { dragging = true; now.textContent = clock(Number(pos.value)) }
+pos.onchange = () => { dragging = false; player.currentTime = Number(pos.value) }
 for (const [i, r] of releases.entries()) {
   const a = el('article'), top = el('div', '', { className: 'rs-bar' }), mid = el('div', '', { className: 'rs-bar' })
   top.append(el('span', r.genre + '　' + r.track_count + '曲'))
   if (r.soundcloud_url) top.append(el('a', 'SoundCloud', { href: r.soundcloud_url, target: '_blank', rel: 'noopener' }))
   const audio = el('audio', '', { controls: true, preload: 'none', src: '/shop/' + r.preview_path })
   audio.setAttribute('aria-label', r.title + ' の試聴')
-  audio.onplay = () => all('audio').forEach(x => { if (x !== audio) x.pause() })
+  audio.setAttribute('controlslist', 'nodownload noplaybackrate'); audio.oncontextmenu = () => false
+  audio.onplay = () => { player.pause(); all('audio').forEach(x => { if (x !== audio) x.pause() }) }
   const pick = el('button', '全曲を選ぶ ' + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
-  mid.append(el('span', '試聴 ' + clock(Math.round(r.preview_seconds))), pick)
+  mid.append(el('span', 'ダイジェスト ' + clock(Math.round(r.preview_seconds))), pick)
   const d = el('details', '', { open: i === 0 })
   d.append(el('summary', '曲とストーリー'))
   for (const t of r.tracks) {
     const l = el('label'), box = el('div', '', { className: 'rs-track' })
     l.append(el('input', '', { type: 'checkbox', value: t.id }), el('span', t.title), el('time', clock(t.seconds)), el('b', yen(50)))
-    box.append(l)
+    const row = el('div', '', { className: 'rs-row' })
+    row.append(l)
+    if (full.has(t.id)) {
+      const b = el('button', '', { type: 'button', className: 'rs-play', innerHTML: icon(false) })
+      b.setAttribute('aria-label', t.title + ' をフルで試聴'); b.setAttribute('aria-pressed', false)
+      b.onclick = () => listen(t, r, b, box)
+      row.append(b)
+    }
+    box.append(row)
     if (t.story) box.append(el('p', t.story, { className: 'rs-story' }))
     d.append(box)
   }
-  pick.onclick = () => { const c = [...d.querySelectorAll('input')], on = !c.every(e => e.checked); c.forEach(e => e.checked = on); d.open = true; update() }
+  pick.onclick = () => { const c = [...d.querySelectorAll('input[type=checkbox]')], on = !c.every(e => e.checked); c.forEach(e => e.checked = on); d.open = true; update() }
   const cover = el('img', '', { className: 'rs-cover', src: '/shop/' + r.cover, alt: r.title + ' のジャケット', width: 1000, height: 1000, loading: i ? 'lazy' : 'eager' })
   a.append(cover, top, el('h2', r.title), el('p', r.description))
   if (r.credit) a.append(el('p', r.credit, { className: 'rs-credit' }))

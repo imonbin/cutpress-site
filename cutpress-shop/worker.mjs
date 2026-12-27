@@ -1,5 +1,7 @@
 // R2 の中で販売用の曲を置いている場所（アップロードしたときのフォルダのまま）
 const RITUAL='05_Ritual_Protocol_20_FLAC/',MASTERS='cutpress-private-audio/masters/',MP3='mp3/'
+// 1曲まるごとの試聴用（96kbps の軽いMP3）。販売用とは別のファイル
+const LISTEN='listen/'
 const FORMATS={
  flac:{dir:id=>id.startsWith('ritual-protocol-')?RITUAL:MASTERS,type:'audio/flac'},
  mp3:{dir:()=>MP3,type:'audio/mpeg'}
@@ -20,6 +22,8 @@ async function handle(req,env){
  const endpoint=p.slice(6)
  const ready=Boolean(env.SALES==='on'&&store&&env.STRIPE_SECRET_KEY&&u.origin===env.ORIGIN&&u.protocol==='https:')
  if(endpoint==='status')return reply(200,{active:ready})
+ if(endpoint==='listen')return listenable(store)
+ if(/^listen\/[a-z0-9-]+$/.test(endpoint))return listen(req,store,endpoint.slice(7))
  if(endpoint==='checkout'){
   if(!ready)return reply(503)
   if(req.method!=='POST'||req.headers.get('origin')!==env.ORIGIN||req.headers.get('content-type')!=='application/json')return reply(403)
@@ -64,14 +68,46 @@ async function handle(req,env){
  }
  if(!/^(|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
  if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
+ if(!playing(req))return reply(403)
  return audio(req,env,u)
+}
+// 試聴はページのプレーヤーからだけ。URLを直接開く、別サイトに埋め込む、保存する操作は断る（完全な防止ではない）
+const playing=req=>{
+ const dest=req.headers.get('sec-fetch-dest'),site=req.headers.get('sec-fetch-site')
+ if(site==='cross-site'||['document','iframe','frame','embed','object'].includes(dest))return false
+ return dest==='audio'||dest==='video'||req.headers.has('range')
+}
+// 試聴できる曲の番号。ファイルを listen/ に入れると自動で増える
+async function listenable(store){
+ const ids=[];let cursor
+ if(store)do{
+  const l=await store.list({prefix:LISTEN,limit:1000,cursor})
+  for(const x of l.objects)if(x.size>0&&x.key.endsWith('.mp3'))ids.push(x.key.slice(LISTEN.length,-4))
+  cursor=l.truncated?l.cursor:null
+ }while(cursor)
+ return Response.json(ids,{headers:{...headers,'Cache-Control':'public, max-age=60'}})
+}
+async function listen(req,store,id){
+ if(req.method!=='GET'&&req.method!=='HEAD')return reply(405)
+ if(!playing(req))return reply(403)
+ const key=LISTEN+id+'.mp3',info=await store?.head(key)
+ if(!info)return reply(404)
+ const size=info.size,h={...headers,'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Disposition':'inline','Cross-Origin-Resource-Policy':'same-origin'}
+ const m=req.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/),part=m&&(m[1]||m[2])
+ const start=!part?0:m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),end=part&&m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1
+ if(start>=size||start>end)return new Response(null,{status:416,headers:{...h,'Content-Range':'bytes */'+size}})
+ h['Content-Length']=String(end-start+1)
+ if(part)h['Content-Range']='bytes '+start+'-'+end+'/'+size
+ if(req.method==='HEAD')return new Response(null,{status:part?206:200,headers:h})
+ const obj=await store.get(key,{range:{offset:start,length:end-start+1}})
+ return obj?new Response(obj.body,{status:part?206:200,headers:h}):reply(404)
 }
 // iPhone の再生とシークには部分読み込み（Range）が要るが、静的ファイルの配信は対応していないのでここで切り出す
 async function audio(req,env,u){
  if(req.method!=='GET'&&req.method!=='HEAD')return reply(405)
  const res=await env.ASSETS.fetch(new Request(u.origin+u.pathname))
  if(!res.ok)return reply(404)
- const h={'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}
+ const h={'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
  const m=req.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
  if(!m||!m[1]&&!m[2])return new Response(req.method==='HEAD'?null:res.body,{headers:h})
  const data=await res.arrayBuffer(),size=data.byteLength

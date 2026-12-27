@@ -65,12 +65,23 @@ for(const p of ['masters/switchyard-01.flac','orders/'+token,'audio/../../master
 const before=env.ASSETS
 env.ASSETS={fetch:async()=>new Response('0123456789')}
 for(const [range,status,text,cr] of [[null,200,'0123456789',null],['bytes=0-1',206,'01','bytes 0-1/10'],['bytes=4-',206,'456789','bytes 4-9/10'],['bytes=-3',206,'789','bytes 7-9/10'],['bytes=8-99',206,'89','bytes 8-9/10'],['bytes=10-',416,'','bytes */10']]){
- const r=await app.fetch(new Request(origin+'/shop/audio/a.mp3',{headers:range?{range}:{}}),env)
+ const r=await app.fetch(new Request(origin+'/shop/audio/a.mp3',{headers:{'sec-fetch-dest':'audio','sec-fetch-site':'same-origin',...(range?{range}:{})}}),env)
  assert.equal(r.status,status,range);assert.equal(await r.text(),text);assert.equal(r.headers.get('content-range'),cr)
 }
 env.ASSETS={fetch:async()=>new Response('',{status:404})}
-await check('audio/x.mp3',404)
+await check('audio/x.mp3',403)
 env.ASSETS=before
+// 1曲まるごとの試聴：プレーヤーからだけ再生でき、直接開く・別サイト・保存は断る
+const v=env.VAULT,song=Buffer.from('0123456789')
+env.VAULT={...v,list:async o=>o.prefix==='listen/'?(o.cursor?{objects:[{key:'listen/b-02.mp3',size:10}]}:{objects:[{key:'listen/a-01.mp3',size:10},{key:'listen/',size:0}],truncated:true,cursor:'x'}):v.list(o),head:async k=>k==='listen/a-01.mp3'?{size:10}:null,get:async(k,o)=>o?.range?{body:song.subarray(o.range.offset,o.range.offset+o.range.length)}:v.get(k)}
+const play=(p,h)=>app.fetch(new Request(origin+'/shop/'+p,{headers:h}),env),ok={'sec-fetch-dest':'audio','sec-fetch-site':'same-origin'}
+assert.deepEqual(await (await play('listen')).json(),['a-01','b-02'])
+for(const [h,status,text] of [[ok,200,'0123456789'],[{...ok,range:'bytes=0-1'},206,'01'],[{...ok,range:'bytes=-3'},206,'789'],[{...ok,range:'bytes=8-99'},206,'89'],[{...ok,range:'bytes=10-'},416,''],[{range:'bytes=0-1'},206,'01']]){
+ const r=await play('listen/a-01',h);assert.equal(r.status,status);assert.equal(await r.text(),text)
+}
+for(const h of [{},{'sec-fetch-dest':'document','sec-fetch-site':'none'},{'sec-fetch-dest':'empty','sec-fetch-site':'same-origin'},{'sec-fetch-dest':'audio','sec-fetch-site':'cross-site'}])for(const p of ['listen/a-01','audio/a.mp3'])assert.equal((await play(p,h)).status,403)
+for(const p of ['listen/zz','listen/a-01.mp3','listen/../mp3/a-01'])assert.equal((await play(p,ok)).status,404)
+env.VAULT=v
 // 以前からの60曲も受け取れる
 const last=ids.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
 console.log('PASS 8 previews, 80 items, checkout and access controls (mock)')
