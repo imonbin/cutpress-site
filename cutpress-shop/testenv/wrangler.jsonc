@@ -7,7 +7,7 @@
   "preview_urls": false,
   "rules": [
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
-    { "type": "Data", "globs": ["**/*.mp3", "**/*.flac"], "fallthrough": true }
+    { "type": "Data", "globs": ["**/*.mp3", "**/*.bin"], "fallthrough": true }
   ],
   "r2_buckets": [{ "binding": "VAULT", "bucket_name": "cutpress-shop-test" }],
   "vars": { "SALES": "on", "ORIGIN": "https://cutpress-shop-test.shykone.workers.dev" },
