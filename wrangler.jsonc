@@ -27,5 +27,12 @@
   // 音楽ショップ（/shop）：SALES が "on" のときだけ購入できる。手順は cutpress-shop/README.md
   "vars": { "SALES": "on", "ORIGIN": "https://cutpress.net" },
   // ダッシュボードで登録した変数を、公開のたびに消さない
-  "keep_vars": true
+  "keep_vars": true,
+  // Pull Request のお試し版（wrangler preview）用の設定。
+  // メール送信の設定は、お試し版の側にも書いておく必要がある。
+  "previews": {
+    "send_email": [
+      { "name": "SEND_EMAIL" }
+    ]
+  }
 }
