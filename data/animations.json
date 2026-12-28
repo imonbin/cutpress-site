@@ -258,5 +258,15 @@
   "video": "anim-26.mp4",
   "poster": "anim-26.jpg",
   "poster_frame": 180
+ },
+ {
+  "no": 27,
+  "date": "2026-12-29",
+  "title": "ちがう映り込み",
+  "comp": "OddReflection",
+  "note": "黒い三角が水面の帯にそっと降りると、波紋が広がって下にさかさまの影が映ります。もう一度波が通ると、影はデザイン案042のオーカーの半円にすり替わります。",
+  "video": "anim-27.mp4",
+  "poster": "anim-27.jpg",
+  "poster_frame": 225
  }
 ]
