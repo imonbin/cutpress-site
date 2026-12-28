@@ -1,6 +1,17 @@
 {
  "youtube": [
   {
+   "id": "Gx4uOaaDVs8",
+   "title": "12月28日（月）東京の天気｜一日晴れ☀ 最高11℃ 朝は0℃の冷え込み #Shorts",
+   "date": "2026-12-27",
+   "url": "https://www.youtube.com/shorts/Gx4uOaaDVs8",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/Gx4uOaaDVs8/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-28"
+  },
+  {
    "id": "AmFOG8d4qa0",
    "title": "おせちが進化してる！今どきおせち3選 #Shorts",
    "date": "2026-12-27",
@@ -67,6 +78,17 @@
    "seen": "2026-12-28"
   },
   {
+   "id": "0AR39MU6HnM",
+   "title": "絵のクロワッサン、指でつまんだらサクッと音がした。🥐 #Shorts",
+   "date": "2026-12-27",
+   "url": "https://www.youtube.com/shorts/0AR39MU6HnM",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/0AR39MU6HnM/hqdefault.jpg",
+   "channel": "アナキンちゃんねる",
+   "handle": "anakinart",
+   "seen": "2026-12-28"
+  },
+  {
    "id": "U7JQS6saUBY",
    "title": "白を塗らずにガラスは描ける？ ほおずきと銀紙の透明水彩 #Shorts",
    "date": "2026-12-27",
@@ -117,17 +139,6 @@
    "url": "https://www.youtube.com/shorts/8pUkhflU4Vs",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/8pUkhflU4Vs/hqdefault.jpg",
-   "channel": "アナキンちゃんねる",
-   "handle": "anakinart",
-   "seen": "2026-12-28"
-  },
-  {
-   "id": "Ej6NvHudVho",
-   "title": "黒い丸を消そうとしたら、消しゴムのほうが消えた。#Shorts",
-   "date": "2026-12-27",
-   "url": "https://www.youtube.com/shorts/Ej6NvHudVho",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/Ej6NvHudVho/hqdefault.jpg",
    "channel": "アナキンちゃんねる",
    "handle": "anakinart",
    "seen": "2026-12-28"
@@ -318,17 +329,6 @@
    "channel": "ベット法検証ラボ",
    "handle": "ベット法検証ラボ",
    "seen": "2026-12-23"
-  },
-  {
-   "id": "Up2Ok2W_rgQ",
-   "title": "12月22日（火）東京の天気｜一日晴れ☀ 最高11℃ 朝は1℃の冷え込み #Shorts",
-   "date": "2026-12-21",
-   "url": "https://www.youtube.com/shorts/Up2Ok2W_rgQ",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/Up2Ok2W_rgQ/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-22"
   }
  ],
  "booth": [
@@ -453,7 +453,7 @@
    "seen": "2026-12-20"
   }
  ],
- "updated": "2026-12-28 01:42",
+ "updated": "2026-12-28 10:44",
  "kindle": [
   {
    "id": "B0HXD7HSVJ",
@@ -468,13 +468,6 @@
    "url": "https://www.amazon.co.jp/dp/B0HSS26T2H",
    "thumb": "https://m.media-amazon.com/images/I/71x0jRwTFdL._AC_UY218_.jpg",
    "seen": "2026-12-26"
-  },
-  {
-   "id": "B0HQ4BXTGY",
-   "title": "または",
-   "url": "https://www.amazon.co.jp/dp/B0HQ4BXTGY",
-   "thumb": "",
-   "seen": "2026-12-27"
   }
  ],
  "gumroad": [
