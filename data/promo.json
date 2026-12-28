@@ -84,22 +84,27 @@
    "date": "2026-12-28",
    "kind": "design",
    "no": 40
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "anim",
+   "no": 26
   }
  ],
  "today": {
-  "date": "2026-12-28",
-  "kind": "design",
-  "no": 40,
-  "title": "折りたたまれた帯",
-  "file": "promo-20261228.mp4",
+  "date": "2026-12-29",
+  "kind": "anim",
+  "no": 26,
+  "title": "重さで詰まる山形",
+  "file": "promo-20261229.mp4",
   "captions": {
-   "threads": "今日のTシャツ案「折りたたまれた帯」\n\n1本の太い帯がジグザグに折りたたまれ、折り目ごとに表の黒と裏のオレンジが入れかわって見えます。抜きのない黒い帯3本とオレンジの形2つを切…\n\nこのデザインで、カッティングシートのTシャツを作れます。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：SATELLITE SOUL（Strudel で作曲）\n※AIを使って制作しています",
-   "instagram": "今日のTシャツ案「折りたたまれた帯」\n\n1本の太い帯がジグザグに折りたたまれ、折り目ごとに表の黒と裏のオレンジが入れかわって見えます。抜きのない黒い帯3本とオレンジの形2つを切って、折り目をそろえて並べて貼るだけなので作りやすい案です。\n\nこのデザインで、カッティングシートのTシャツを作れます。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：SATELLITE SOUL（Strudel で作曲）\n※AIを使って制作しています\n\n#オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
-   "x": "今日のTシャツ案「折りたたまれた帯」\n1本の太い帯がジグザグに折りたたまれ、折り目ごとに表の黒と裏のオレンジが入れかわって見えます。抜…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
-   "tiktok": "今日のTシャツ案「折りたたまれた帯」　1本の太い帯がジグザグに折りたたまれ、折り目ごとに表の黒と裏のオレンジが入れかわって見えます。抜きのない黒い帯3本とオレンジの形2つを切…　サイトはプロフィールから #オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
+   "threads": "今日のアニメーション「重さで詰まる山形」\n\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズ…\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：STATIC ORACLE（Strudel で作曲）",
+   "instagram": "今日のアニメーション「重さで詰まる山形」\n\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズムが生まれます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：STATIC ORACLE（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「重さで詰まる山形」\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまく…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「重さで詰まる山形」　山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズ…　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": true,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261228.mp4"
+   "ai": false,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261229.mp4"
   },
   "posted": {}
  }
