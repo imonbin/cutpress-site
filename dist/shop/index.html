@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=20261228104443">
-<link rel="stylesheet" href="../assets/gallery.css?v=20261228104443">
+<link rel="stylesheet" href="../assets/site.css?v=20261228152405">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261228152405">
 <link rel="alternate" hreflang="ja" href="https://cutpress.net/shop/"><link rel="alternate" hreflang="en" href="https://cutpress.net/shop/en/">
 <link rel="canonical" href="https://cutpress.net/shop/">
 <meta property="og:url" content="https://cutpress.net/shop/">
@@ -46,7 +46,7 @@
 </header>
 <main>
 <style>
-.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(23,24,25,.92),rgba(23,24,25,.55) 60%,rgba(23,24,25,.15)),#171819 url(/shop/art/ritual-protocol.jpg) 50% 58%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}.rs-lang{margin:20px 0 0}.rs-lang a{display:inline-block;padding:10px 0;color:#F5F3ED}
+.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(7,8,10,.78),rgba(7,8,10,.35) 50%,rgba(7,8,10,.04)),#171819 var(--rs-hero-image,url(/shop/art/shop-hero-2026-12-28-1.webp)) 78% 50%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}.rs-lang{margin:20px 0 0}.rs-lang a{display:inline-block;padding:10px 0;color:#F5F3ED}
 #rs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:56px 40px;align-items:start}
 .rs article{min-width:0}.rs-cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#171819;margin:0 0 16px}.rs article h2{margin:8px 0;overflow-wrap:anywhere}
 .rs .rs-credit{font-size:14px;color:#55524B}
@@ -75,6 +75,32 @@ const EN = document.documentElement.lang === 'en', L = (ja, en) => EN ? en : ja
 const yen = n => L(n.toLocaleString('ja-JP') + '円', '¥' + n.toLocaleString('en-US'))
 const songs = n => L(n + '曲', n + (n === 1 ? ' track' : ' tracks'))
 const icon = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 1.5v13l10-6.5z') + '"/></svg>'
+// Independent visual rotation. Never block catalog loading or checkout.
+async function rotateShopHero() {
+  const hero = $('.rs-hero')
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const day = ['year','month','day'].map(type => parts.find(p => p.type === type).value).join('-')
+  const key = 'cutpress-shop-hero-v1'
+  let previous = null
+  try { previous = JSON.parse(sessionStorage.getItem(key) || 'null') } catch {}
+  const list = await fetch('/shop/banners.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => [])
+  if (!Array.isArray(list)) return
+  const images = [...new Set(list.filter(x => x && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date <= day && typeof x.image === 'string' && /^shop-hero-[a-z0-9-]+\.(jpg|webp|png)$/.test(x.image)).sort((a,b) => b.date.localeCompare(a.date)).map(x => x.image))].slice(0,30)
+  if (!images.length) return
+  const last = images.indexOf(previous?.image)
+  const start = previous?.day === day && last >= 0 ? (last + 1) % images.length : (last === 0 && images.length > 1 ? 1 : 0)
+  for (let i = 0; i < images.length; i++) {
+    const image = images[(start + i) % images.length]
+    const url = '/shop/art/' + image
+    const loaded = await new Promise(resolve => { const img = new Image(); img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = url })
+    if (!loaded) continue
+    hero.style.setProperty('--rs-hero-image', 'url("' + url + '")')
+    try { sessionStorage.setItem(key, JSON.stringify({ day, image })) } catch {}
+    return
+  }
+}
+rotateShopHero().catch(() => {})
+
 let releases = [], active = false, region = true, full = new Set()
 try {
   releases = await fetch('/shop/catalog.json').then(r => { if (!r.ok) throw Error(); return r.json() })
@@ -251,7 +277,7 @@ if (location.hash.startsWith('#order=') && /^[0-9a-f]{64}$/.test(token)) {
 </div>
 </div>
 </footer>
-<script src="../assets/site.js?v=20261228104443"></script>
-<script src="../assets/gallery.js?v=20261228104443"></script>
+<script src="../assets/site.js?v=20261228152405"></script>
+<script src="../assets/gallery.js?v=20261228152405"></script>
 </body>
 </html>
