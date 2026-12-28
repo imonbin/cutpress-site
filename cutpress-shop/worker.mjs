@@ -77,7 +77,12 @@ async function handle(req,env){
   if(!obj)return reply(404)
   return new Response(obj.body,{headers:{...headers,'Content-Type':FORMATS[format].type,'Content-Disposition':'attachment; filename="'+id+'.'+format+'"'}})
  }
- if(!/^(|en\/|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(!/^(|en\/|catalog\.json|banners\.json|art\/[a-z0-9-]+\.jpg|art\/shop-hero-[a-z0-9-]+\.(?:webp|png)|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(endpoint==='banners.json'){
+  const res=await env.ASSETS.fetch(req),h=new Headers(res.headers)
+  h.set('Cache-Control','no-store')
+  return new Response(res.body,{status:res.status,headers:h})
+ }
  if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
  return audio(req,env,u)
 }
