@@ -30,6 +30,11 @@ async function handle(req,env){
  const key=(env.STRIPE_TEST?/^(sk|rk)_test_/:/^(sk|rk)_live_/).test(env.STRIPE_SECRET_KEY||'')
  const ready=Boolean(env.SALES==='on'&&store&&key&&u.origin===env.ORIGIN&&u.protocol==='https:')
  const region=Boolean(req.cf?.country)&&!NO_SALE.has(req.cf.country)
+ if(endpoint==='free/bearing-load/bearing-load.png')return env.ASSETS.fetch(req)
+ if(['free/bearing-load/01_Blind_Torque.mp3','free/bearing-load/02_Shear_Pin.mp3','free/bearing-load/03_Below_Grade.mp3'].includes(endpoint)){
+  if(!playing(req))return reply(403)
+  return audio(req,env,u)
+ }
  if(endpoint==='status')return reply(200,{active:ready&&region,key,region})
  if(endpoint==='listen')return listenable(store)
  if(/^listen\/[a-z0-9-]+$/.test(endpoint))return listen(req,store,endpoint.slice(7))

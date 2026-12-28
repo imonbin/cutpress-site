@@ -1458,6 +1458,12 @@ def build():
     # 音楽ショップ（/shop/）。公開するのは試聴MP3と曲目だけ
     sd = ROOT / "cutpress-shop"
     shutil.copytree(sd / "static" / "shop", DIST / "shop")
+    # Reassemble the free shop track without transcoding.
+    parts = sorted((ROOT / "content" / "audio").glob("BEARING_LOAD_03.mp3.??"))
+    track = b"".join(part.read_bytes() for part in parts)
+    if hashlib.sha256(track).hexdigest() != "8495edcb5718e9026eab549d9cf857fd18eef63172e670cf8075a7d2282ef309":
+        raise ValueError("Incomplete audio: Below Grade")
+    (DIST / "shop/free/bearing-load/03_Below_Grade.mp3").write_bytes(track)
     meta, body = front_matter((sd / "page.html").read_text(encoding="utf-8"))
     h = page(meta["title"], meta["description"], body, prefix="../")
     h = h.replace(f"{SITE}/assets/brand/og.jpg", f"{SITE}/shop/art/ritual-protocol.jpg")
