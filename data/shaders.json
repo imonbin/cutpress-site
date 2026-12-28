@@ -214,5 +214,14 @@
   "file": "024.glsl",
   "thumb": "shader-024.jpg",
   "date": "2026-12-27"
+ },
+ {
+  "no": 25,
+  "title": "Slow Loom",
+  "kind": "織物",
+  "note": "生成りと墨の糸が綾に織られた布がゆるやかに波打ち、朱の緯糸の帯が静かに織り進む",
+  "file": "025.glsl",
+  "thumb": "shader-025.jpg",
+  "date": "2026-12-28"
  }
 ]
