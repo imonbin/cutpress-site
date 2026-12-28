@@ -25,14 +25,14 @@ globalThis.fetch=async(url,{body,headers})=>{
  }
  return Response.json(s)
 }
-const get=(p,data)=>{const body=JSON.stringify(data);return app.fetch(new Request(origin+'/shop/'+p,body?{method:'POST',headers:{origin,'content-type':'application/json','content-length':String(body.length)},body}:{headers:{authorization:'Bearer '+token}}),env)}
+const get=(p,data)=>{const body=JSON.stringify(data);return app.fetch(Object.assign(new Request(origin+'/shop/'+p,body?{method:'POST',headers:{origin,'content-type':'application/json','content-length':String(body.length)},body}:{headers:{authorization:'Bearer '+token}}),{cf:{country:'JP'}}),env)}
 const check=async(p,status,data)=>assert.equal((await get(p,data)).status,status,p)
 await check('checkout',503,ids)
 await check('private/test.flac',404)
 env.SALES='on'
 // 鍵の種類が違えば販売しない
-env.STRIPE_SECRET_KEY='sk_test_mock';await check('checkout',503,ids);assert.deepEqual(await (await get('status')).json(),{active:false,key:false})
-env.STRIPE_TEST=true;assert.deepEqual(await (await get('status')).json(),{active:true,key:true})
+env.STRIPE_SECRET_KEY='sk_test_mock';await check('checkout',503,ids);assert.deepEqual(await (await get('status')).json(),{active:false,key:false,region:true})
+env.STRIPE_TEST=true;assert.deepEqual(await (await get('status')).json(),{active:true,key:true,region:true})
 env.STRIPE_SECRET_KEY='sk_live_mock';await check('checkout',503,ids);delete env.STRIPE_TEST
 await check('checkout',400,['unknown'])
 await check('checkout',400,[ids[0],ids[0]])
@@ -90,6 +90,17 @@ for(const h of [{'sec-fetch-dest':'document','sec-fetch-site':'none'},{'sec-fetc
 assert.equal((await play('listen/a-01',{})).status,200)
 for(const p of ['listen/zz','listen/a-01.mp3','listen/../mp3/a-01'])assert.equal((await play(p,ok)).status,404)
 env.VAULT=v
+// 英語版：支払い画面と戻り先が英語になる
+{const keep=globalThis.fetch;let b;globalThis.fetch=async(u,o)=>{b=o.body;return keep(u,o)}
+const r=await app.fetch(Object.assign(new Request(origin+'/shop/checkout?lang=en',{method:'POST',headers:{origin,'content-type':'application/json','content-length':'20'},body:JSON.stringify([ids[0]])}),{cf:{country:'JP'}}),env)
+assert.equal(r.status,200);assert.equal(b.get('locale'),'en');assert.ok(b.get('success_url').startsWith(origin+'/shop/en/#order='));assert.equal(b.get('cancel_url'),origin+'/shop/en/')
+globalThis.fetch=keep}
+// 国：EUとイギリス、国の分からない接続からは購入できない。購入済みの受け取りは国で止めない
+for(const [country,active,code] of [['JP',true,200],['US',true,200],['KR',true,200],['CH',true,200],['DE',false,451],['FR',false,451],['GR',false,451],['GB',false,451],['T1',false,451],[undefined,false,451]]){
+ const at=(p,o)=>app.fetch(Object.assign(new Request(origin+'/shop/'+p,o),{cf:{country}}),env)
+ assert.deepEqual(await (await at('status')).json(),{active,key:true,region:active})
+ assert.equal((await at('checkout',{method:'POST',headers:{origin,'content-type':'application/json','content-length':'20'},body:JSON.stringify([ids[0]])})).status,code)
+}
 // 以前からの60曲も受け取れる
 const last=ids.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
 console.log('PASS 8 previews, 80 items, checkout and access controls (mock)')

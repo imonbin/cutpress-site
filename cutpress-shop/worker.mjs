@@ -6,6 +6,9 @@ const FORMATS={
  flac:{dir:id=>id.startsWith('ritual-protocol-')?RITUAL:MASTERS,type:'audio/flac'},
  mp3:{dir:()=>MP3,type:'audio/mpeg'}
 }
+// 購入を止める国：EU27か国とイギリス（VATの手続きをしていないため。モナコMCはフランス、マン島IMはイギリスと同じ扱い）
+// 国が分からない接続（T1・XX）も止める。試聴と、購入済みのダウンロードは国で止めない
+const NO_SALE=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GB MC IM T1 XX'.split(' '))
 const fileKey=(id,f)=>FORMATS[f].dir(id)+id+'.'+f
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
 const reply=(code,value={})=>Response.json(value,{status:code,headers})
@@ -19,17 +22,20 @@ async function stripe(env,path,body){
 }
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname,store=env.VAULT
+ if(p==='/shop/en')return Response.redirect(u.origin+'/shop/en/'+u.search,308)
  if(p==='/shop')return Response.redirect(u.origin+'/shop/'+u.search,308)
  if(!p.startsWith('/shop/'))return reply(404)
  const endpoint=p.slice(6)
  // 本番にテスト鍵が入ると、テスト用カードで曲を受け取れてしまうので、鍵の種類を確かめる
  const key=(env.STRIPE_TEST?/^(sk|rk)_test_/:/^(sk|rk)_live_/).test(env.STRIPE_SECRET_KEY||'')
  const ready=Boolean(env.SALES==='on'&&store&&key&&u.origin===env.ORIGIN&&u.protocol==='https:')
- if(endpoint==='status')return reply(200,{active:ready,key})
+ const region=Boolean(req.cf?.country)&&!NO_SALE.has(req.cf.country)
+ if(endpoint==='status')return reply(200,{active:ready&&region,key,region})
  if(endpoint==='listen')return listenable(store)
  if(/^listen\/[a-z0-9-]+$/.test(endpoint))return listen(req,store,endpoint.slice(7))
  if(endpoint==='checkout'){
   if(!ready)return reply(503)
+  if(!region)return reply(451)
   if(req.method!=='POST'||req.headers.get('origin')!==env.ORIGIN||req.headers.get('content-type')!=='application/json')return reply(403)
   const len=Number(req.headers.get('content-length'))
   if(!len||len>4096)return reply(413)
@@ -42,7 +48,8 @@ async function handle(req,env){
   const lists=await Promise.all([RITUAL,MASTERS,MP3].map(prefix=>store.list({prefix,limit:1000})))
   const files=new Set(lists.flatMap(l=>l.objects).filter(x=>x.size>0).map(x=>x.key))
   if(ids.some(id=>Object.keys(FORMATS).some(f=>!files.has(fileKey(id,f)))))return reply(409)
-  const token=random(),body=new URLSearchParams({mode:'payment','allowed_payment_method_types[0]':'card','adaptive_pricing[enabled]':'false',success_url:u.origin+'/shop/#order='+token,cancel_url:u.origin+'/shop/','metadata[store]':'cutpress60',locale:'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
+  const en=u.searchParams.get('lang')==='en',home=u.origin+(en?'/shop/en/':'/shop/')
+  const token=random(),body=new URLSearchParams({mode:'payment','allowed_payment_method_types[0]':'card','adaptive_pricing[enabled]':'false',success_url:home+'#order='+token,cancel_url:home,'metadata[store]':'cutpress60',locale:en?'en':'ja',expires_at:Math.floor(Date.now()/1000)+3600,'custom_text[submit][message]':en?'After payment, save the URL of the page that opens. Downloads are available for 72 hours from when the order was created.':'お支払い後に開くページのURLを保存してください。ダウンロードできるのは注文の作成から72時間です。'})
   ids.forEach((id,i)=>{
    const l='line_items['+i+']'
    body.set(l+'[quantity]',1)
@@ -70,7 +77,12 @@ async function handle(req,env){
   if(!obj)return reply(404)
   return new Response(obj.body,{headers:{...headers,'Content-Type':FORMATS[format].type,'Content-Disposition':'attachment; filename="'+id+'.'+format+'"'}})
  }
- if(!/^(|catalog\.json|art\/[a-z0-9-]+\.jpg|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(!/^(|en\/|catalog\.json|banners\.json|art\/[a-z0-9-]+\.jpg|art\/shop-hero-[a-z0-9-]+\.(?:webp|png)|audio\/[A-Za-z0-9_-]+\.mp3)$/.test(endpoint))return reply(404)
+ if(endpoint==='banners.json'){
+  const res=await env.ASSETS.fetch(req),h=new Headers(res.headers)
+  h.set('Cache-Control','no-store')
+  return new Response(res.body,{status:res.status,headers:h})
+ }
  if(!endpoint.endsWith('.mp3'))return env.ASSETS.fetch(req)
  return audio(req,env,u)
 }

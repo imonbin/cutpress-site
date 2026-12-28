@@ -1,0 +1,796 @@
+[
+ {
+  "id": "ritual-protocol",
+  "title": "Ritual Protocol",
+  "artist": "Shyko-ne",
+  "track_count": 20,
+  "genre": "Techno / Electro",
+  "preview_path": "audio/Ritual_Protocol_Sampler.mp3",
+  "preview_seconds": 268.643265,
+  "description": "地下の貯水槽に集まった二十人。輪を閉じるには全員の動きを揃えなければならない。けれど、外に出るには誰かが先に拍を外す必要がある。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 1000,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/ritual-protocol-preview",
+  "sha256": "bc8a22b364e0220e9d5398004c502206c9efed37b5bcf6ea49b6a1169acd0f23",
+  "tracks": [
+   {
+    "id": "ritual-protocol-01",
+    "title": "Intake Chamber",
+    "seconds": 231,
+    "price": 50,
+    "story": "薄い和音の奥から、低い打音が水を押しのける。地下貯水槽の入口で靴を脱ぐと、足裏に最初の合図が届いた。",
+    "story_en": "A low hit pushes water aside from deep beneath thin chords. Shoes off at the mouth of the cistern, the first signal reaches the soles of your feet."
+   },
+   {
+    "id": "ritual-protocol-02",
+    "title": "Salt Reader",
+    "seconds": 242,
+    "price": 50,
+    "story": "折れたビートの隙間を、ざらついた和音が横切る。係員が手のひらに残った塩を読み、昨夜どこまで歩いたかを言い当てる。",
+    "story_en": "Grainy chords cut across the gaps in a broken beat. An attendant reads the salt left on your palm and tells you how far you walked last night."
+   },
+   {
+    "id": "ritual-protocol-03",
+    "title": "Three Knocks",
+    "seconds": 224,
+    "price": 50,
+    "story": "十六分音符を三つ続けて叩き、あとは返事を待つ。扉の向こうから聞こえた三打目だけが、自分の胸の内側で鳴った。",
+    "story_en": "Three sixteenth notes in a row, then wait for an answer. Of the knocks from behind the door, only the third one sounds inside your own chest."
+   },
+   {
+    "id": "ritual-protocol-04",
+    "title": "Blind Calibration",
+    "seconds": 254,
+    "price": 50,
+    "story": "長い和音が左右に広がり、拍の位置を一度見失わせる。目を閉じたまま、隣の人の呼吸に歩幅を合わせていく。",
+    "story_en": "Long chords spread left and right until you lose the beat. Eyes closed, you match your step to the breathing of the person beside you."
+   },
+   {
+    "id": "ritual-protocol-05",
+    "title": "Red Perimeter",
+    "seconds": 249,
+    "price": 50,
+    "story": "細かく揺れる和音を、変則的なキックから四つ打ちへ渡す。水面の赤い線がつながり、全員が輪の内側に立つ。",
+    "story_en": "Finely trembling chords pass from an irregular kick to four-on-the-floor. The red line on the water joins up, and everyone is standing inside the ring."
+   },
+   {
+    "id": "ritual-protocol-06",
+    "title": "Body Checksum",
+    "seconds": 218,
+    "price": 50,
+    "story": "低く歪んだ二つの音が噛み合い、拍の抜けた場所に身体が勝手に重心を置く。照合を通った者から影が消える。",
+    "story_en": "Two low, distorted sounds lock together, and your body shifts its weight into the missing beat by itself. Those who pass the check lose their shadows."
+   },
+   {
+    "id": "ritual-protocol-07",
+    "title": "Dry Relay",
+    "seconds": 228,
+    "price": 50,
+    "story": "余韻の短い金属音が、次の一打へ電流を渡す。隣の指先に触れた瞬間、輪の反対側で小さな火花が散った。",
+    "story_en": "Short metallic hits hand the current on to the next. The moment you touch the fingertips beside you, a small spark jumps on the far side of the ring."
+   },
+   {
+    "id": "ritual-protocol-08",
+    "title": "Mercury Floor",
+    "seconds": 243,
+    "price": 50,
+    "story": "丸い鍵盤の響きと細かく割れた足音が交互に浮く。床が液体のように傾き、同じ場所に立ち続けるために踊り始める。",
+    "story_en": "Round keys and finely splintered footsteps surface in turn. The floor tilts like liquid, and you start dancing just to stay in one place."
+   },
+   {
+    "id": "ritual-protocol-09",
+    "title": "False Consent",
+    "seconds": 212,
+    "price": 50,
+    "story": "半音の緊張を引きずったまま、二度目の上昇が始まる。誰もボタンに触れなかったのに、壁の承認灯が一斉に点いた。",
+    "story_en": "A second climb begins, still dragging its semitone of tension. Nobody touched a button, yet every approval light on the wall came on."
+   },
+   {
+    "id": "ritual-protocol-10",
+    "title": "Ritual Protocol",
+    "seconds": 274,
+    "price": 50,
+    "story": "厚みのある六つのコードの刻みが、長い空白を越えて戻る。二十人が一度だけ同時に息を止め、その瞬間を装置が儀式と名づける。",
+    "story_en": "The pulse of six thick chords returns across a long silence. Twenty people hold their breath together just once, and the machine names that moment a ritual."
+   },
+   {
+    "id": "ritual-protocol-11",
+    "title": "Heat Map",
+    "seconds": 221,
+    "price": 50,
+    "story": "歪んだ中域を七つの位置に刻む。天井の温度計に赤い点が増え、誰もいないはずの中央がいちばん熱くなる。",
+    "story_en": "Distorted mids are cut into seven positions. Red dots multiply on the ceiling thermometer, and the empty centre grows hottest of all."
+   },
+   {
+    "id": "ritual-protocol-12",
+    "title": "Parallel Bodies",
+    "seconds": 219,
+    "price": 50,
+    "story": "左右に散らした柔らかな和音を、崩したキックと均等な脈が奪い合う。水に映った自分は、半歩先の振りを知っている。",
+    "story_en": "A broken kick and an even pulse fight over soft chords scattered left and right. Your reflection in the water knows the steps half a beat ahead."
+   },
+   {
+    "id": "ritual-protocol-13",
+    "title": "Locked Jaw",
+    "seconds": 204,
+    "price": 50,
+    "story": "三つずつ進む刻みが小節の終わりで詰まる。噛みしめた奥歯から低音が伝わり、言いかけた名前が消えた。",
+    "story_en": "A pattern moving in threes jams at the end of the bar. Bass travels through clenched teeth, and the name you were about to say is gone."
+   },
+   {
+    "id": "ritual-protocol-14",
+    "title": "White Interval",
+    "seconds": 237,
+    "price": 50,
+    "story": "三つの区画を費やしてパッドを立ち上げる。白い照明が一度だけ点き、全員が同じ顔をしていると気づく。",
+    "story_en": "A pad takes three whole sections to rise. The white lights come on once, and you notice that everyone has the same face."
+   },
+   {
+    "id": "ritual-protocol-15",
+    "title": "Zero Witness",
+    "seconds": 239,
+    "price": 50,
+    "story": "最速の154 BPM。細かく切った低音と歪みが走り抜け、最後に拍の並びが崩れる。監視カメラには静かな水面しか残らない。",
+    "story_en": "The fastest track, at 154 BPM. Chopped bass and distortion race through until the beat falls apart. The security camera shows only still water."
+   },
+   {
+    "id": "ritual-protocol-16",
+    "title": "Reverse Baptism",
+    "seconds": 235,
+    "price": 50,
+    "story": "鐘のような倍音が裏拍から立ち上がる。水に沈めていた手を引き上げると、指から落ちた雫が天井へ向かった。",
+    "story_en": "Bell-like overtones rise from the offbeat. Lift your hand out of the water, and the drops fall from your fingers towards the ceiling."
+   },
+   {
+    "id": "ritual-protocol-17",
+    "title": "Soft Override",
+    "seconds": 228,
+    "price": 50,
+    "story": "柔らかい和音を短く切り、一度消えた四つ打ちを迎え入れる。端末に手を置く代わりに、二人がそっと手をつなぐ。",
+    "story_en": "Soft chords cut short welcome back a four-on-the-floor that had vanished. Instead of placing their hands on the terminal, two people quietly hold hands."
+   },
+   {
+    "id": "ritual-protocol-18",
+    "title": "Waterline",
+    "seconds": 249,
+    "price": 50,
+    "story": "長く伸びる音の下で低音が退き、水位の目盛りが見える。壁に残った線は、ここを訪れた人々の背丈だった。",
+    "story_en": "The bass recedes under long, stretched tones and the water gauge comes into view. The lines left on the wall were the heights of those who came here."
+   },
+   {
+    "id": "ritual-protocol-19",
+    "title": "Manual Release",
+    "seconds": 252,
+    "price": 50,
+    "story": "金属音の短い連なりに、ずれたキックが応える。錆びたレバーを全員で引くと、赤い輪が一か所だけ開く。",
+    "story_en": "A displaced kick answers short runs of metal. Everyone pulls the rusty lever together, and the red ring opens in just one place."
+   },
+   {
+    "id": "ritual-protocol-20",
+    "title": "After the Ring",
+    "seconds": 288,
+    "price": 50,
+    "story": "冒頭と同じ134 BPMへ。長い終奏にパッドを残す。地上へ戻っても、歩道の水たまりを踏むたびに輪の続きが灯る。",
+    "story_en": "Back to the opening 134 BPM, with pads left hanging in a long outro. Above ground, every puddle you step in lights up a little more of the ring."
+   }
+  ],
+  "cover": "art/ritual-protocol.jpg",
+  "credit": "企画・制作方針：Shyko-ne／作曲・合成・ミックス：ChatGPT＋Python（Suno・Udioなどは不使用）",
+  "description_en": "Twenty people gather in an underground cistern. To close the ring, everyone has to move as one. But to get out, someone has to break the beat first.",
+  "credit_en": "Concept and direction: Shyko-ne / Composition, synthesis and mixing: ChatGPT + Python (no Suno, Udio or similar)"
+ },
+ {
+  "id": "switchyard",
+  "title": "Switchyard",
+  "artist": "Shyko-ne",
+  "track_count": 20,
+  "genre": "Electro",
+  "preview_path": "audio/Shyko-ne_Switchyard_Preview.mp3",
+  "preview_seconds": 240.039,
+  "description": "雪の操車場で過ごす一晩。短く切ったベースを車両に、ビートを分岐器に見立て、同じ線路から二十通りの行先をつくる。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 1000,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/switchyard-preview",
+  "sha256": "17ecae6c8b953d5b0cf96537da5a62e28b0f550a6e8bc9493f790f623f94a287",
+  "tracks": [
+   {
+    "id": "switchyard-01",
+    "title": "Slip Ring",
+    "seconds": 233,
+    "price": 50,
+    "story": "乾いた打点を拾いながら、回転部に電気が通る瞬間を想像する。夜勤の手袋にひと筋の油がつく。",
+    "story_en": "Picking out dry hits, picture the moment current flows through a rotating joint. A single streak of oil marks the night-shift glove."
+   },
+   {
+    "id": "switchyard-02",
+    "title": "Polyphase",
+    "seconds": 238,
+    "price": 50,
+    "story": "重なる拍を別々の車線として追う。三本の列車が同時に発車しても、窓の明かりは一列に見えた。",
+    "story_en": "Follow the overlapping beats as separate lanes. Three trains leave at once, yet their lit windows look like a single line."
+   },
+   {
+    "id": "switchyard-03",
+    "title": "Brake Light",
+    "seconds": 223,
+    "price": 50,
+    "story": "早めに訪れる低音の切れ目が、赤い尾灯を遠くする。最後尾の席にはまだ温かい缶が残っている。",
+    "story_en": "A break in the bass comes early and pulls the red tail lights into the distance. On the last seat, a can is still warm."
+   },
+   {
+    "id": "switchyard-04",
+    "title": "Inverse Square",
+    "seconds": 243,
+    "price": 50,
+    "story": "音の遠近に耳を合わせる。歩道橋を一段上がるごとに、車輪の重さが小さな点へ変わっていく。",
+    "story_en": "Tune your ear to near and far. With each step up the footbridge, the weight of the wheels shrinks to a small point."
+   },
+   {
+    "id": "switchyard-05",
+    "title": "Phantom Rail",
+    "seconds": 248,
+    "price": 50,
+    "story": "低音が引いたあとも拍を数えていると、廃線の向こうに来るはずのない列車が見える。",
+    "story_en": "Keep counting after the bass has gone, and beyond the abandoned line you see a train that was never due."
+   },
+   {
+    "id": "switchyard-06",
+    "title": "Shunt",
+    "seconds": 219,
+    "price": 50,
+    "story": "短く切った音を連結器の衝突に見立てた入換作業。ひとつの車両を外すだけで行先が変わる。",
+    "story_en": "Shunting work, with clipped sounds as colliding couplers. Uncouple a single wagon and the destination changes."
+   },
+   {
+    "id": "switchyard-07",
+    "title": "Floating Point",
+    "seconds": 257,
+    "price": 50,
+    "story": "低い支えを失った数秒、踏み出した足が宙に残る。足元の番線表示だけが先に次の駅へ移った。",
+    "story_en": "For a few seconds without low-end support, your step hangs in the air. Only the platform number at your feet has moved on to the next station."
+   },
+   {
+    "id": "switchyard-08",
+    "title": "Chrome Index",
+    "seconds": 254,
+    "price": 50,
+    "story": "磨かれた面に映るように、鋭い打点が深い低音の上に浮く。車体の傷を一つずつ台帳に写す夜。",
+    "story_en": "Sharp hits float over deep bass like reflections on polished metal. A night spent copying every scratch on the carriage into a ledger."
+   },
+   {
+    "id": "switchyard-09",
+    "title": "Cut Voltage",
+    "seconds": 213,
+    "price": 50,
+    "story": "低い成分をわずかに残した切断。電源を落としたあともホームの端に小さな電球が一つ点いている。",
+    "story_en": "A cut that leaves just a trace of the lows. Even after the power is off, one small bulb still burns at the end of the platform."
+   },
+   {
+    "id": "switchyard-10",
+    "title": "Local Echo",
+    "seconds": 244,
+    "price": 50,
+    "story": "拍の後ろの空間に耳を向ける。構内放送が壁から跳ね返り、車掌の名だけを繰り返す。",
+    "story_en": "Listen to the space behind the beat. The station announcement bounces off the walls, repeating only the conductor's name."
+   },
+   {
+    "id": "switchyard-11",
+    "title": "Grid Error",
+    "seconds": 249,
+    "price": 50,
+    "story": "規則的な脈の中ほどで足場が大きく抜ける。運行図に定規を置くと、一駅だけ線からはみ出していた。",
+    "story_en": "Midway through a regular pulse, the floor drops out. Lay a ruler on the timetable and one station sits off the line."
+   },
+   {
+    "id": "switchyard-12",
+    "title": "Palm Reader",
+    "seconds": 230,
+    "price": 50,
+    "story": "丸い低域と細い打音を手相の線に重ねる。改札に手をかざした人の帰り道が、掌に印刷される。",
+    "story_en": "Round lows and thin ticks trace the lines of a palm. Hold your hand to the ticket gate and your way home is printed on it."
+   },
+   {
+    "id": "switchyard-13",
+    "title": "Half Life",
+    "seconds": 244,
+    "price": 50,
+    "story": "消え際の音量を追う一曲。積荷を半分ずつ降ろしても、最後の一箱にはなかなか手が届かない。",
+    "story_en": "A track that follows volume as it fades. Unload half the cargo each time, and the last box always stays just out of reach."
+   },
+   {
+    "id": "switchyard-14",
+    "title": "Relay Race",
+    "seconds": 250,
+    "price": 50,
+    "story": "前半の空白を境に、耳が次の打点を待ち始める。二人の係員が走りながら一つの鍵を受け渡す。",
+    "story_en": "After a gap in the first half, your ear starts waiting for the next hit. Two attendants pass a single key between them on the run."
+   },
+   {
+    "id": "switchyard-15",
+    "title": "Sea Return",
+    "seconds": 236,
+    "price": 50,
+    "story": "低い波の引き際を聴く。港から戻った貨車が、街の真ん中に濡れた海藻を落とした。",
+    "story_en": "Listen for the low wave drawing back. A freight wagon home from the harbour has dropped wet seaweed in the middle of town."
+   },
+   {
+    "id": "switchyard-16",
+    "title": "Bit Garden",
+    "seconds": 228,
+    "price": 50,
+    "story": "細かな音をひと粒ずつ数える。使われなくなった信号箱の小さな穴から、新芽が顔を出す。",
+    "story_en": "Count the fine sounds grain by grain. From a small hole in a disused signal box, a new shoot appears."
+   },
+   {
+    "id": "switchyard-17",
+    "title": "Submerged",
+    "seconds": 240,
+    "price": 50,
+    "story": "深い帯域が底を支え、その上の音だけが近くなる。冠水した地下通路を渡る長靴の視点。",
+    "story_en": "Deep frequencies hold the floor while only the sounds above draw close. The view from rubber boots crossing a flooded underpass."
+   },
+   {
+    "id": "switchyard-18",
+    "title": "Asymmetric",
+    "seconds": 245,
+    "price": 50,
+    "story": "序盤の大きな抜けが、左右で違う歩幅をつくる。片側だけ交換した車輪でゆっくりとカーブを曲がる。",
+    "story_en": "A large early gap gives left and right a different stride. With only one side's wheels replaced, it takes the curve slowly."
+   },
+   {
+    "id": "switchyard-19",
+    "title": "Motor Memory",
+    "seconds": 245,
+    "price": 50,
+    "story": "反復を記憶の単位として聴く。退職した運転士の手は、眠っていても曲がり角で動く。",
+    "story_en": "Hear repetition as a unit of memory. Even asleep, the retired driver's hands still move at the bend."
+   },
+   {
+    "id": "switchyard-20",
+    "title": "Light Leak",
+    "seconds": 224,
+    "price": 50,
+    "story": "低音の壁に穴が開き、高い成分が輪郭を持つ。格納庫の扉の隙間から朝が一本差し込んだ。",
+    "story_en": "A hole opens in the wall of bass and the highs take shape. A single line of morning comes through the gap in the depot doors."
+   }
+  ],
+  "cover": "art/switchyard.jpg",
+  "description_en": "One night in a snowbound switchyard. Clipped basslines are the wagons and beats are the points, sending a single track to twenty destinations."
+ },
+ {
+  "id": "cold-work",
+  "title": "Cold Work",
+  "artist": "Shyko-ne",
+  "track_count": 5,
+  "genre": "IDM / Techno",
+  "preview_path": "audio/Shyko-ne_Cold_Work_Preview.mp3",
+  "preview_seconds": 150.047,
+  "description": "一枚の鋼板が工場に入り、海辺に流れ着くまで。圧力と解放の間に、加工した人の手の跡を探す。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 250,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/cold-work-preview",
+  "sha256": "5dd24c98de29ad76c8c8675a70c9fc358be0a850b7e7cb515c24c8620f374f2b",
+  "tracks": [
+   {
+    "id": "cold-work-01",
+    "title": "Cold Work",
+    "seconds": 306,
+    "price": 50,
+    "story": "圧力を抜いても低い振動が残る。熱を加えずに曲げた鋼板に、機械を止めた時刻が刻まれる。",
+    "story_en": "Even with the pressure off, a low vibration remains. The time the machine stopped is engraved in steel bent without heat."
+   },
+   {
+    "id": "cold-work-02",
+    "title": "Contact Print",
+    "seconds": 255,
+    "price": 50,
+    "story": "中盤の深い落差が、打った音の輪郭をむき出しにする。金属板を剥がすと、裏面に手袋の繊維まで写っていた。",
+    "story_en": "A deep drop midway lays bare the outline of every hit. Peel the metal plate away, and even the fibres of the glove are printed on its back."
+   },
+   {
+    "id": "cold-work-03",
+    "title": "Odd Meter",
+    "seconds": 252,
+    "price": 50,
+    "story": "拍を二つ、次は三つとまとめ直して聴く。作業員が一人帰ったラインで、残る手が空席の分まで動く。",
+    "story_en": "Count the beats in twos, then regroup them in threes. One worker has gone home, and the remaining hands move for the empty place too."
+   },
+   {
+    "id": "cold-work-04",
+    "title": "Pressure Door",
+    "seconds": 279,
+    "price": 50,
+    "story": "低い圧が一度緩むまでを長く取った曲。扉の向こうとこちらで、二人が同時にハンドルを回す。",
+    "story_en": "A track that takes its time before the low pressure first eases. On either side of the door, two people turn the handle at once."
+   },
+   {
+    "id": "cold-work-05",
+    "title": "Sea Glass",
+    "seconds": 286,
+    "price": 50,
+    "story": "前半で足元がすっと軽くなる。工場を出た鋭い破片が、何年も波に揉まれて子どものポケットに収まる。",
+    "story_en": "Early on, the ground suddenly feels lighter. A sharp shard that left the factory is tumbled by waves for years and ends up in a child's pocket."
+   }
+  ],
+  "cover": "art/cold-work.jpg",
+  "description_en": "A steel plate enters a factory and ends up washed ashore. Between pressure and release, a search for the marks of the hands that worked it."
+ },
+ {
+  "id": "safetensors-diffusion",
+  "title": "safetensors diffusion",
+  "artist": "Shyko-ne",
+  "track_count": 6,
+  "genre": "Electronica",
+  "preview_path": "audio/safetensors_diffusion_preview.mp3",
+  "preview_seconds": 108.042,
+  "description": "白い粒から部屋が現れ、最後に誰かの瞳へ収まる。画像が少しずつ形を得る過程を、六つの音の風景に置き換えた。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 300,
+  "sale_ready": false,
+  "soundcloud_url": null,
+  "sha256": "9dff0968c5f902219d795e2b45141e7c32826ca8786ade088c3f7069163280f5",
+  "tracks": [
+   {
+    "id": "safetensors-diffusion-01",
+    "title": "White Seed",
+    "seconds": 196,
+    "price": 50,
+    "story": "低域が消える瞬間を白紙に見立てる。何も描かれていない面の一点に、次の五曲の風景が眠っている。",
+    "story_en": "The moment the lows vanish becomes a blank page. At one point on that empty surface, the scenery of the next five tracks is sleeping."
+   },
+   {
+    "id": "safetensors-diffusion-02",
+    "title": "Soft Clamp",
+    "seconds": 219,
+    "price": 50,
+    "story": "序盤で音の重さをやわらかく絞る。画面の端からはみ出す雲を、指でそっと中へ押し戻す。",
+    "story_en": "The weight of the sound is gently squeezed early on. With a fingertip, you ease a cloud spilling over the edge of the screen back inside."
+   },
+   {
+    "id": "safetensors-diffusion-03",
+    "title": "Hidden State",
+    "seconds": 233,
+    "price": 50,
+    "story": "低い脈が潜った場所で、背後の細部が浮かぶ。保存した覚えのない部屋の間取りを、なぜか知っている。",
+    "story_en": "Where the low pulse goes under, details behind it surface. Somehow you know the floor plan of a room you don't remember saving."
+   },
+   {
+    "id": "safetensors-diffusion-04",
+    "title": "Residual Blue",
+    "seconds": 215,
+    "price": 50,
+    "story": "輪郭を薄くすると、色だけが記憶に残る。消したはずの海が窓ガラスの青に混じった。",
+    "story_en": "Thin out the outlines and only colour stays in memory. The sea you thought you had erased has seeped into the blue of the window."
+   },
+   {
+    "id": "safetensors-diffusion-05",
+    "title": "Denoise",
+    "seconds": 255,
+    "price": 50,
+    "story": "後半の引き算で、どの音を残したかったかが見える。埃を拭き取るほど、古い写真の人物が遠ざかる。",
+    "story_en": "Subtraction in the second half shows which sounds were worth keeping. The more dust you wipe away, the further the figure in the old photo recedes."
+   },
+   {
+    "id": "safetensors-diffusion-06",
+    "title": "Last Pixel",
+    "seconds": 220,
+    "price": 50,
+    "story": "細部と全体を行き来する終曲。最後の一点を塗ったとき、それは誰かの目に映る小さな窓だった。",
+    "story_en": "A closing track that moves between detail and whole. When the last dot was painted, it was a small window reflected in someone's eye."
+   }
+  ],
+  "cover": "art/safetensors-diffusion.jpg",
+  "description_en": "A room appears from white grains and finally settles in someone's eye. The way an image slowly takes shape, retold as six soundscapes."
+ },
+ {
+  "id": "lora-desgin",
+  "title": "lora desgin",
+  "artist": "Shyko-ne",
+  "track_count": 10,
+  "genre": "Electronic",
+  "preview_path": "audio/lora_desgin_preview.mp3",
+  "preview_seconds": 150.047,
+  "description": "複写と修正を繰り返す小さな工房。同じ型にわずかな癖を足すと、どの時点で別の柄が生まれるのか。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 500,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/lora-desgin-preview",
+  "sha256": "d76fffdbc34904ce52285bd0d6648f20c9fdc1ea8c6768432daf6a04a94e065e",
+  "tracks": [
+   {
+    "id": "lora-desgin-01",
+    "title": "Carbon Copy",
+    "seconds": 207,
+    "price": 50,
+    "story": "深い振動の上に薄い紙を重ねるような導入。複写紙を持ち上げると、原本になかった指紋がついていた。",
+    "story_en": "It opens like thin paper laid over a deep vibration. Lift the carbon sheet and there is a fingerprint the original never had."
+   },
+   {
+    "id": "lora-desgin-02",
+    "title": "Snap Fit",
+    "seconds": 229,
+    "price": 50,
+    "story": "低い支えが外れる瞬間を留め具の感触に重ねる。二枚の型が、指一本の力でぴたりと重なる。",
+    "story_en": "The moment the low support lets go feels like a clasp. Two moulds close perfectly under the force of a single finger."
+   },
+   {
+    "id": "lora-desgin-03",
+    "title": "Seven Pins",
+    "seconds": 198,
+    "price": 50,
+    "story": "音が大きく引く場所を待って、微細な点を拾う。七本目のピンを抜いた途端、布が元の形を思い出す。",
+    "story_en": "Wait for the sound to fall away and gather the tiny dots. The instant the seventh pin comes out, the cloth remembers its old shape."
+   },
+   {
+    "id": "lora-desgin-04",
+    "title": "Offset Press",
+    "seconds": 199,
+    "price": 50,
+    "story": "反復する打点を少しずつ違う版として聴く。赤だけがずれたポスターの人影が歩き出した。",
+    "story_en": "Hear each repeated hit as a slightly different plate. The figure on the poster, only its red misaligned, has started walking."
+   },
+   {
+    "id": "lora-desgin-05",
+    "title": "Ink Bleed",
+    "seconds": 223,
+    "price": 50,
+    "story": "二分の境目で低い色が大きく引く。文字の外へ広がったインクが、隣の行と川をつくる。",
+    "story_en": "At the two-minute line the low colour draws far back. Ink spreading beyond the letters makes a river with the next line."
+   },
+   {
+    "id": "lora-desgin-06",
+    "title": "Velvet Hinge",
+    "seconds": 196,
+    "price": 50,
+    "story": "柔らかな面と硬い支点を行き来する一曲。重い扉が布一枚で音もなく開いた。",
+    "story_en": "A track that moves between soft surfaces and a hard pivot. A heavy door swings open without a sound on a single piece of cloth."
+   },
+   {
+    "id": "lora-desgin-07",
+    "title": "Negative Space",
+    "seconds": 229,
+    "price": 50,
+    "story": "長めの流れに彫り込まれた空白が主役。切り抜いた紙を窓に貼ると、空が新しい図柄になった。",
+    "story_en": "The blank space carved into a longer flow takes the lead. Hang the cut-out paper in a window and the sky becomes a new pattern."
+   },
+   {
+    "id": "lora-desgin-08",
+    "title": "Colour Index",
+    "seconds": 248,
+    "price": 50,
+    "story": "低域の濃淡を色見本のように並べて聴く。名前の付かない一色だけを校正台に残す。",
+    "story_en": "Listen to the shades of bass laid out like colour swatches. Only the one colour without a name is left on the proofing table."
+   },
+   {
+    "id": "lora-desgin-09",
+    "title": "Needle Run",
+    "seconds": 229,
+    "price": 50,
+    "story": "深い切れ目の前後を一本の糸でつなぐ。針は印刷された線を越えて、袖の裏側まで走っていく。",
+    "story_en": "A single thread joins what lies before and after a deep break. The needle runs past the printed line, all the way inside the sleeve."
+   },
+   {
+    "id": "lora-desgin-10",
+    "title": "Ghost Pattern",
+    "seconds": 206,
+    "price": 50,
+    "story": "ほかの曲より低音の落差を小さく保つ結び。型を片づけた机に、何度拭いても消えない模様がある。",
+    "story_en": "A closing track whose bass drops stay smaller than the rest. On the desk where the moulds were cleared away, a pattern remains however often you wipe."
+   }
+  ],
+  "cover": "art/lora-desgin.jpg",
+  "description_en": "A small workshop of copying and correcting. Keep adding slight quirks to the same mould, and at what point is a different pattern born?"
+ },
+ {
+  "id": "amen-dream",
+  "title": "amen dream",
+  "artist": "Shyko-ne",
+  "track_count": 15,
+  "genre": "Drum & Bass",
+  "preview_path": "audio/amen_dream_preview.mp3",
+  "preview_seconds": 225.045,
+  "description": "眠っている間にだけ走れる街がある。細かなブレイクビーツを足場に、高架下から干潮の道路、朝の配達へ駆け抜ける。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 750,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/amen-dream-preview",
+  "sha256": "f49f8221106eb164a168dd0f46bb5324f6f9e4f810f603eca172093be303bc1c",
+  "tracks": [
+   {
+    "id": "amen-dream-01",
+    "title": "Wake Channel",
+    "seconds": 211,
+    "price": 50,
+    "story": "細かな打音が眠りに穴を開ける。枕元のラジオが、まだ明けていない街の足音を拾った。",
+    "story_en": "Fine hits punch holes in your sleep. The bedside radio picks up footsteps from a city where it isn't dawn yet."
+   },
+   {
+    "id": "amen-dream-02",
+    "title": "Carbon Jungle",
+    "seconds": 213,
+    "price": 50,
+    "story": "密な刻みを枝の重なりとして追う。黒い樹々をすり抜けるたび、上着に煤の葉が貼りつく。",
+    "story_en": "Follow the dense chops as overlapping branches. Each time you slip between the black trees, leaves of soot cling to your jacket."
+   },
+   {
+    "id": "amen-dream-03",
+    "title": "Soft Focus",
+    "seconds": 229,
+    "price": 50,
+    "story": "速い拍の輪郭を遠目に眺める。ピントの合わない交差点で、ひとりだけ歩き方で見分けられた。",
+    "story_en": "Watch the outline of a fast beat from afar. At an out-of-focus crossing, one person could be recognised just by their walk."
+   },
+   {
+    "id": "amen-dream-04",
+    "title": "Underpass",
+    "seconds": 199,
+    "price": 50,
+    "story": "低域の落差が通路の奥行きをつくる。高架下に駆け込むと、足音だけが先に出口へ着く。",
+    "story_en": "Drops in the bass give the passage its depth. Run under the flyover, and only your footsteps reach the exit first."
+   },
+   {
+    "id": "amen-dream-05",
+    "title": "Paper Kites",
+    "seconds": 192,
+    "price": 50,
+    "story": "刻みの軽さと低音の重さが糸を引き合う。ビルの谷間から紙の凧が電線を越えた。",
+    "story_en": "Light chops and heavy bass pull on the same string. From the valley between buildings, a paper kite clears the power lines."
+   },
+   {
+    "id": "amen-dream-06",
+    "title": "Cut Signal",
+    "seconds": 218,
+    "price": 50,
+    "story": "流れる拍を途中で切り離す。無線が途絶えたあと、受信機の裏で小さな爪がリズムを刻む。",
+    "story_en": "A flowing beat is cut loose midway. After the radio goes dead, small claws tap out a rhythm behind the receiver."
+   },
+   {
+    "id": "amen-dream-07",
+    "title": "Low Tide",
+    "seconds": 208,
+    "price": 50,
+    "story": "低い波が引くと細かな拍が露出する。潮の退いた道路に、昨日の自転車の跡が現れた。",
+    "story_en": "When the low wave goes out, the fine beats are exposed. On the drained road, yesterday's bicycle tracks appear."
+   },
+   {
+    "id": "amen-dream-08",
+    "title": "Latchkey",
+    "seconds": 212,
+    "price": 50,
+    "story": "後半の切れ目で小さな打音に意識が移る。走る子どもの首から、家の鍵が跳ねている。",
+    "story_en": "A break in the second half draws you to the smallest hits. A house key bounces at the neck of a running child."
+   },
+   {
+    "id": "amen-dream-09",
+    "title": "Mirror Rain",
+    "seconds": 227,
+    "price": 50,
+    "story": "跳ね返る拍を雨粒として聴く。地面に映った窓の中だけ、雨が下から上へ降っていた。",
+    "story_en": "Hear the rebounding beats as raindrops. Only in the window reflected on the ground does the rain fall upwards."
+   },
+   {
+    "id": "amen-dream-10",
+    "title": "Rush Print",
+    "seconds": 194,
+    "price": 50,
+    "story": "低音を浅く引いて速度感をつなぐ。刷りたての号外を追い越して、記事の主人公が通りを走る。",
+    "story_en": "Bass drops stay shallow to keep up the speed. Overtaking the freshly printed extra, the subject of its story runs down the street."
+   },
+   {
+    "id": "amen-dream-11",
+    "title": "Dust Garden",
+    "seconds": 201,
+    "price": 50,
+    "story": "大きく空いた低域の上に細かな音が舞う。朝日の筋に浮く埃の一粒ずつに、小さな庭が見える。",
+    "story_en": "Fine sounds dance above wide-open lows. In every speck of dust in the morning light, you can see a tiny garden."
+   },
+   {
+    "id": "amen-dream-12",
+    "title": "Day Shift",
+    "seconds": 219,
+    "price": 50,
+    "story": "後半の抜けを合図に、拍の受け取り方が変わる。夜勤を終えた街が、始発の客に時計を渡す。",
+    "story_en": "A gap in the second half changes how you feel the beat. The city, its night shift over, hands its watch to the first train's passengers."
+   },
+   {
+    "id": "amen-dream-13",
+    "title": "No Address",
+    "seconds": 215,
+    "price": 50,
+    "story": "刻みをたどっても着地点が見えない。宛先のない封筒が、何度も同じ配達員の鞄に戻る。",
+    "story_en": "Follow the chops and still no landing point appears. An envelope with no address keeps returning to the same courier's bag."
+   },
+   {
+    "id": "amen-dream-14",
+    "title": "After The Sirens",
+    "seconds": 233,
+    "price": 50,
+    "story": "低い層が退いたあとの静けさを長く感じる曲。サイレンが去ってから、街じゅうの犬が一斉に息をついた。",
+    "story_en": "A track that lingers on the quiet after the low layer withdraws. Once the sirens have gone, every dog in the city breathes out."
+   },
+   {
+    "id": "amen-dream-15",
+    "title": "Sleep Return",
+    "seconds": 219,
+    "price": 50,
+    "story": "最初の曲で開いた穴を、走り続けた拍で縫い閉じる。目を覚ますとラジオはまだ枕の下にある。",
+    "story_en": "A beat that never stopped running stitches up the hole the first track opened. You wake, and the radio is still under your pillow."
+   }
+  ],
+  "cover": "art/amen-dream.jpg",
+  "description_en": "There is a city you can only run through while asleep. With fine breakbeats underfoot, race from the underpass to a low-tide road and the morning deliveries."
+ },
+ {
+  "id": "catchy-tech-house",
+  "title": "Catchy Tech House Sessions",
+  "artist": "Shyko-ne",
+  "track_count": 3,
+  "genre": "Tech House",
+  "preview_path": "audio/Catchy_Tech_House_Sessions_Preview.mp3",
+  "preview_seconds": 72.046,
+  "description": "偶然つながった通話から始まる、知らないパーティーの三場面。ポケットの中、マイクの前、夜明けのプールサイド。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 150,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/catchy-tech-house-sessions-preview",
+  "sha256": "f172947079505a44a436d7085d8c8cf505285cd297317a6762dfdecffdb9fd9a",
+  "tracks": [
+   {
+    "id": "catchy-tech-house-01",
+    "title": "Pocket Dial",
+    "seconds": 270,
+    "price": 50,
+    "story": "弾む拍をポケット越しの会話に見立てる。誤発信の向こうから聞こえたパーティーへ、電話を切らずに向かう。",
+    "story_en": "A bouncing beat as a conversation heard through a pocket. You head for the party at the other end of a misdial without hanging up."
+   },
+   {
+    "id": "catchy-tech-house-02",
+    "title": "Check One",
+    "seconds": 251,
+    "price": 50,
+    "story": "低い反復を基準に、アクセントの位置を探す。マイクのチェックに客が一人だけ返事をして、そのまま夜が始まる。",
+    "story_en": "With a low loop as your guide, find where the accents fall. One guest answers the mic check, and just like that the night begins."
+   },
+   {
+    "id": "catchy-tech-house-03",
+    "title": "Daylight Rebate",
+    "seconds": 292,
+    "price": 50,
+    "story": "三分を過ぎて重さが緩み、朝の光が入り込む。帰りの小銭を使って、もう一曲だけかけてもらった。",
+    "story_en": "After three minutes the weight eases and morning light comes in. The change for the ride home buys just one more song."
+   }
+  ],
+  "cover": "art/catchy-tech-house.jpg",
+  "description_en": "Three scenes from a stranger's party that begins with an accidental call: inside a pocket, at the microphone, and by the pool at dawn."
+ },
+ {
+  "id": "carousel-after-hours",
+  "title": "Carousel After Hours",
+  "artist": "Shyko-ne",
+  "track_count": 1,
+  "genre": "Tech House",
+  "preview_path": "audio/Carousel_After_Hours_Preview.mp3",
+  "preview_seconds": 48.039,
+  "description": "誰も並んでいない回転木馬に灯りが戻る。閉園のアナウンスのあとに始まる、係員ひとりのためのダンスミュージック。",
+  "price_per_track_jpy": 50,
+  "album_total_jpy": 50,
+  "sale_ready": false,
+  "soundcloud_url": "https://soundcloud.com/shyko-ne/carousel-after-hours-preview",
+  "sha256": "90875a1b89fdfeff7a9556d99af3ba89d04c88e371c9878d6032158882ffe5cc",
+  "tracks": [
+   {
+    "id": "carousel-after-hours-01",
+    "title": "Carousel After Hours",
+    "seconds": 248,
+    "price": 50,
+    "story": "124 BPMの周回に深い切れ目をつくる。閉園後、係員が最後の一周を自分のために回す。木馬が同じ柱を通り過ぎるたび、今日ここで別れた人たちの顔が一人ずつ灯る。",
+    "story_en": "Deep breaks are cut into a 124 BPM rotation. After closing, the attendant runs one last ride for themselves. Each time the horses pass the same pillar, the faces of those who said goodbye here today light up one by one."
+   }
+  ],
+  "cover": "art/carousel-after-hours.jpg",
+  "description_en": "The lights return to a merry-go-round with no queue. Dance music for a lone attendant, starting after the closing announcement."
+ }
+]
