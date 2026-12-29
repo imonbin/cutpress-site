@@ -223,5 +223,14 @@
   "file": "025.glsl",
   "thumb": "shader-025.jpg",
   "date": "2026-12-28"
+ },
+ {
+  "no": 26,
+  "title": "Breathing Julia",
+  "kind": "フラクタル",
+  "note": "生成りの紙に墨で描いたジュリア集合が、ゆっくり呼吸するように形を変え、朱の縁取りが渦の奥へ流れ込む",
+  "file": "026.glsl",
+  "thumb": "shader-026.jpg",
+  "date": "2026-12-29"
  }
 ]
