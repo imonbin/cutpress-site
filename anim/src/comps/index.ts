@@ -25,6 +25,7 @@ import { ScrapKaleido } from "./ScrapKaleido";
 import { MirrorFlip } from "./MirrorFlip";
 import { FoldedBand } from "./FoldedBand";
 import { SpringStack } from "./SpringStack";
+import { OddReflection } from "./OddReflection";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -53,4 +54,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "MirrorFlip", component: MirrorFlip, frames: 270 },
   { id: "FoldedBand", component: FoldedBand, frames: 300 },
   { id: "SpringStack", component: SpringStack, frames: 270 },
+  { id: "OddReflection", component: OddReflection, frames: 270 },
 ];
