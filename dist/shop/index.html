@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=20261229142815">
-<link rel="stylesheet" href="../assets/gallery.css?v=20261229142815">
+<link rel="stylesheet" href="../assets/site.css?v=20261229222833">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261229222833">
 <link rel="alternate" hreflang="ja" href="https://cutpress.net/shop/"><link rel="alternate" hreflang="en" href="https://cutpress.net/shop/en/">
 <link rel="canonical" href="https://cutpress.net/shop/">
 <meta property="og:url" content="https://cutpress.net/shop/">
@@ -46,7 +46,7 @@
 </header>
 <main>
 <style>
-.rs{padding-bottom:150px}.rs-hero{background:linear-gradient(90deg,rgba(7,8,10,.78),rgba(7,8,10,.35) 50%,rgba(7,8,10,.04)),#171819 var(--rs-hero-image,url(/shop/art/shop-hero-2026-12-28-1.webp)) 78% 50%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}.rs-lang{margin:20px 0 0}.rs-lang a{display:inline-block;padding:10px 0;color:#F5F3ED}
+.rs{padding-bottom:80px}.site-footer{padding-bottom:230px}.rs-hero{background:linear-gradient(90deg,rgba(7,8,10,.78),rgba(7,8,10,.35) 50%,rgba(7,8,10,.04)),#171819 var(--rs-hero-image,url(/shop/art/shop-hero-2026-12-28-1.webp)) 78% 50%/cover;color:#F5F3ED;border:0}.rs-hero h1{margin:0 0 20px;font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.05em;overflow-wrap:anywhere}.rs-hero .lead{color:#D9D5CA}.rs-hero .lead a{color:#F5F3ED}.rs-lang{margin:20px 0 0}.rs-lang a{display:inline-block;padding:10px 0;color:#F5F3ED}
 html[lang="ja"] .bl-en,html[lang="en"] .bl-ja{display:none}
 #bearing-load{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.18fr);gap:clamp(24px,4vw,72px);padding:24px 0 48px;margin-bottom:48px;border-top:3px solid #ad4225;border-bottom:1px solid #aaa59d;scroll-margin-top:100px}
 #bearing-load img{width:100%;height:auto;display:block;margin:16px 0 8px}
@@ -68,16 +68,29 @@ html[lang="ja"] .bl-en,html[lang="en"] .bl-ja{display:none}
 .rs-seek{display:flex;align-items:center;gap:12px;margin:0 0 8px 39px;font-size:14px;font-variant-numeric:tabular-nums}.rs .rs-seek input{flex:1;min-width:0;width:auto;height:32px;margin:0}
 #rs-cart{position:fixed;z-index:20;left:0;right:0;bottom:0;background:#171819;color:#F5F3ED;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}#rs-cart .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}#rs-cart b{font-size:18px}#rs-note{flex:1 1 200px;font-size:13px}#rs-pay:disabled{background:#3A3B3D;color:#D9D5CA;cursor:default}
 @media(max-width:600px){#rs-note{order:3;flex-basis:100%}#rs-cart .btn{min-height:46px;padding:0 20px}}
+.rs-radio{margin:16px 0 0}.rs-radio .btn{gap:10px}
+#rs-cart .wrap.rs-now{flex-wrap:nowrap;gap:12px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #3A3B3D}
+#rs-cart button.rs-ic{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.rs-ic svg{width:18px;height:18px;fill:currentColor}#rs-cart button.rs-ic:disabled{opacity:.35;cursor:default}
+#rs-cart button#rs-toggle{background:#F5F3ED;color:#171819}
+#rs-art{flex:none;width:44px;height:44px;object-fit:cover}
+.rs-what{flex:1 1 180px;min-width:0;line-height:1.4}.rs-what span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rs-title{font-weight:700;font-size:15px}#rs-sub{font-size:13px;color:#D9D5CA}
+.rs-time{flex:2 1 260px;display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.rs-time input{flex:1;min-width:0}
+.rs-vol{flex:none;display:flex;align-items:center}.rs-vol input{width:96px}
+#rs-cart input[type=range]{height:32px;margin:0;accent-color:#E0694A;cursor:pointer}
+#rs-cart button#rs-radio{flex:none;min-height:44px;padding:0 16px;border:1px solid #F5F3ED;border-radius:22px;background:none;color:#F5F3ED;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}#rs-cart button#rs-radio[aria-pressed=true]{background:#B4472A;border-color:#B4472A}
+#rs-cart [hidden]{display:none!important}
+@media(max-width:800px){#rs-cart .wrap.rs-now{flex-wrap:wrap;gap:4px 8px}.rs-what{flex:1 1 0}.rs-time{order:5;flex:1 1 60%}.rs-vol{order:6}.rs-vol input{width:72px}.rs-buy.rs-empty{display:none!important}#rs-cart .wrap.rs-now:has(+.rs-empty){border:0;margin:0;padding-bottom:0}}
+@media(max-width:480px){#rs-prev,#rs-art{display:none!important}#rs-cart button#rs-radio{padding:0 12px}}
 #rs-receipt{padding:24px 0;border-bottom:1px solid #D9D5CA}.rs-get{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #D9D5CA}.rs-get strong{flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 <section id="rs-receipt" hidden aria-live="polite"><div class="wrap"></div></section>
-<section class="page-hero rs-hero"><div class="wrap"><h1>Shyko-ne</h1><p class="lead"><a href="#bearing-load">BEARING LOAD EP を無料で聴く ↓</a><br>販売曲は1曲50円（税込）。<br>試聴は、音質を抑えた軽いデータです。<br>購入した曲は、高音質のFLACとMP3でダウンロードできます。</p><p class="rs-lang"><a href="/shop/en/" lang="en" hreflang="en">English</a></p></div></section>
+<section class="page-hero rs-hero"><div class="wrap"><h1>Shyko-ne</h1><p class="lead"><a href="#bearing-load">BEARING LOAD EP を無料で聴く ↓</a><br>販売曲は1曲50円（税込）。<br>試聴は、音質を抑えた軽いデータです。<br>購入した曲は、高音質のFLACとMP3でダウンロードできます。</p><p class="rs-lang"><a href="/shop/en/" lang="en" hreflang="en">English</a></p><p class="rs-radio"><button class="btn btn-primary" type="button" data-radio aria-pressed="false"><span lang="ja" class="bl-ja">ラジオで聴く（全曲ランダム）</span><span lang="en" class="bl-en">Play radio (shuffle all)</span></button></p></div></section>
 <section class="section rs"><div class="wrap"><section id="bearing-load" aria-labelledby="bl-name">
 <div><strong><span lang="ja" class="bl-ja">無料で聴く　/　16:05</span><span lang="en" class="bl-en">Listen free　/　16:05</span></strong><img src="/shop/free/bearing-load/bearing-load.png" alt="Shyko-ne — BEARING LOAD EP" width="1254" height="1254"><small>SHYKO-NE　 /　 CUTPRESS　 ·　 MINIMAL TECHNO</small></div>
 <div><h2 id="bl-name">BEARING LOAD EP</h2><b><span lang="ja" class="bl-ja">全3曲フル再生・購入不要</span><span lang="en" class="bl-en">3 full tracks · No purchase needed</span></b><p><span lang="ja" class="bl-ja">工場が閉まる前の晩、父は僕に、機械の調子は足の裏でわかると言った。最後の夜勤に残ったのは僕ひとり。靴を脱いで、冷たい床に立ってみる。</span><span lang="en" class="bl-en">The night before the factory closed, Dad told me you could feel how a machine was running through the soles of your feet. I was alone on the last shift. I took off my shoes and stood on the cold floor.</span></p><div class="bl-song"><div class="rs-bar"><strong>01　Blind Torque</strong><span>137 BPM　5:08</span></div><p><span lang="ja" class="bl-ja">手元の灯りを落とす。五つ数えるたびに、右のかかとを小さな衝撃がたたく。四拍で回るはずの軸に、いつからかもうひとつの拍が紛れ込んでいた。</span><span lang="en" class="bl-en">I switched off the work light. Every five counts, a faint knock struck my right heel. Somewhere along the way, an extra beat had slipped into the shaft’s steady four.</span></p><audio controls preload="none" aria-label="Blind Torque" src="/shop/free/bearing-load/01_Blind_Torque.mp3"></audio></div><div class="bl-song"><div class="rs-bar"><strong>02　Shear Pin</strong><span>141 BPM　5:13</span></div><p><span lang="ja" class="bl-ja">乾いた音が一度だけ響き、ベルトがたるんだ。大きな歯車を守るため、真っ先に折れるように作られたピン。拾い上げると、断面だけが明るい銀色をしていた。</span><span lang="en" class="bl-en">One dry crack and the belt went slack. The pin was made to break first, to save the big gear. I picked it up. Only the broken face shone silver.</span></p><audio controls preload="none" aria-label="Shear Pin" src="/shop/free/bearing-load/02_Shear_Pin.mp3"></audio></div><div class="bl-song"><div class="rs-bar"><strong>03　Below Grade</strong><span>134 BPM　5:44</span></div><p><span lang="ja" class="bl-ja">主電源を切っても、足の裏には低い唸りが残った。地下の搬入口を開けると、壁の向こうを始発が通る。父が毎朝ここで煙草を吸っていた理由が、少しわかった。</span><span lang="en" class="bl-en">I cut the power, but a low hum lingered underfoot. I opened the basement loading door as the first train passed behind the wall. I began to understand why Dad came down here every morning for a smoke.</span></p><audio controls preload="none" aria-label="Below Grade" src="/shop/free/bearing-load/03_Below_Grade.mp3"></audio></div></div></section><h2 style="margin-bottom:2rem"><span lang="ja" class="bl-ja">ダウンロード販売</span><span lang="en" class="bl-en">Music downloads</span></h2><div id="rs-list"></div>
 <noscript><p>試聴にはJavaScriptが必要です。</p></noscript>
 <p class="note">ダウンロードできるのは注文の作成から72時間です。購入後に開くページのURLを保存してください。自動のメールは届きません。困ったときは<a href="../contact">お問い合わせ</a>ください。<br><a href="../tokushoho">特定商取引法に基づく表記</a>　<a href="../privacy">プライバシー</a></p></div></section>
-<div id="rs-cart"><div class="wrap"><b id="rs-count"></b><span id="rs-note" role="status"></span><button class="btn btn-primary" id="rs-pay" type="button" disabled>販売準備中</button></div></div>
+<div id="rs-cart"><div class="wrap rs-now"><button class="rs-ic" id="rs-prev" type="button" hidden></button><button class="rs-ic" id="rs-toggle" type="button"></button><button class="rs-ic" id="rs-next" type="button" hidden></button><img id="rs-art" alt="" width="44" height="44" hidden><div class="rs-what"><span id="rs-title"></span><span id="rs-sub"></span></div><div class="rs-time" hidden><input id="rs-pos" type="range" min="0" step="1" value="0"><span id="rs-clock"></span></div><div class="rs-vol"><button class="rs-ic" id="rs-mute" type="button"></button><input id="rs-level" type="range" min="0" max="100" step="1" value="100"></div><button id="rs-radio" type="button" data-radio aria-pressed="false"></button></div><div class="wrap rs-buy"><b id="rs-count"></b><span id="rs-note" role="status"></span><button class="btn btn-primary" id="rs-pay" type="button" disabled>販売準備中</button></div></div>
 <script type="module">
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], pay = $('#rs-pay'), note = $('#rs-note')
 const el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props)
@@ -122,54 +135,158 @@ try {
 const selected = () => all('#rs-list input[type=checkbox]:checked').map(e => e.value)
 function update() {
   const n = selected().length
+  $('.rs-buy').classList.toggle('rs-empty', !n && active)
   $('#rs-count').textContent = songs(n) + '　' + yen(50 * n)
-  pay.disabled = !n || !active
+  pay.disabled = !n || !active || n > 100
   pay.textContent = active ? L('支払いへ進む', 'Checkout') : !region ? L('購入できない地域です', 'Not available here') : L('販売準備中', 'Coming soon')
-  note.textContent = active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : !region ? L('EUとイギリスからは購入できません。試聴はできます', 'Not on sale in the EU or UK yet. You can still listen to every track in full') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
+  note.textContent = n > 100 ? L('1回のお会計は100曲までです。曲数を減らして分けてご購入ください。', 'Choose up to 100 tracks per order.') : active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : !region ? L('EUとイギリスからは購入できません。試聴はできます', 'Not on sale in the EU or UK yet. You can still listen to every track in full') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
 }
-// 曲ごとのフル試聴。プレーヤーは1つだけで、押した曲の下に再生位置を出す
+// 曲ごとのフル試聴とラジオ。プレーヤーは1つだけで、押した曲の下にも再生位置を出す
 const player = new Audio(), seek = el('div', '', { className: 'rs-seek' }), pos = el('input', '', { type: 'range', min: 0, step: 1, value: 0 }), now = el('span', '0:00')
 player.preload = 'none'; pos.setAttribute('aria-label', L('再生位置', 'Playback position')); seek.append(pos, now)
 let current = null, dragging = false
-const mark = () => { if (!current) return; const on = !player.paused; current.btn.innerHTML = icon(on); current.btn.setAttribute('aria-pressed', on); current.btn.setAttribute('aria-label', L(current.t.title + (on ? ' を止める' : ' をフルで試聴'), (on ? 'Pause ' : 'Play ') + current.t.title)) }
-function listen(t, r, btn, box) {
-  if (current?.btn === btn) return player.paused ? player.play().catch(fail) : player.pause()
-  player.pause(); mark()
-  current = { t, btn }; player.src = '/shop/listen/' + t.id; pos.max = t.seconds; pos.value = 0; now.textContent = '0:00'
-  box.firstChild.after(seek)
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: 'Shyko-ne', album: r.title, artwork: [{ src: '/shop/' + r.cover, sizes: '1000x1000', type: 'image/jpeg' }] })
+const label = (e, text) => { e.setAttribute('aria-label', text); e.title = text }
+const mark = () => { if (!current?.btn) return; const on = !player.paused; current.btn.innerHTML = icon(on); current.btn.setAttribute('aria-pressed', on); current.btn.setAttribute('aria-label', L(current.title + (on ? ' を止める' : ' をフルで試聴'), (on ? 'Pause ' : 'Play ') + current.title)) }
+
+// 下のバー。いま鳴っているもの（1曲試聴・無料EP・ダイジェスト・ラジオ）を1か所で表示して操作する
+const svg = d => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '"/></svg>'
+const bar = { toggle: $('#rs-toggle'), prev: $('#rs-prev'), next: $('#rs-next'), art: $('#rs-art'), title: $('#rs-title'), sub: $('#rs-sub'), time: $('.rs-time'), pos: $('#rs-pos'), clock: $('#rs-clock'), mute: $('#rs-mute'), level: $('#rs-level'), radio: $('#rs-radio') }
+bar.prev.innerHTML = svg('M2 2h2.5v12H2zM14 1.5v13L5 8z'); bar.next.innerHTML = svg('M11.5 2H14v12h-2.5zM2 1.5v13L11 8z')
+label(bar.prev, L('前の曲', 'Previous track')); label(bar.next, L('次の曲', 'Next track'))
+bar.pos.setAttribute('aria-label', L('再生位置', 'Playback position')); bar.level.setAttribute('aria-label', L('音量', 'Volume'))
+bar.title.textContent = L('Shyko-ne ラジオ', 'Shyko-ne Radio'); bar.sub.textContent = L('全曲をランダムに流します', 'Shuffles every track')
+let live = null, radio = null, barDrag = false
+const session = 'mediaSession' in navigator ? navigator.mediaSession : null
+const length = () => Number.isFinite(live.media.duration) && live.media.duration > 0 ? live.media.duration : live.item.seconds || 0
+function show() {
+  const on = Boolean(live) && !live.media.paused
+  bar.toggle.innerHTML = icon(on); label(bar.toggle, on ? L('一時停止', 'Pause') : L('再生', 'Play'))
+  bar.prev.hidden = bar.next.hidden = !radio
+  bar.radio.textContent = radio ? L('ラジオ停止', 'Stop radio') : L('ラジオ', 'Radio')
+  all('[data-radio]').forEach(b => b.setAttribute('aria-pressed', Boolean(radio)))
+  if (!live) return
+  bar.time.hidden = false
+  const total = Math.floor(length())
+  bar.pos.max = total
+  if (!barDrag) bar.pos.value = live.media.currentTime
+  bar.clock.textContent = clock(barDrag ? Number(bar.pos.value) : Math.floor(live.media.currentTime)) + ' / ' + clock(total)
+}
+function follow(media, item) {
+  live = { media, item }; barDrag = false
+  bar.title.textContent = item.title; bar.sub.textContent = (radio ? L('ラジオ・', 'Radio · ') : '') + item.album
+  bar.art.src = item.cover; bar.art.hidden = false
+  if (session && window.MediaMetadata) session.metadata = new MediaMetadata({ title: item.title, artist: 'Shyko-ne', album: item.album, artwork: [{ src: item.cover, type: item.cover.endsWith('.png') ? 'image/png' : 'image/jpeg' }] })
+  show()
+}
+const broken = () => { bar.sub.textContent = L('再生できませんでした。もう一度お試しください', 'Could not play this. Please try again') }
+const resume = () => { if (live.media.error) live.media.load(); return live.media.play().catch(fail) }
+const fail = e => { if (e?.name !== 'AbortError') { now.textContent = L('再生できません', 'Cannot play'); if (!radio) broken() } }
+
+// 音量は全部のプレーヤーで共通。iPhone・iPad は本体の音量ボタンでしか変えられないので、消音だけ出す
+const phone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+const players = [player]
+let volume = 1, muted = false
+try { const v = Number(localStorage.getItem('cutpress-shop-volume') ?? 1); if (v >= 0 && v <= 1) volume = v } catch {}
+bar.level.hidden = phone
+function setVolume(v, m) {
+  volume = v; muted = m
+  for (const p of players) { if (!phone && p.volume !== v) p.volume = v; if (p.muted !== m) p.muted = m }
+  const off = m || !v
+  bar.level.value = m ? 0 : Math.round(v * 100)
+  bar.mute.innerHTML = svg('M1 5.5h3L8 2v12L4 10.5H1z' + (off ? 'M10 5.7l1-1 4.3 4.6-1 1zM14.3 4.7l1 1L11 10.3l-1-1z' : 'M10 5a4 4 0 0 1 0 6zM11.5 2.5a6.5 6.5 0 0 1 0 11v-1.6a5 5 0 0 0 0-7.8z'))
+  label(bar.mute, off ? L('音を出す', 'Unmute') : L('消音', 'Mute')); bar.mute.setAttribute('aria-pressed', off)
+  try { localStorage.setItem('cutpress-shop-volume', v) } catch {}
+}
+bar.level.oninput = () => setVolume(Number(bar.level.value) / 100, false)
+bar.mute.onclick = () => muted || !volume ? setVolume(volume || .7, false) : setVolume(volume, true)
+function wire(media, item) {
+  if (media !== player) players.push(media)
+  if (!phone) media.volume = volume
+  media.muted = muted
+  media.addEventListener('volumechange', () => { if (phone ? media.muted !== muted : media.volume !== volume || media.muted !== muted) setVolume(phone ? volume : media.volume, media.muted) })
+  for (const type of ['play', 'pause', 'ended', 'timeupdate', 'durationchange', 'seeked']) media.addEventListener(type, () => { if (live?.media === media) show() })
+  if (item) media.addEventListener('play', () => { stopRadio(); player.pause(); players.forEach(x => { if (x !== media) x.pause() }); follow(media, item) })
+}
+wire(player); setVolume(volume, false)
+bar.pos.oninput = () => { barDrag = true; show() }
+bar.pos.onchange = () => { live.media.currentTime = Number(bar.pos.value); barDrag = false; show() }
+
+function start(item) {
+  if (current && current !== item) { player.pause(); mark() }
+  current = item; player.src = item.src; pos.max = item.seconds; pos.value = 0; now.textContent = '0:00'
+  if (item.box) item.box.firstChild.after(seek); else seek.remove()
+  follow(player, item)
   player.play().catch(fail)
 }
-const fail = e => { if (e?.name !== 'AbortError') now.textContent = L('再生できません', 'Cannot play') }
+function listen(item) {
+  if (current === item && live?.media === player) return player.paused ? resume() : player.pause()
+  stopRadio(); start(item)
+}
 const freeTracks = all('#bearing-load audio')
+const freeItems = freeTracks.map((track, i) => ({ id: 'bearing-load-' + (i + 1), title: track.getAttribute('aria-label'), album: 'BEARING LOAD EP', cover: '/shop/free/bearing-load/bearing-load.png', seconds: [308, 313, 344][i], src: track.getAttribute('src') }))
 freeTracks.forEach((track, i) => {
-  track.onplay = () => {
-    player.pause()
-    all('audio').forEach(other => { if (other !== track) other.pause() })
-    if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:track.getAttribute('aria-label'),artist:'Shyko-ne',album:'BEARING LOAD EP',artwork:[{src:'/shop/free/bearing-load/bearing-load.png',type:'image/png'}]})
-  }
+  wire(track, freeItems[i])
+  track.onerror = broken
   track.onended = () => {
     const next = freeTracks[i+1]
     if(next){ next.currentTime=0; next.play().catch(()=>{}) }
   }
 })
-player.onplay = () => { all('audio').forEach(x => x.pause()); mark() }
-player.onpause = player.onended = mark
+
+// ラジオ：1曲まるごと聴ける曲を全部まぜて、一巡するまで同じ曲を流さない。曲が増えれば自動で入る
+const station = [...freeItems]
+function shuffle(last) {
+  const a = [...station]
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  if (a.length > 1 && a[0] === last) a.push(a.shift())
+  return a
+}
+function tune(step) {
+  if (!radio) return
+  if (step < 0 && (player.currentTime > 3 || !radio.at)) { player.currentTime = 0; return resume() }
+  radio.at += step
+  if (radio.at >= radio.list.length) radio.list.push(...shuffle(radio.list.at(-1)))
+  start(radio.list[radio.at])
+}
+function startRadio() {
+  players.forEach(x => x.pause())
+  radio = { list: shuffle(current), at: 0, misses: 0 }
+  if (session) { session.setActionHandler('nexttrack', () => tune(1)); session.setActionHandler('previoustrack', () => tune(-1)) }
+  tune(0)
+}
+function stopRadio() {
+  if (!radio) return
+  radio = null
+  if (session) { session.setActionHandler('nexttrack', null); session.setActionHandler('previoustrack', null) }
+  if (live) bar.sub.textContent = live.item.album
+  show()
+}
+all('[data-radio]').forEach(b => b.onclick = () => { if (radio) { stopRadio(); player.pause() } else startRadio() })
+bar.next.onclick = () => tune(1); bar.prev.onclick = () => tune(-1)
+bar.toggle.onclick = () => !live ? startRadio() : live.media.paused ? resume() : live.media.pause()
+player.onplay = () => { players.forEach(x => { if (x !== player) x.pause() }); if (live?.media !== player && current) follow(player, current); mark() }
+player.onplaying = () => { if (radio) radio.misses = 0 }
+player.onpause = mark
+player.onended = () => { mark(); tune(1) }
+// 読み込めない曲は飛ばす。続けて3曲だめなら通信の問題とみて止める
+player.onerror = () => { if (radio && ++radio.misses < 3) return tune(1); stopRadio(); player.pause(); mark(); broken() }
 player.ontimeupdate = () => { if (!dragging) { pos.value = player.currentTime; now.textContent = clock(Math.floor(player.currentTime)) } }
 pos.oninput = () => { dragging = true; now.textContent = clock(Number(pos.value)) }
 pos.onchange = () => { dragging = false; player.currentTime = Number(pos.value) }
+show()
 for (const [i, r] of releases.entries()) {
   const a = el('article'), top = el('div', '', { className: 'rs-bar' }), mid = el('div', '', { className: 'rs-bar' })
   top.append(el('span', r.genre + '　' + songs(r.track_count)))
+  if (r.id === 'night-routing') a.id = r.id
   if (r.soundcloud_url) top.append(el('a', 'SoundCloud', { href: r.soundcloud_url, target: '_blank', rel: 'noopener' }))
   const audio = el('audio', '', { controls: true, preload: 'none', src: '/shop/' + r.preview_path })
   audio.setAttribute('aria-label', L(r.title + ' の試聴', r.title + ' digest'))
   audio.setAttribute('controlslist', 'nodownload noplaybackrate'); audio.oncontextmenu = () => false
-  audio.onerror = () => { note.textContent = L('試聴を読み込めませんでした。ページを開き直してください。', 'Could not load the preview. Please reload the page.') }
-  audio.onplay = () => { player.pause(); all('audio').forEach(x => { if (x !== audio) x.pause() }) }
+  audio.onerror = broken
+  wire(audio, { title: r.title + L(' ダイジェスト', ' digest'), album: r.title, cover: '/shop/' + r.cover, seconds: r.preview_seconds })
   const pick = el('button', L('全曲を選ぶ ', 'Select all ') + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
   mid.append(el('span', L('ダイジェスト ', 'Digest ') + clock(Math.round(r.preview_seconds))), pick)
-  const d = el('details', '', { open: i === 0 })
+  const d = el('details', '', { open: i === 0 && r.track_count <= 20 })
   d.append(el('summary', L('1曲ずつ聴く・選ぶ（' + r.track_count + '曲）', 'Listen and choose tracks (' + r.track_count + ')')))
   for (const t of r.tracks) {
     const l = el('label'), box = el('div', '', { className: 'rs-track' })
@@ -179,7 +296,9 @@ for (const [i, r] of releases.entries()) {
     if (full.has(t.id)) {
       const b = el('button', '', { type: 'button', className: 'rs-play', innerHTML: icon(false) })
       b.setAttribute('aria-label', L(t.title + ' をフルで試聴', 'Play ' + t.title)); b.setAttribute('aria-pressed', false)
-      b.onclick = () => listen(t, r, b, box)
+      const item = { id: t.id, title: t.title, album: r.title, cover: '/shop/' + r.cover, seconds: t.seconds, src: '/shop/listen/' + t.id, btn: b, box }
+      station.push(item)
+      b.onclick = () => listen(item)
       row.append(b)
     }
     box.append(row)
@@ -193,6 +312,7 @@ for (const [i, r] of releases.entries()) {
   a.append(audio, mid, d)
   $('#rs-list').append(a)
 }
+if (location.hash === '#night-routing') $('#night-routing')?.scrollIntoView()
 $('#rs-list').onchange = update
 addEventListener('pageshow', update); update()
 pay.onclick = async () => {
@@ -300,7 +420,7 @@ if (location.hash.startsWith('#order=') && /^[0-9a-f]{64}$/.test(token)) {
 </div>
 </div>
 </footer>
-<script src="../assets/site.js?v=20261229142815"></script>
-<script src="../assets/gallery.js?v=20261229142815"></script>
+<script src="../assets/site.js?v=20261229222833"></script>
+<script src="../assets/gallery.js?v=20261229222833"></script>
 </body>
 </html>
