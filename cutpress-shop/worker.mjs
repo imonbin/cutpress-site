@@ -45,7 +45,7 @@ async function handle(req,env){
   const len=Number(req.headers.get('content-length'))
   if(!len||len>4096)return reply(413)
   const ids=await req.json().catch(()=>null)
-  if(!Array.isArray(ids)||!ids.length||ids.length>80||new Set(ids).size!==ids.length)return reply(400)
+  if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)return reply(400)
   const catalog=await (await env.ASSETS.fetch(u.origin+'/shop/catalog.json')).json()
   const tracks=new Map(catalog.flatMap(r=>r.tracks.map(t=>[t.id,t.title])))
   if(ids.some(id=>!tracks.has(id)))return reply(400)

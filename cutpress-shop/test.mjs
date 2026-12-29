@@ -3,12 +3,12 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 const catalog=JSON.parse(fs.readFileSync('static/shop/catalog.json'))
-assert.equal(catalog.length,8)
+assert.equal(catalog.length,9)
 for(const r of catalog)assert.ok(fs.statSync('static/shop/'+r.cover).size>10000)
 for(const r of catalog)assert.equal(createHash('sha256').update(fs.readFileSync('static/shop/'+r.preview_path)).digest('hex'),r.sha256)
 const flac=i=>(i.startsWith('ritual-protocol-')?'05_Ritual_Protocol_20_FLAC/':'cutpress-private-audio/masters/')+i+'.flac'
-const ids=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(ids.flatMap(i=>[[flac(i),'FLAC'],['mp3/'+i+'.mp3','MP3']]))
-assert.equal(map.size,160)
+const ids=catalog[0].tracks.map(t=>t.id),oldIds=catalog.slice(1).flatMap(r=>r.tracks.map(t=>t.id)),allIds=catalog.flatMap(r=>r.tracks.map(t=>t.id)),map=new Map(allIds.flatMap(i=>[[flac(i),'FLAC'],['mp3/'+i+'.mp3','MP3']]))
+assert.equal(map.size,360)
 const origin='https://cutpress.net'
 const env={ORIGIN:origin,SALES:'off',STRIPE_SECRET_KEY:'sk_live_mock',ASSETS:{fetch:async()=>Response.json(catalog)},VAULT:{list:async({prefix})=>({objects:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:4}))}),put:async(k,v)=>map.set(k,v),get:async k=>map.has(k)?new Response(map.get(k)):null}}
 let token,total,charge,s
@@ -37,7 +37,14 @@ env.STRIPE_SECRET_KEY='sk_live_mock';await check('checkout',503,ids);delete env.
 await check('checkout',400,['unknown'])
 await check('checkout',400,[ids[0],ids[0]])
 await check('checkout',200,ids)
+assert.equal(total,5000)
+assert.equal(ids.length,100)
+for(const id of ids)for(const f of ['flac','mp3'])await check('download?id='+id+'&format='+f,200)
+await check('checkout',400,[...ids,oldIds[0]])
+await check('checkout',200,oldIds)
 assert.equal(total,4000)
+await check('checkout',200,[ids.at(-1),oldIds[0]])
+assert.equal(total,100)
 await check('checkout',200,ids.slice(0,20))
 assert.equal(total,1000)
 map.delete(flac(ids[1]))
@@ -46,7 +53,7 @@ map.delete('mp3/'+ids[2]+'.mp3')
 await check('checkout',409,[ids[2]])
 await check('checkout',200,[ids[0]])
 assert.equal(total,50)
-assert.ok(ids[0].startsWith('ritual-protocol-'))
+assert.ok(ids[0]==='night-routing-001')
 await check('order',200)
 const path='download?id='+ids[0]
 await check(path,200)
@@ -102,5 +109,5 @@ for(const [country,active,code] of [['JP',true,200],['US',true,200],['KR',true,2
  assert.equal((await at('checkout',{method:'POST',headers:{origin,'content-type':'application/json','content-length':'20'},body:JSON.stringify([ids[0]])})).status,code)
 }
 // 以前からの60曲も受け取れる
-const last=ids.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
-console.log('PASS 8 previews, 80 items, checkout and access controls (mock)')
+const last=oldIds.at(-1);await check('checkout',200,[last]);for(const f of ['flac','mp3'])await check('download?id='+last+'&format='+f,200)
+console.log('PASS 9 previews, 180 items, checkout and access controls (mock)')
