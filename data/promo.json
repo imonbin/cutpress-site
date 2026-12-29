@@ -89,22 +89,27 @@
    "date": "2026-12-29",
    "kind": "anim",
    "no": 26
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "art",
+   "no": 28
   }
  ],
  "today": {
-  "date": "2026-12-29",
-  "kind": "anim",
-  "no": 26,
-  "title": "重さで詰まる山形",
-  "file": "promo-20261229.mp4",
+  "date": "2026-12-30",
+  "kind": "art",
+  "no": 28,
+  "title": "はんこの羊と松",
+  "file": "promo-20261230.mp4",
   "captions": {
-   "threads": "今日のアニメーション「重さで詰まる山形」\n\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズ…\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：STATIC ORACLE（Strudel で作曲）",
-   "instagram": "今日のアニメーション「重さで詰まる山形」\n\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズムが生まれます。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：STATIC ORACLE（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
-   "x": "今日のアニメーション「重さで詰まる山形」\n山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまく…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のアニメーション「重さで詰まる山形」　山形のシートを1枚ずつ上から落として積んでいきます。下のほうほど上の重さがかかってすき間がせまくなり、デザイン案041の詰まっていくリズ…　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "threads": "今日のAIアート「はんこの羊と松」\n\n消しゴムはんこを朱と藍で押したように、松と梅のあいだを歩く羊たちを表しました。\n\n毎日ひとつ、新しいAIアートをサイトで公開しています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：BODY CONTROL（Strudel で作曲）\n※AIを使って制作しています",
+   "instagram": "今日のAIアート「はんこの羊と松」\n\n消しゴムはんこを朱と藍で押したように、松と梅のあいだを歩く羊たちを表しました。\n\n毎日ひとつ、新しいAIアートをサイトで公開しています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：BODY CONTROL（Strudel で作曲）\n※AIを使って制作しています\n\n#AIアート #ちぎり絵 #デジタルアート #CUTPRESS",
+   "x": "今日のAIアート「はんこの羊と松」\n消しゴムはんこを朱と藍で押したように、松と梅のあいだを歩く羊たちを表しました。\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
+   "tiktok": "今日のAIアート「はんこの羊と松」　消しゴムはんこを朱と藍で押したように、松と梅のあいだを歩く羊たちを表しました。　サイトはプロフィールから #AIアート #ちぎり絵 #デジタルアート #CUTPRESS",
    "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261229.mp4"
+   "ai": true,
+   "video_url": "https://cutpress.net/assets/promo/promo-20261230.mp4"
   },
   "posted": {}
  }

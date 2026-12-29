@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=20261229184926">
-<link rel="stylesheet" href="../assets/gallery.css?v=20261229184926">
+<link rel="stylesheet" href="../assets/site.css?v=20261230025600">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261230025600">
 <link rel="alternate" hreflang="ja" href="https://cutpress.net/shop/"><link rel="alternate" hreflang="en" href="https://cutpress.net/shop/en/">
 <link rel="canonical" href="https://cutpress.net/shop/">
 <meta property="og:url" content="https://cutpress.net/shop/">
@@ -137,9 +137,9 @@ function update() {
   const n = selected().length
   $('.rs-buy').classList.toggle('rs-empty', !n && active)
   $('#rs-count').textContent = songs(n) + '　' + yen(50 * n)
-  pay.disabled = !n || !active
+  pay.disabled = !n || !active || n > 100
   pay.textContent = active ? L('支払いへ進む', 'Checkout') : !region ? L('購入できない地域です', 'Not available here') : L('販売準備中', 'Coming soon')
-  note.textContent = active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : !region ? L('EUとイギリスからは購入できません。試聴はできます', 'Not on sale in the EU or UK yet. You can still listen to every track in full') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
+  note.textContent = n > 100 ? L('1回のお会計は100曲までです。曲数を減らして分けてご購入ください。', 'Choose up to 100 tracks per order.') : active ? L('注文の作成から72時間ダウンロードできます', 'Download within 72 hours of placing your order') : !region ? L('EUとイギリスからは購入できません。試聴はできます', 'Not on sale in the EU or UK yet. You can still listen to every track in full') : L('いまは試聴と曲選びだけできます', 'Preview only for now')
 }
 // 曲ごとのフル試聴とラジオ。プレーヤーは1つだけで、押した曲の下にも再生位置を出す
 const player = new Audio(), seek = el('div', '', { className: 'rs-seek' }), pos = el('input', '', { type: 'range', min: 0, step: 1, value: 0 }), now = el('span', '0:00')
@@ -277,6 +277,7 @@ show()
 for (const [i, r] of releases.entries()) {
   const a = el('article'), top = el('div', '', { className: 'rs-bar' }), mid = el('div', '', { className: 'rs-bar' })
   top.append(el('span', r.genre + '　' + songs(r.track_count)))
+  if (r.id === 'night-routing') a.id = r.id
   if (r.soundcloud_url) top.append(el('a', 'SoundCloud', { href: r.soundcloud_url, target: '_blank', rel: 'noopener' }))
   const audio = el('audio', '', { controls: true, preload: 'none', src: '/shop/' + r.preview_path })
   audio.setAttribute('aria-label', L(r.title + ' の試聴', r.title + ' digest'))
@@ -285,7 +286,7 @@ for (const [i, r] of releases.entries()) {
   wire(audio, { title: r.title + L(' ダイジェスト', ' digest'), album: r.title, cover: '/shop/' + r.cover, seconds: r.preview_seconds })
   const pick = el('button', L('全曲を選ぶ ', 'Select all ') + yen(r.album_total_jpy), { type: 'button', className: 'btn btn-line btn-sm' })
   mid.append(el('span', L('ダイジェスト ', 'Digest ') + clock(Math.round(r.preview_seconds))), pick)
-  const d = el('details', '', { open: i === 0 })
+  const d = el('details', '', { open: i === 0 && r.track_count <= 20 })
   d.append(el('summary', L('1曲ずつ聴く・選ぶ（' + r.track_count + '曲）', 'Listen and choose tracks (' + r.track_count + ')')))
   for (const t of r.tracks) {
     const l = el('label'), box = el('div', '', { className: 'rs-track' })
@@ -311,6 +312,7 @@ for (const [i, r] of releases.entries()) {
   a.append(audio, mid, d)
   $('#rs-list').append(a)
 }
+if (location.hash === '#night-routing') $('#night-routing')?.scrollIntoView()
 $('#rs-list').onchange = update
 addEventListener('pageshow', update); update()
 pay.onclick = async () => {
@@ -413,12 +415,12 @@ if (location.hash.startsWith('#order=') && /^[0-9a-f]{64}$/.test(token)) {
 </nav>
 </div>
 <div class="footer-bottom">
-<p>© CUTPRESS　2026.12.29 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<p>© CUTPRESS　2026.12.30 更新　掲載写真の一部はイメージです（AI生成）。</p>
 <div class="footer-legal"><a href="../privacy">プライバシー</a><a href="../terms">ご利用案内</a><a href="../tokushoho">特定商取引法に基づく表記</a><a href="../sitemap">サイトマップ</a></div>
 </div>
 </div>
 </footer>
-<script src="../assets/site.js?v=20261229184926"></script>
-<script src="../assets/gallery.js?v=20261229184926"></script>
+<script src="../assets/site.js?v=20261230025600"></script>
+<script src="../assets/gallery.js?v=20261230025600"></script>
 </body>
 </html>
