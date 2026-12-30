@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmonograph（シェーダー No.027）｜CUTPRESS カットプレス</title>
+<meta name="description" content="生成りの紙の上で、振り子の描く墨の線がゆっくり位相を変えて重なり、朱のペン先が渦の中心へと巡る">
+<meta property="og:title" content="Harmonograph（シェーダー No.027）｜CUTPRESS カットプレス">
+<meta property="og:description" content="生成りの紙の上で、振り子の描く墨の線がゆっくり位相を変えて重なり、朱のペン先が渦の中心へと巡る">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=20261230103957">
+<link rel="stylesheet" href="../assets/gallery.css?v=20261230103957">
+<link rel="canonical" href="https://cutpress.net/shaders/027">
+<meta property="og:url" content="https://cutpress.net/shaders/027">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="../" aria-label="CUTPRESS カットプレス トップへ"><img class="logo-img" src="../assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34"><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="../wear">ウェア</a>
+<a href="../colors">色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../gallery">ギャラリー</a>
+<a href="../library">ライブラリ</a>
+<a href="https://gen.cutpress.net/">AIで作る</a>
+<a href="../order">作り方</a>
+<a href="../music">音楽</a>
+<a href="../shop/">音楽ショップ</a>
+<a href="../journal/">ブログ</a>
+<a href="../duststudio">ほかの活動</a>
+<a class="btn btn-line btn-sm" href="../contact">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../shaders">シェーダー</a>　/　No.027　ハーモノグラフ</p><h1>Harmonograph</h1><p class="lead">生成りの紙の上で、振り子の描く墨の線がゆっくり位相を変えて重なり、朱のペン先が渦の中心へと巡る</p></div></section><section class="section"><div class="wrap"><div class="sh-stage sh-big"><canvas class="sh-live" data-src="../assets/shaders/027.glsl"></canvas><img class="sh-fallback" src="../assets/img/shader-027.jpg" alt=""></div><p class="muted small">画面をドラッグすると動きが変わるものもあります（iMouse）。</p><div class="actions"><button class="btn btn-primary" type="button" data-copy="#sh-code">コードをコピー</button><a class="btn btn-line" href="https://www.shadertoy.com/new" target="_blank" rel="noopener">Shadertoy で開く</a></div><p class="small muted">Shadertoy では「New」のコードを全部消して、コピーしたコードを貼り付け、▶（Compile）を押すとそのまま動きます。</p><pre class="sh-code"><code id="sh-code">// CUTPRESS shader 027 &quot;Harmonograph&quot; — ハーモノグラフ：生成りの紙の上で、振り子の描く墨の線がゆっくり位相を変えて重なり、朱のペン先が渦の中心へと巡る
+// Shadertoy-compatible. Uniforms: iResolution, iTime.
+
+const vec3 PAPER = vec3(0.961, 0.953, 0.929);
+const vec3 INK   = vec3(0.090, 0.094, 0.098);
+const vec3 SHU   = vec3(0.706, 0.278, 0.165);
+
+#define SEG 520
+#define TMAX 58.0
+
+const float DAMP = 0.024;
+const vec4 FREQ = vec4(1.0, 2.01, 1.105, 2.0); // x1, x2, y1, y2
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// complex multiply: advances a phasor by one step
+vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+
+// two damped pendulums driving the pen (closed form, used for the pen tip)
+vec2 pen(float t, float ph) {
+    float d = exp(-DAMP * t);
+    float x = sin(FREQ.x * t + ph) * 0.40 + sin(FREQ.y * t + 1.1) * 0.05;
+    float y = sin(FREQ.z * t + 0.3) * 0.38 + sin(FREQ.w * t + 2.2 - ph) * 0.05;
+    return vec2(x, y) * d;
+}
+
+float segDist(vec2 p, vec2 a, vec2 b, out float h) {
+    vec2 pa = p - a, ba = b - a;
+    h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+    float px = 1.0 / iResolution.y;
+
+    // slow looping phase (one cycle ≈ 63 s)
+    float ph = 1.2 + 0.9 * sin(iTime * 0.1);
+    // pen head travels along the curve, looping every 30 s
+    float head = fract(iTime / 30.0) * TMAX;
+
+    float dInk = 1e3, tInk = 0.0;
+    float dShu = 1e3;
+    float dt = TMAX / float(SEG);
+    // phasors (cos, sin) for each oscillator, and their per-step rotations
+    vec2 z1 = vec2(cos(ph), sin(ph)),               r1 = vec2(cos(FREQ.x * dt), sin(FREQ.x * dt));
+    vec2 z2 = vec2(cos(1.1), sin(1.1)),             r2 = vec2(cos(FREQ.y * dt), sin(FREQ.y * dt));
+    vec2 z3 = vec2(cos(0.3), sin(0.3)),             r3 = vec2(cos(FREQ.z * dt), sin(FREQ.z * dt));
+    vec2 z4 = vec2(cos(2.2 - ph), sin(2.2 - ph)),   r4 = vec2(cos(FREQ.w * dt), sin(FREQ.w * dt));
+    float damp = 1.0, kd = exp(-DAMP * dt);
+    vec2 a = vec2(z1.y * 0.40 + z2.y * 0.05, z3.y * 0.38 + z4.y * 0.05);
+    for (int i = 1; i &lt;= SEG; i++) {
+        z1 = cmul(z1, r1); z2 = cmul(z2, r2); z3 = cmul(z3, r3); z4 = cmul(z4, r4);
+        damp *= kd;
+        float t = dt * float(i);
+        vec2 b = vec2(z1.y * 0.40 + z2.y * 0.05, z3.y * 0.38 + z4.y * 0.05) * damp;
+        float h;
+        float d = segDist(uv, a, b, h);
+        if (d &lt; dInk) { dInk = d; tInk = t; }
+        // vermilion trail just behind the pen head
+        float tm = t - dt * (1.0 - h);
+        float lag = head - tm;
+        if (lag &gt; 0.0 &amp;&amp; lag &lt; 4.0) dShu = min(dShu, d + lag * 0.0012);
+        a = b;
+    }
+
+    // paper with faint static fibre grain and vignette
+    float g = hash21(floor(fragCoord * 0.5)) * 0.025 + hash21(floor(fragCoord / 7.0)) * 0.012;
+    vec3 col = PAPER - g;
+    col *= 1.0 - 0.18 * dot(uv * 0.8, uv * 0.8);
+
+    // ink line: thicker and darker at the start, finer as the swing decays
+    float w = mix(1.1, 0.6, tInk / TMAX) * px;
+    float ink = 1.0 - smoothstep(w, w + 1.5 * px, dInk);
+    float bleed = exp(-dInk / (6.0 * px)) * 0.10;
+    float density = mix(0.92, 0.55, tInk / TMAX);
+    col = mix(col, INK, clamp(ink * density + bleed, 0.0, 1.0));
+
+    // vermilion pen trail and soft glow
+    float shu = 1.0 - smoothstep(2.2 * px, 3.8 * px, dShu);
+    col = mix(col, SHU, shu * 0.95);
+    col = mix(col, SHU, exp(-dShu / (14.0 * px)) * 0.18);
+
+    // pen tip
+    vec2 tip = pen(head, ph);
+    float dp = length(uv - tip);
+    col = mix(col, SHU, 1.0 - smoothstep(4.0 * px, 5.5 * px, dp));
+    col = mix(col, INK, 1.0 - smoothstep(1.5 * px, 2.5 * px, dp));
+
+    fragColor = vec4(col, 1.0);
+}
+</code></pre><nav class="sh-nav"><a href="026">← No.026 Breathing Julia</a></nav></div></section><link rel="stylesheet" href="../assets/gallery.css"><script src="../assets/shader-player.js"></script><script src="../assets/shaders.js"></script>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo"><img src="../assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41"></p>
+<p class="muted-dark">カットプレス</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="../wear">Printstarウェア</a>
+<a href="../colors">123プレミアム色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../estimate">かんたん見積もり</a>
+<a href="../designs">今日のデザイン案</a>
+<a href="https://gen.cutpress.net/">AIジェネレーター</a>
+<a href="../animations">アニメーション</a>
+<a href="../gallery">ギャラリー</a>
+<a href="../library">ライブラリ</a>
+<a href="../games">ゲーム</a>
+<a href="../shaders">シェーダー</a>
+<a href="../catalog">カタログと料金</a>
+<a href="../pricing">料金と納期の目安</a>
+<a href="../buy">オンライン注文</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="../order">制作の流れ</a>
+<a href="../guide-methods">プリント方法</a>
+<a href="../guide-sizes">サイズの選び方</a>
+<a href="../guide-data">入稿のポイント</a>
+<a href="../guide-care">洗い方と保管</a>
+<a href="../faq">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="../journal/">ブログ</a>
+<a href="../events">イベント日程</a>
+<a href="../event-ideas">イベント企画</a>
+<a href="../music">音楽</a>
+<a href="../shop/">音楽ショップ</a>
+<a href="../fourthfloor">fourth floor II</a>
+<a href="../duststudio">ほかの活動（Duststudio）</a>
+<a href="../games">ゲーム</a>
+<a href="../ai">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="../about">About</a>
+<a href="../duststudio">Duststudio・Shyko-ne・オーナー</a>
+<a href="../news">お知らせ</a>
+<a href="https://substack.com/@dustai" target="_blank" rel="noopener">ニュースレター（Substack）</a>
+<a href="../contact">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2026.12.30 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="../privacy">プライバシー</a><a href="../terms">ご利用案内</a><a href="../tokushoho">特定商取引法に基づく表記</a><a href="../sitemap">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="../assets/site.js?v=20261230103957"></script>
+<script src="../assets/gallery.js?v=20261230103957"></script>
+</body>
+</html>
