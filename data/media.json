@@ -1,6 +1,39 @@
 {
  "youtube": [
   {
+   "id": "vLcgDqIkmTM",
+   "title": "東京シンデレラマイル、本命2番【大井10R】",
+   "date": "2026-12-30",
+   "url": "https://www.youtube.com/shorts/vLcgDqIkmTM",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/vLcgDqIkmTM/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-30"
+  },
+  {
+   "id": "YxioLBHyLK8",
+   "title": "【東京シンデレラマイル】女王の連覇を止める2番に賭ける【ヨシコフ20日目】",
+   "date": "2026-12-30",
+   "url": "https://www.youtube.com/watch?v=YxioLBHyLK8",
+   "short": false,
+   "thumb": "https://i.ytimg.com/vi/YxioLBHyLK8/hqdefault.jpg",
+   "channel": "ヨシコフちゃんねる",
+   "handle": "ヨシコフちゃんねる",
+   "seen": "2026-12-30"
+  },
+  {
+   "id": "O0ZPrAeywzM",
+   "title": "12月30日（水）東京の天気｜晴れ 夕方からくもり 最高11℃ #Shorts",
+   "date": "2026-12-29",
+   "url": "https://www.youtube.com/shorts/O0ZPrAeywzM",
+   "short": true,
+   "thumb": "https://i.ytimg.com/vi/O0ZPrAeywzM/hqdefault.jpg",
+   "channel": "tonytony",
+   "handle": "tonytony-l1u",
+   "seen": "2026-12-30"
+  },
+  {
    "id": "vHxrRKpRPC8",
    "title": "約65,000倍まで拡大。渦の奥には何がある？ #Shorts",
    "date": "2026-12-29",
@@ -106,28 +139,6 @@
    "url": "https://www.youtube.com/shorts/EFAWeOMzzMY",
    "short": true,
    "thumb": "https://i.ytimg.com/vi/EFAWeOMzzMY/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-29"
-  },
-  {
-   "id": "7_59QpFlUrY",
-   "title": "セラフィナイト賞、本命3番【大井9R】",
-   "date": "2026-12-28",
-   "url": "https://www.youtube.com/shorts/7_59QpFlUrY",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/7_59QpFlUrY/hqdefault.jpg",
-   "channel": "ヨシコフちゃんねる",
-   "handle": "ヨシコフちゃんねる",
-   "seen": "2026-12-29"
-  },
-  {
-   "id": "DCKopSJqI_g",
-   "title": "【大井競馬】軍資金34,950円、立て直しの10,000円勝負【ヨシコフ18日目】",
-   "date": "2026-12-28",
-   "url": "https://www.youtube.com/watch?v=DCKopSJqI_g",
-   "short": false,
-   "thumb": "https://i.ytimg.com/vi/DCKopSJqI_g/hqdefault.jpg",
    "channel": "ヨシコフちゃんねる",
    "handle": "ヨシコフちゃんねる",
    "seen": "2026-12-29"
@@ -318,17 +329,6 @@
    "channel": "ベット法検証ラボ",
    "handle": "ベット法検証ラボ",
    "seen": "2026-12-25"
-  },
-  {
-   "id": "tw-qs4r1490",
-   "title": "12月24日（木）東京の天気｜くもりのち晴れ☀ 最高16℃ 暖かいイブ #Shorts",
-   "date": "2026-12-23",
-   "url": "https://www.youtube.com/shorts/tw-qs4r1490",
-   "short": true,
-   "thumb": "https://i.ytimg.com/vi/tw-qs4r1490/hqdefault.jpg",
-   "channel": "tonytony",
-   "handle": "tonytony-l1u",
-   "seen": "2026-12-24"
   }
  ],
  "booth": [
@@ -453,7 +453,7 @@
    "seen": "2026-12-20"
   }
  ],
- "updated": "2026-12-30 02:36",
+ "updated": "2026-12-30 11:18",
  "kindle": [
   {
    "id": "B0HXD7HSVJ",

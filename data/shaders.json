@@ -232,5 +232,14 @@
   "file": "026.glsl",
   "thumb": "shader-026.jpg",
   "date": "2026-12-29"
+ },
+ {
+  "no": 27,
+  "title": "Harmonograph",
+  "kind": "ハーモノグラフ",
+  "note": "生成りの紙の上で、振り子の描く墨の線がゆっくり位相を変えて重なり、朱のペン先が渦の中心へと巡る",
+  "file": "027.glsl",
+  "thumb": "shader-027.jpg",
+  "date": "2026-12-30"
  }
 ]

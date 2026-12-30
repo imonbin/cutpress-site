@@ -26,6 +26,7 @@ import { MirrorFlip } from "./MirrorFlip";
 import { FoldedBand } from "./FoldedBand";
 import { SpringStack } from "./SpringStack";
 import { OddReflection } from "./OddReflection";
+import { ShrinkTrail } from "./ShrinkTrail";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -55,4 +56,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "FoldedBand", component: FoldedBand, frames: 300 },
   { id: "SpringStack", component: SpringStack, frames: 270 },
   { id: "OddReflection", component: OddReflection, frames: 270 },
+  { id: "ShrinkTrail", component: ShrinkTrail, frames: 240 },
 ];

@@ -268,5 +268,15 @@
   "video": "anim-27.mp4",
   "poster": "anim-27.jpg",
   "poster_frame": 225
+ },
+ {
+  "no": 28,
+  "date": "2026-12-30",
+  "title": "縮んでいく残像",
+  "comp": "ShrinkTrail",
+  "note": "青い正方形が右から左へすべり、うしろに残像を引いていきます。残像が1枚ずつその場にとどまって細く縮み、デザイン案043の正方形と3本の帯になります。",
+  "video": "anim-28.mp4",
+  "poster": "anim-28.jpg",
+  "poster_frame": 150
  }
 ]
