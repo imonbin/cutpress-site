@@ -288,5 +288,15 @@
   "video": "anim-29.mp4",
   "poster": "anim-29.jpg",
   "poster_frame": 205
+ },
+ {
+  "no": 30,
+  "date": "2027-01-01",
+  "title": "持ち上がった地面",
+  "comp": "LiftedGround",
+  "note": "カメラが黒い地面の帯をなぞって進み、刃が四角い切れ目を入れます。一片がふわりと持ち上がって横に立ち、穴の奥からオレンジがのぞくと、デザイン案045のTシャツの柄になります。",
+  "video": "anim-30.mp4",
+  "poster": "anim-30.jpg",
+  "poster_frame": 236
  }
 ]
