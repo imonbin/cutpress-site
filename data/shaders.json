@@ -241,5 +241,14 @@
   "file": "027.glsl",
   "thumb": "shader-027.jpg",
   "date": "2026-12-30"
+ },
+ {
+  "no": 28,
+  "title": "Year-End Fireworks",
+  "kind": "花火",
+  "note": "墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る",
+  "file": "028.glsl",
+  "thumb": "shader-028.jpg",
+  "date": "2026-12-31"
  }
 ]
