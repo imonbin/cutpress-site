@@ -28,12 +28,13 @@
   "vars": { "SALES": "on", "ORIGIN": "https://cutpress.net" },
   // ダッシュボードで登録した変数を、公開のたびに消さない
   "keep_vars": true,
-"previews": {
-  "vars": {
-    "SALES": "off",
-    "ORIGIN": "https://cutpress.net"
-  },
-  "r2_buckets": [],
-  "kv_namespaces": [],
-  "send_email": []
+  "previews": {
+    "vars": {
+      "SALES": "off",
+      "ORIGIN": "https://cutpress.net"
+    },
+    "r2_buckets": [],
+    "kv_namespaces": [],
+    "send_email": []
+  }
 }
