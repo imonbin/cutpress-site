@@ -278,5 +278,15 @@
   "video": "anim-28.mp4",
   "poster": "anim-28.jpg",
   "poster_frame": 150
+ },
+ {
+  "no": 29,
+  "date": "2026-12-31",
+  "title": "角でめくる",
+  "comp": "CornerFlip",
+  "note": "青い正方形の右上の角を軸にして、写しがページのようにぱたんと裏返り、斜め上に着地します。めくるたびに青と黒が入れかわり、デザイン案044の角でつながる階段になります。",
+  "video": "anim-29.mp4",
+  "poster": "anim-29.jpg",
+  "poster_frame": 205
  }
 ]
