@@ -99,22 +99,27 @@
    "date": "2026-12-31",
    "kind": "design",
    "no": 43
+  },
+  {
+   "date": "2027-01-01",
+   "kind": "shader",
+   "no": 28
   }
  ],
  "today": {
-  "date": "2026-12-31",
-  "kind": "design",
-  "no": 43,
-  "title": "縮んでいく残像",
-  "file": "promo-20261231.mp4",
+  "date": "2027-01-01",
+  "kind": "shader",
+  "no": 28,
+  "title": "Year-End Fireworks",
+  "file": "promo-20270101.mp4",
   "captions": {
-   "threads": "今日のTシャツ案「縮んでいく残像」\n\n左の大きな正方形から右へ、同じ高さのまま幅だけがだんだん細くなる3本の帯が続き、動いた形が残像になって縮んでいくように見せました。抜きの…\n\nこのデザインで、カッティングシートのTシャツを作れます。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROMATIC GHOST（Strudel で作曲）\n※AIを使って制作しています",
-   "instagram": "今日のTシャツ案「縮んでいく残像」\n\n左の大きな正方形から右へ、同じ高さのまま幅だけがだんだん細くなる3本の帯が続き、動いた形が残像になって縮んでいくように見せました。抜きのない正方形1枚と長方形3枚を切り、すき間をそろえて並べて貼るだけなので作りやすい案です。\n\nこのデザインで、カッティングシートのTシャツを作れます。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROMATIC GHOST（Strudel で作曲）\n※AIを使って制作しています\n\n#オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
-   "x": "今日のTシャツ案「縮んでいく残像」\n左の大きな正方形から右へ、同じ高さのまま幅だけがだんだん細くなる3本の帯が続き、動いた形が残像に…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS #AIアート",
-   "tiktok": "今日のTシャツ案「縮んでいく残像」　左の大きな正方形から右へ、同じ高さのまま幅だけがだんだん細くなる3本の帯が続き、動いた形が残像になって縮んでいくように見せました。抜きの…　サイトはプロフィールから #オリジナルTシャツ #カッティングシート #Tシャツデザイン #CUTPRESS",
-   "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
-   "ai": true,
-   "video_url": "https://cutpress.net/assets/promo/promo-20261231.mp4"
+   "threads": "今日のシェーダー「Year-End Fireworks」\n\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nhttps://cutpress.net/shaders.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROME PULSE（Strudel で作曲）",
+   "instagram": "今日のシェーダー「Year-End Fireworks」\n\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROME PULSE（Strudel で作曲）\n\n\n#シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
+   "x": "今日のシェーダー「Year-End Fireworks」\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\nhttps://cutpress.net/shaders.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のシェーダー「Year-End Fireworks」　墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る　サイトはプロフィールから #シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
+   "link": "https://cutpress.net/shaders.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
+   "ai": false,
+   "video_url": "https://cutpress.net/assets/promo/promo-20270101.mp4"
   },
   "posted": {}
  }
