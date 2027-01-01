@@ -2,6 +2,7 @@
 const RITUAL='05_Ritual_Protocol_20_FLAC/',MASTERS='cutpress-private-audio/masters/',MP3='mp3/'
 // 1曲まるごとの試聴用（96kbps の軽いMP3）。販売用とは別のファイル
 const LISTEN='listen/'
+const withdrawn=new Set(['six-tatami-signal-001','six-tatami-signal-002','six-tatami-signal-003'])
 const FORMATS={
  flac:{dir:id=>id.startsWith('ritual-protocol-')?RITUAL:MASTERS,type:'audio/flac'},
  mp3:{dir:()=>MP3,type:'audio/mpeg'}
@@ -26,6 +27,7 @@ async function handle(req,env){
  if(p==='/shop')return Response.redirect(u.origin+'/shop/'+u.search,308)
  if(!p.startsWith('/shop/'))return reply(404)
  const endpoint=p.slice(6)
+ if(endpoint.startsWith(LISTEN)&&withdrawn.has(endpoint.slice(LISTEN.length)))return reply(404)
  // 本番にテスト鍵が入ると、テスト用カードで曲を受け取れてしまうので、鍵の種類を確かめる
  const key=(env.STRIPE_TEST?/^(sk|rk)_test_/:/^(sk|rk)_live_/).test(env.STRIPE_SECRET_KEY||'')
  const ready=Boolean(env.SALES==='on'&&store&&key&&u.origin===env.ORIGIN&&u.protocol==='https:')
@@ -104,7 +106,7 @@ async function listenable(store){
   for(const x of l.objects)if(x.size>0&&x.key.endsWith('.mp3'))ids.push(x.key.slice(LISTEN.length,-4))
   cursor=l.truncated?l.cursor:null
  }while(cursor)
- return Response.json(ids,{headers:{...headers,'Cache-Control':'public, max-age=60'}})
+ return Response.json(ids.filter(id=>!withdrawn.has(id)),{headers:{...headers,'Cache-Control':'public, max-age=60'}})
 }
 async function listen(req,store,id){
  if(req.method!=='GET'&&req.method!=='HEAD')return reply(405)

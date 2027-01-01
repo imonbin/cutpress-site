@@ -1,60 +1,18 @@
 [
   {
-    "id": "six-tatami-signal",
-    "artist": "Shyko-ne",
-    "title": "Six Tatami Signal",
-    "genre": "Electronic",
-    "track_count": 3,
-    "price_per_track_jpy": 50,
-    "album_total_jpy": 150,
-    "sale_ready": true,
-    "preview_path": "audio/Six_Tatami_Signal_Edit.mp3",
-    "preview_seconds": 90,
-    "cover": "art/six-tatami-signal.jpg",
-    "sha256": "2ba0106b39c7d0b58d3e87911520977c3c26858d3881d8502b8249b1ef7cf607",
-    "tracks": [
-      {
-        "id": "six-tatami-signal-001",
-        "title": "Pocket Sun",
-        "seconds": 209,
-        "price": 50,
-        "story": "Shyko-ne  /  Pocket Sun  /  CUTPRESS",
-        "story_en": "Shyko-ne  /  Pocket Sun  /  CUTPRESS"
-      },
-      {
-        "id": "six-tatami-signal-002",
-        "title": "Read Receipt",
-        "seconds": 228,
-        "price": 50,
-        "story": "Shyko-ne  /  Read Receipt  ·  Vocal Edit  /  CUTPRESS",
-        "story_en": "Shyko-ne  /  Read Receipt  ·  Vocal Edit  /  CUTPRESS"
-      },
-      {
-        "id": "six-tatami-signal-003",
-        "title": "Last Train WiFi",
-        "seconds": 207,
-        "price": 50,
-        "story": "Shyko-ne  /  Last Train WiFi  ·  Vocal Edit  /  CUTPRESS",
-        "story_en": "Shyko-ne  /  Last Train WiFi  ·  Vocal Edit  /  CUTPRESS"
-      }
-    ],
-    "description": "六畳の部屋で録音ボタンを押す。ポケットに残る夕日、既読のままの画面、終電で一瞬だけつながるWiFi。言いそびれたことを、三つの曲にして送る。全曲 Shyko-ne ／ CUTPRESS。FLACは320kbps MP3からの変換版です。",
-    "description_en": "Record pressed in a six-tatami room. Sunset in a pocket, a message left on read, a fleeting signal on the last train. Three songs for the things left unsaid. All tracks by Shyko-ne / CUTPRESS. FLAC converted from 320 kbps MP3."
-  },
-  {
     "id": "night-routing",
     "artist": "Shyko-ne",
     "title": "Night Routing",
     "track_count": 100,
     "genre": "Techno",
-    "preview_path": "audio/NR_Ableton_100.mp3",
+    "preview_path": "audio/NR4_Shop.mp3",
     "preview_seconds": 685.897,
     "description": "深夜の高架を、100本のルートが走る。乾いた909から始まり、金属の反響を抜けて始発の時間へ。全10章、131〜150 BPM。",
     "price_per_track_jpy": 50,
     "album_total_jpy": 5000,
     "sale_ready": false,
     "soundcloud_url": "https://soundcloud.com/shyko-ne/night-routing-preview",
-    "sha256": "2b9d98bc3be7138202b41d331e14ab5ed0d57d601988bc17d6824810f333326f",
+    "sha256": "a036ade09720fda00d4ca635cb3dc7d66b883c47c353f73217d423b7ddcd0f89",
     "tracks": [
       {
         "id": "night-routing-001",
