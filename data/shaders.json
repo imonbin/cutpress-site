@@ -250,5 +250,14 @@
   "file": "028.glsl",
   "thumb": "shader-028.jpg",
   "date": "2026-12-31"
+ },
+ {
+  "no": 29,
+  "title": "First Sunrise",
+  "kind": "日の出",
+  "note": "生成りに明けていく空に朱の初日がのぼり、凪いだ海に光の道がきらめいて、薄雲がゆっくり流れる",
+  "file": "029.glsl",
+  "thumb": "shader-029.jpg",
+  "date": "2027-01-01"
  }
 ]
