@@ -104,22 +104,27 @@
    "date": "2027-01-01",
    "kind": "shader",
    "no": 28
+  },
+  {
+   "date": "2027-01-02",
+   "kind": "anim",
+   "no": 30
   }
  ],
  "today": {
-  "date": "2027-01-01",
-  "kind": "shader",
-  "no": 28,
-  "title": "Year-End Fireworks",
-  "file": "promo-20270101.mp4",
+  "date": "2027-01-02",
+  "kind": "anim",
+  "no": 30,
+  "title": "持ち上がった地面",
+  "file": "promo-20270102.mp4",
   "captions": {
-   "threads": "今日のシェーダー「Year-End Fireworks」\n\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nhttps://cutpress.net/shaders.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：CHROME PULSE（Strudel で作曲）",
-   "instagram": "今日のシェーダー「Year-End Fireworks」\n\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\n\nコードだけで描く動く絵を、毎日サイトに置いています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：CHROME PULSE（Strudel で作曲）\n\n\n#シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "x": "今日のシェーダー「Year-End Fireworks」\n墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る\nhttps://cutpress.net/shaders.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
-   "tiktok": "今日のシェーダー「Year-End Fireworks」　墨色の夜空に朱と生成りの菊花火がゆっくり咲いては散り、静かな水面にその光が揺れて映る　サイトはプロフィールから #シェーダー #GLSL #ジェネラティブアート #CUTPRESS",
-   "link": "https://cutpress.net/shaders.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
+   "threads": "今日のアニメーション「持ち上がった地面」\n\nカメラが黒い地面の帯をなぞって進み、刃が四角い切れ目を入れます。一片がふわりと持ち上がって横に立ち、穴の奥からオレンジがのぞくと、デザイ…\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nhttps://cutpress.net/gallery.html?utm_source=threads&utm_medium=social&utm_campaign=daily\n\n音楽：FRACTAL MEMORY（Strudel で作曲）",
+   "instagram": "今日のアニメーション「持ち上がった地面」\n\nカメラが黒い地面の帯をなぞって進み、刃が四角い切れ目を入れます。一片がふわりと持ち上がって横に立ち、穴の奥からオレンジがのぞくと、デザイン案045のTシャツの柄になります。\n\nカットプレスのTシャツづくりを、毎日アニメーションにしています。\nサイトはプロフィールのリンクから → cutpress.net\n\n音楽：FRACTAL MEMORY（Strudel で作曲）\n\n\n#モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "x": "今日のアニメーション「持ち上がった地面」\nカメラが黒い地面の帯をなぞって進み、刃が四角い切れ目を入れます。一片がふわりと持ち上がって横に立…\nhttps://cutpress.net/gallery.html?utm_source=x&utm_medium=social&utm_campaign=daily\n#CUTPRESS",
+   "tiktok": "今日のアニメーション「持ち上がった地面」　カメラが黒い地面の帯をなぞって進み、刃が四角い切れ目を入れます。一片がふわりと持ち上がって横に立ち、穴の奥からオレンジがのぞくと、デザイ…　サイトはプロフィールから #モーショングラフィックス #Remotion #オリジナルTシャツ #CUTPRESS",
+   "link": "https://cutpress.net/gallery.html?utm_source=tiktok&utm_medium=social&utm_campaign=daily",
    "ai": false,
-   "video_url": "https://cutpress.net/assets/promo/promo-20270101.mp4"
+   "video_url": "https://cutpress.net/assets/promo/promo-20270102.mp4"
   },
   "posted": {}
  }
