@@ -298,5 +298,15 @@
   "video": "anim-30.mp4",
   "poster": "anim-30.jpg",
   "poster_frame": 236
+ },
+ {
+  "no": 31,
+  "date": "2027-01-02",
+  "title": "半分ずつの形",
+  "comp": "HalfPair",
+  "note": "クリームの丸とバーミリオンの正方形に、刃がまん中の線を入れて半分に切ります。内側の半分はふわりと飛んでいき、残った半分どうしが寄ってきて、デザイン案046の形になります。",
+  "video": "anim-31.mp4",
+  "poster": "anim-31.jpg",
+  "poster_frame": 196
  }
 ]

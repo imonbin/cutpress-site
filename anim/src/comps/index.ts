@@ -29,6 +29,7 @@ import { OddReflection } from "./OddReflection";
 import { ShrinkTrail } from "./ShrinkTrail";
 import { CornerFlip } from "./CornerFlip";
 import { LiftedGround } from "./LiftedGround";
+import { HalfPair } from "./HalfPair";
 
 export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "SliceLogo", component: SliceLogo },
@@ -61,4 +62,5 @@ export const COMPS: { id: string; component: React.FC; frames?: number }[] = [
   { id: "ShrinkTrail", component: ShrinkTrail, frames: 240 },
   { id: "CornerFlip", component: CornerFlip, frames: 270 },
   { id: "LiftedGround", component: LiftedGround, frames: 270 },
+  { id: "HalfPair", component: HalfPair, frames: 240 },
 ];
