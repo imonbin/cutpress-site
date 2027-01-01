@@ -5,14 +5,14 @@
     "title": "Night Routing",
     "track_count": 100,
     "genre": "Techno",
-    "preview_path": "audio/NR4_Shop.mp3",
-    "preview_seconds": 685.897,
+    "preview_path": "audio/NR4_100.mp3",
+    "preview_seconds": 800.026,
     "description": "深夜の高架を、100本のルートが走る。乾いた909から始まり、金属の反響を抜けて始発の時間へ。全10章、131〜150 BPM。",
     "price_per_track_jpy": 50,
     "album_total_jpy": 5000,
     "sale_ready": false,
     "soundcloud_url": "https://soundcloud.com/shyko-ne/night-routing-preview",
-    "sha256": "a036ade09720fda00d4ca635cb3dc7d66b883c47c353f73217d423b7ddcd0f89",
+    "sha256": "a9201690d53ca89ca7f2ab0abf36cef2352b94515d2b6794d66fc3c32445e443",
     "tracks": [
       {
         "id": "night-routing-001",
@@ -32,7 +32,7 @@
         "price": 50,
         "bpm": 134,
         "chapter": "Hide and Timber",
-        "cue": "00:07",
+        "cue": "00:08",
         "story": "002 · Hide and Timber · 134 BPM",
         "story_en": "002 · Hide and Timber · 134 BPM"
       },
@@ -43,7 +43,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Hide and Timber",
-        "cue": "00:14",
+        "cue": "00:16",
         "story": "003 · Hide and Timber · 137 BPM",
         "story_en": "003 · Hide and Timber · 137 BPM"
       },
@@ -54,7 +54,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Hide and Timber",
-        "cue": "00:21",
+        "cue": "00:24",
         "story": "004 · Hide and Timber · 139 BPM",
         "story_en": "004 · Hide and Timber · 139 BPM"
       },
@@ -65,7 +65,7 @@
         "price": 50,
         "bpm": 135,
         "chapter": "Hide and Timber",
-        "cue": "00:28",
+        "cue": "00:32",
         "story": "005 · Hide and Timber · 135 BPM",
         "story_en": "005 · Hide and Timber · 135 BPM"
       },
@@ -76,7 +76,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Hide and Timber",
-        "cue": "00:35",
+        "cue": "00:40",
         "story": "006 · Hide and Timber · 138 BPM",
         "story_en": "006 · Hide and Timber · 138 BPM"
       },
@@ -87,7 +87,7 @@
         "price": 50,
         "bpm": 133,
         "chapter": "Hide and Timber",
-        "cue": "00:42",
+        "cue": "00:48",
         "story": "007 · Hide and Timber · 133 BPM",
         "story_en": "007 · Hide and Timber · 133 BPM"
       },
@@ -98,7 +98,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Hide and Timber",
-        "cue": "00:49",
+        "cue": "00:56",
         "story": "008 · Hide and Timber · 140 BPM",
         "story_en": "008 · Hide and Timber · 140 BPM"
       },
@@ -109,7 +109,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Hide and Timber",
-        "cue": "00:56",
+        "cue": "01:04",
         "story": "009 · Hide and Timber · 136 BPM",
         "story_en": "009 · Hide and Timber · 136 BPM"
       },
@@ -120,7 +120,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Hide and Timber",
-        "cue": "01:03",
+        "cue": "01:12",
         "story": "010 · Hide and Timber · 137 BPM",
         "story_en": "010 · Hide and Timber · 137 BPM"
       },
@@ -131,7 +131,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Motor Funk",
-        "cue": "01:10",
+        "cue": "01:20",
         "story": "011 · Motor Funk · 139 BPM　タムをベースの位置まで下げ、細かく切る。機械が一瞬だけ噛み合わないときの跳ねが主役。",
         "story_en": "011 · Motor Funk · 139 BPM — Toms drop into the bass register. A brief slip in the machinery gives the beat its swing."
       },
@@ -142,7 +142,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Motor Funk",
-        "cue": "01:17",
+        "cue": "01:28",
         "story": "012 · Motor Funk · 137 BPM",
         "story_en": "012 · Motor Funk · 137 BPM"
       },
@@ -153,7 +153,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Motor Funk",
-        "cue": "01:24",
+        "cue": "01:36",
         "story": "013 · Motor Funk · 140 BPM",
         "story_en": "013 · Motor Funk · 140 BPM"
       },
@@ -164,7 +164,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Motor Funk",
-        "cue": "01:31",
+        "cue": "01:44",
         "story": "014 · Motor Funk · 142 BPM",
         "story_en": "014 · Motor Funk · 142 BPM"
       },
@@ -175,7 +175,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Motor Funk",
-        "cue": "01:38",
+        "cue": "01:52",
         "story": "015 · Motor Funk · 138 BPM",
         "story_en": "015 · Motor Funk · 138 BPM"
       },
@@ -186,7 +186,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Motor Funk",
-        "cue": "01:45",
+        "cue": "02:00",
         "story": "016 · Motor Funk · 141 BPM",
         "story_en": "016 · Motor Funk · 141 BPM"
       },
@@ -197,7 +197,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Motor Funk",
-        "cue": "01:52",
+        "cue": "02:08",
         "story": "017 · Motor Funk · 136 BPM",
         "story_en": "017 · Motor Funk · 136 BPM"
       },
@@ -208,7 +208,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Motor Funk",
-        "cue": "01:59",
+        "cue": "02:16",
         "story": "018 · Motor Funk · 143 BPM",
         "story_en": "018 · Motor Funk · 143 BPM"
       },
@@ -219,7 +219,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Motor Funk",
-        "cue": "02:05",
+        "cue": "02:24",
         "story": "019 · Motor Funk · 139 BPM",
         "story_en": "019 · Motor Funk · 139 BPM"
       },
@@ -230,7 +230,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Motor Funk",
-        "cue": "02:12",
+        "cue": "02:32",
         "story": "020 · Motor Funk · 140 BPM",
         "story_en": "020 · Motor Funk · 140 BPM"
       },
@@ -241,7 +241,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Cut Wax",
-        "cue": "02:19",
+        "cue": "02:40",
         "story": "021 · Cut Wax · 137 BPM　短いコードを二つの高さで重ね、裏拍を強くする。古いディスコの一瞬を引き伸ばすような十曲。",
         "story_en": "021 · Cut Wax · 137 BPM — Two pitches of a clipped chord pull the accent onto the offbeat."
       },
@@ -252,7 +252,7 @@
         "price": 50,
         "bpm": 135,
         "chapter": "Cut Wax",
-        "cue": "02:26",
+        "cue": "02:48",
         "story": "022 · Cut Wax · 135 BPM",
         "story_en": "022 · Cut Wax · 135 BPM"
       },
@@ -263,7 +263,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Cut Wax",
-        "cue": "02:33",
+        "cue": "02:56",
         "story": "023 · Cut Wax · 138 BPM",
         "story_en": "023 · Cut Wax · 138 BPM"
       },
@@ -274,7 +274,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Cut Wax",
-        "cue": "02:40",
+        "cue": "03:04",
         "story": "024 · Cut Wax · 140 BPM",
         "story_en": "024 · Cut Wax · 140 BPM"
       },
@@ -285,7 +285,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Cut Wax",
-        "cue": "02:47",
+        "cue": "03:12",
         "story": "025 · Cut Wax · 136 BPM",
         "story_en": "025 · Cut Wax · 136 BPM"
       },
@@ -296,7 +296,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Cut Wax",
-        "cue": "02:54",
+        "cue": "03:20",
         "story": "026 · Cut Wax · 139 BPM",
         "story_en": "026 · Cut Wax · 139 BPM"
       },
@@ -307,7 +307,7 @@
         "price": 50,
         "bpm": 134,
         "chapter": "Cut Wax",
-        "cue": "03:01",
+        "cue": "03:28",
         "story": "027 · Cut Wax · 134 BPM",
         "story_en": "027 · Cut Wax · 134 BPM"
       },
@@ -318,7 +318,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Cut Wax",
-        "cue": "03:08",
+        "cue": "03:36",
         "story": "028 · Cut Wax · 141 BPM",
         "story_en": "028 · Cut Wax · 141 BPM"
       },
@@ -329,7 +329,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Cut Wax",
-        "cue": "03:15",
+        "cue": "03:44",
         "story": "029 · Cut Wax · 137 BPM",
         "story_en": "029 · Cut Wax · 137 BPM"
       },
@@ -340,7 +340,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Cut Wax",
-        "cue": "03:22",
+        "cue": "03:52",
         "story": "030 · Cut Wax · 138 BPM",
         "story_en": "030 · Cut Wax · 138 BPM"
       },
@@ -351,7 +351,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Metal Room",
-        "cue": "03:29",
+        "cue": "04:00",
         "story": "031 · Metal Room · 142 BPM　板、パイプ、金属の衝突。音の切れ目を深く取り、次の一打を近く感じさせる。",
         "story_en": "031 · Metal Room · 142 BPM — Each silence brings the next hit of pipe and sheet metal closer."
       },
@@ -362,7 +362,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Metal Room",
-        "cue": "03:36",
+        "cue": "04:08",
         "story": "032 · Metal Room · 140 BPM",
         "story_en": "032 · Metal Room · 140 BPM"
       },
@@ -373,7 +373,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Metal Room",
-        "cue": "03:43",
+        "cue": "04:16",
         "story": "033 · Metal Room · 143 BPM",
         "story_en": "033 · Metal Room · 143 BPM"
       },
@@ -384,7 +384,7 @@
         "price": 50,
         "bpm": 145,
         "chapter": "Metal Room",
-        "cue": "03:49",
+        "cue": "04:24",
         "story": "034 · Metal Room · 145 BPM",
         "story_en": "034 · Metal Room · 145 BPM"
       },
@@ -395,7 +395,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Metal Room",
-        "cue": "03:56",
+        "cue": "04:32",
         "story": "035 · Metal Room · 141 BPM",
         "story_en": "035 · Metal Room · 141 BPM"
       },
@@ -406,7 +406,7 @@
         "price": 50,
         "bpm": 144,
         "chapter": "Metal Room",
-        "cue": "04:03",
+        "cue": "04:40",
         "story": "036 · Metal Room · 144 BPM",
         "story_en": "036 · Metal Room · 144 BPM"
       },
@@ -417,7 +417,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Metal Room",
-        "cue": "04:09",
+        "cue": "04:48",
         "story": "037 · Metal Room · 139 BPM",
         "story_en": "037 · Metal Room · 139 BPM"
       },
@@ -428,7 +428,7 @@
         "price": 50,
         "bpm": 146,
         "chapter": "Metal Room",
-        "cue": "04:16",
+        "cue": "04:56",
         "story": "038 · Metal Room · 146 BPM",
         "story_en": "038 · Metal Room · 146 BPM"
       },
@@ -439,7 +439,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Metal Room",
-        "cue": "04:23",
+        "cue": "05:04",
         "story": "039 · Metal Room · 142 BPM",
         "story_en": "039 · Metal Room · 142 BPM"
       },
@@ -450,7 +450,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Metal Room",
-        "cue": "04:30",
+        "cue": "05:12",
         "story": "040 · Metal Room · 143 BPM",
         "story_en": "040 · Metal Room · 143 BPM"
       },
@@ -461,7 +461,7 @@
         "price": 50,
         "bpm": 134,
         "chapter": "Deep Returns",
-        "cue": "04:36",
+        "cue": "05:20",
         "story": "041 · Deep Returns · 134 BPM　和音が消えたあとも左右を渡る残響が拍を刻む。低音を一度退かせて、部屋の奥行きを聴く。",
         "story_en": "041 · Deep Returns · 134 BPM — The chords vanish. Echoes keep time across the room."
       },
@@ -472,7 +472,7 @@
         "price": 50,
         "bpm": 132,
         "chapter": "Deep Returns",
-        "cue": "04:44",
+        "cue": "05:28",
         "story": "042 · Deep Returns · 132 BPM",
         "story_en": "042 · Deep Returns · 132 BPM"
       },
@@ -483,7 +483,7 @@
         "price": 50,
         "bpm": 135,
         "chapter": "Deep Returns",
-        "cue": "04:51",
+        "cue": "05:36",
         "story": "043 · Deep Returns · 135 BPM",
         "story_en": "043 · Deep Returns · 135 BPM"
       },
@@ -494,7 +494,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Deep Returns",
-        "cue": "04:58",
+        "cue": "05:44",
         "story": "044 · Deep Returns · 137 BPM",
         "story_en": "044 · Deep Returns · 137 BPM"
       },
@@ -505,7 +505,7 @@
         "price": 50,
         "bpm": 133,
         "chapter": "Deep Returns",
-        "cue": "05:05",
+        "cue": "05:52",
         "story": "045 · Deep Returns · 133 BPM",
         "story_en": "045 · Deep Returns · 133 BPM"
       },
@@ -516,7 +516,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Deep Returns",
-        "cue": "05:12",
+        "cue": "06:00",
         "story": "046 · Deep Returns · 136 BPM",
         "story_en": "046 · Deep Returns · 136 BPM"
       },
@@ -527,7 +527,7 @@
         "price": 50,
         "bpm": 131,
         "chapter": "Deep Returns",
-        "cue": "05:19",
+        "cue": "06:08",
         "story": "047 · Deep Returns · 131 BPM",
         "story_en": "047 · Deep Returns · 131 BPM"
       },
@@ -538,7 +538,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Deep Returns",
-        "cue": "05:27",
+        "cue": "06:16",
         "story": "048 · Deep Returns · 138 BPM",
         "story_en": "048 · Deep Returns · 138 BPM"
       },
@@ -549,7 +549,7 @@
         "price": 50,
         "bpm": 134,
         "chapter": "Deep Returns",
-        "cue": "05:34",
+        "cue": "06:24",
         "story": "049 · Deep Returns · 134 BPM",
         "story_en": "049 · Deep Returns · 134 BPM"
       },
@@ -560,7 +560,7 @@
         "price": 50,
         "bpm": 135,
         "chapter": "Deep Returns",
-        "cue": "05:41",
+        "cue": "06:32",
         "story": "050 · Deep Returns · 135 BPM",
         "story_en": "050 · Deep Returns · 135 BPM"
       },
@@ -571,7 +571,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Jack Fracture",
-        "cue": "05:48",
+        "cue": "06:40",
         "story": "051 · Jack Fracture · 141 BPM　リムとスナップの短い音で重心を移す。四つ打ちを崩した区間から、床が戻ってくる瞬間へ。",
         "story_en": "051 · Jack Fracture · 141 BPM — Rims and snaps shift the pulse until the four kicks fall back into place."
       },
@@ -582,7 +582,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Jack Fracture",
-        "cue": "05:55",
+        "cue": "06:48",
         "story": "052 · Jack Fracture · 139 BPM",
         "story_en": "052 · Jack Fracture · 139 BPM"
       },
@@ -593,7 +593,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Jack Fracture",
-        "cue": "06:02",
+        "cue": "06:56",
         "story": "053 · Jack Fracture · 142 BPM",
         "story_en": "053 · Jack Fracture · 142 BPM"
       },
@@ -604,7 +604,7 @@
         "price": 50,
         "bpm": 144,
         "chapter": "Jack Fracture",
-        "cue": "06:08",
+        "cue": "07:04",
         "story": "054 · Jack Fracture · 144 BPM",
         "story_en": "054 · Jack Fracture · 144 BPM"
       },
@@ -615,7 +615,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Jack Fracture",
-        "cue": "06:15",
+        "cue": "07:12",
         "story": "055 · Jack Fracture · 140 BPM",
         "story_en": "055 · Jack Fracture · 140 BPM"
       },
@@ -626,7 +626,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Jack Fracture",
-        "cue": "06:22",
+        "cue": "07:20",
         "story": "056 · Jack Fracture · 143 BPM",
         "story_en": "056 · Jack Fracture · 143 BPM"
       },
@@ -637,7 +637,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Jack Fracture",
-        "cue": "06:28",
+        "cue": "07:28",
         "story": "057 · Jack Fracture · 138 BPM",
         "story_en": "057 · Jack Fracture · 138 BPM"
       },
@@ -648,7 +648,7 @@
         "price": 50,
         "bpm": 145,
         "chapter": "Jack Fracture",
-        "cue": "06:35",
+        "cue": "07:36",
         "story": "058 · Jack Fracture · 145 BPM",
         "story_en": "058 · Jack Fracture · 145 BPM"
       },
@@ -659,7 +659,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Jack Fracture",
-        "cue": "06:42",
+        "cue": "07:44",
         "story": "059 · Jack Fracture · 141 BPM",
         "story_en": "059 · Jack Fracture · 141 BPM"
       },
@@ -670,7 +670,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Jack Fracture",
-        "cue": "06:49",
+        "cue": "07:52",
         "story": "060 · Jack Fracture · 142 BPM",
         "story_en": "060 · Jack Fracture · 142 BPM"
       },
@@ -681,7 +681,7 @@
         "price": 50,
         "bpm": 145,
         "chapter": "Pressure Works",
-        "cue": "06:56",
+        "cue": "08:00",
         "story": "061 · Pressure Works · 145 BPM　キックの後ろに低い振動を敷く。短い金属音がその上を斜めに走り抜ける。",
         "story_en": "061 · Pressure Works · 145 BPM — A low tremor trails the kick as bright metal cuts across it."
       },
@@ -692,7 +692,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Pressure Works",
-        "cue": "07:02",
+        "cue": "08:08",
         "story": "062 · Pressure Works · 143 BPM",
         "story_en": "062 · Pressure Works · 143 BPM"
       },
@@ -703,7 +703,7 @@
         "price": 50,
         "bpm": 146,
         "chapter": "Pressure Works",
-        "cue": "07:09",
+        "cue": "08:16",
         "story": "063 · Pressure Works · 146 BPM",
         "story_en": "063 · Pressure Works · 146 BPM"
       },
@@ -714,7 +714,7 @@
         "price": 50,
         "bpm": 148,
         "chapter": "Pressure Works",
-        "cue": "07:16",
+        "cue": "08:24",
         "story": "064 · Pressure Works · 148 BPM",
         "story_en": "064 · Pressure Works · 148 BPM"
       },
@@ -725,7 +725,7 @@
         "price": 50,
         "bpm": 144,
         "chapter": "Pressure Works",
-        "cue": "07:22",
+        "cue": "08:32",
         "story": "065 · Pressure Works · 144 BPM",
         "story_en": "065 · Pressure Works · 144 BPM"
       },
@@ -736,7 +736,7 @@
         "price": 50,
         "bpm": 147,
         "chapter": "Pressure Works",
-        "cue": "07:29",
+        "cue": "08:40",
         "story": "066 · Pressure Works · 147 BPM",
         "story_en": "066 · Pressure Works · 147 BPM"
       },
@@ -747,7 +747,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Pressure Works",
-        "cue": "07:35",
+        "cue": "08:48",
         "story": "067 · Pressure Works · 142 BPM",
         "story_en": "067 · Pressure Works · 142 BPM"
       },
@@ -758,7 +758,7 @@
         "price": 50,
         "bpm": 149,
         "chapter": "Pressure Works",
-        "cue": "07:42",
+        "cue": "08:56",
         "story": "068 · Pressure Works · 149 BPM",
         "story_en": "068 · Pressure Works · 149 BPM"
       },
@@ -769,7 +769,7 @@
         "price": 50,
         "bpm": 145,
         "chapter": "Pressure Works",
-        "cue": "07:48",
+        "cue": "09:04",
         "story": "069 · Pressure Works · 145 BPM",
         "story_en": "069 · Pressure Works · 145 BPM"
       },
@@ -780,7 +780,7 @@
         "price": 50,
         "bpm": 146,
         "chapter": "Pressure Works",
-        "cue": "07:55",
+        "cue": "09:12",
         "story": "070 · Pressure Works · 146 BPM",
         "story_en": "070 · Pressure Works · 146 BPM"
       },
@@ -791,7 +791,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Phase Tools",
-        "cue": "08:02",
+        "cue": "09:20",
         "story": "071 · Phase Tools · 140 BPM　小節をまたいで進む短い繰り返しと、動かない四つ打ち。次の小節では同じ音の場所が変わる。",
         "story_en": "071 · Phase Tools · 140 BPM — A short pattern spills across bar lines above a steady kick."
       },
@@ -802,7 +802,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Phase Tools",
-        "cue": "08:08",
+        "cue": "09:28",
         "story": "072 · Phase Tools · 138 BPM",
         "story_en": "072 · Phase Tools · 138 BPM"
       },
@@ -813,7 +813,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Phase Tools",
-        "cue": "08:15",
+        "cue": "09:36",
         "story": "073 · Phase Tools · 141 BPM",
         "story_en": "073 · Phase Tools · 141 BPM"
       },
@@ -824,7 +824,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Phase Tools",
-        "cue": "08:22",
+        "cue": "09:44",
         "story": "074 · Phase Tools · 143 BPM",
         "story_en": "074 · Phase Tools · 143 BPM"
       },
@@ -835,7 +835,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Phase Tools",
-        "cue": "08:29",
+        "cue": "09:52",
         "story": "075 · Phase Tools · 139 BPM",
         "story_en": "075 · Phase Tools · 139 BPM"
       },
@@ -846,7 +846,7 @@
         "price": 50,
         "bpm": 142,
         "chapter": "Phase Tools",
-        "cue": "08:36",
+        "cue": "10:00",
         "story": "076 · Phase Tools · 142 BPM",
         "story_en": "076 · Phase Tools · 142 BPM"
       },
@@ -857,7 +857,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Phase Tools",
-        "cue": "08:43",
+        "cue": "10:08",
         "story": "077 · Phase Tools · 137 BPM",
         "story_en": "077 · Phase Tools · 137 BPM"
       },
@@ -868,7 +868,7 @@
         "price": 50,
         "bpm": 144,
         "chapter": "Phase Tools",
-        "cue": "08:50",
+        "cue": "10:16",
         "story": "078 · Phase Tools · 144 BPM",
         "story_en": "078 · Phase Tools · 144 BPM"
       },
@@ -879,7 +879,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Phase Tools",
-        "cue": "08:56",
+        "cue": "10:24",
         "story": "079 · Phase Tools · 140 BPM",
         "story_en": "079 · Phase Tools · 140 BPM"
       },
@@ -890,7 +890,7 @@
         "price": 50,
         "bpm": 141,
         "chapter": "Phase Tools",
-        "cue": "09:03",
+        "cue": "10:32",
         "story": "080 · Phase Tools · 141 BPM",
         "story_en": "080 · Phase Tools · 141 BPM"
       },
@@ -901,7 +901,7 @@
         "price": 50,
         "bpm": 146,
         "chapter": "Redline",
-        "cue": "09:10",
+        "cue": "10:40",
         "story": "081 · Redline · 146 BPM　硬いコードを刻み、ライドで上を開ける。速度が最も上がる時間帯に向けた十曲。",
         "story_en": "081 · Redline · 146 BPM — Chords bite harder and the ride opens up as the room picks up speed."
       },
@@ -912,7 +912,7 @@
         "price": 50,
         "bpm": 144,
         "chapter": "Redline",
-        "cue": "09:17",
+        "cue": "10:48",
         "story": "082 · Redline · 144 BPM",
         "story_en": "082 · Redline · 144 BPM"
       },
@@ -923,7 +923,7 @@
         "price": 50,
         "bpm": 147,
         "chapter": "Redline",
-        "cue": "09:23",
+        "cue": "10:56",
         "story": "083 · Redline · 147 BPM",
         "story_en": "083 · Redline · 147 BPM"
       },
@@ -934,7 +934,7 @@
         "price": 50,
         "bpm": 149,
         "chapter": "Redline",
-        "cue": "09:30",
+        "cue": "11:04",
         "story": "084 · Redline · 149 BPM",
         "story_en": "084 · Redline · 149 BPM"
       },
@@ -945,7 +945,7 @@
         "price": 50,
         "bpm": 145,
         "chapter": "Redline",
-        "cue": "09:36",
+        "cue": "11:12",
         "story": "085 · Redline · 145 BPM",
         "story_en": "085 · Redline · 145 BPM"
       },
@@ -956,7 +956,7 @@
         "price": 50,
         "bpm": 148,
         "chapter": "Redline",
-        "cue": "09:43",
+        "cue": "11:20",
         "story": "086 · Redline · 148 BPM",
         "story_en": "086 · Redline · 148 BPM"
       },
@@ -967,7 +967,7 @@
         "price": 50,
         "bpm": 143,
         "chapter": "Redline",
-        "cue": "09:49",
+        "cue": "11:28",
         "story": "087 · Redline · 143 BPM",
         "story_en": "087 · Redline · 143 BPM"
       },
@@ -978,7 +978,7 @@
         "price": 50,
         "bpm": 150,
         "chapter": "Redline",
-        "cue": "09:56",
+        "cue": "11:36",
         "story": "088 · Redline · 150 BPM",
         "story_en": "088 · Redline · 150 BPM"
       },
@@ -989,7 +989,7 @@
         "price": 50,
         "bpm": 146,
         "chapter": "Redline",
-        "cue": "10:02",
+        "cue": "11:44",
         "story": "089 · Redline · 146 BPM",
         "story_en": "089 · Redline · 146 BPM"
       },
@@ -1000,7 +1000,7 @@
         "price": 50,
         "bpm": 147,
         "chapter": "Redline",
-        "cue": "10:09",
+        "cue": "11:52",
         "story": "090 · Redline · 147 BPM",
         "story_en": "090 · Redline · 147 BPM"
       },
@@ -1011,7 +1011,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Day Trains",
-        "cue": "10:16",
+        "cue": "12:00",
         "story": "091 · Day Trains · 136 BPM　夜明けに近づくにつれ、和音の後ろからパッドが広がる。フロアに残った人の歩幅に戻る。",
         "story_en": "091 · Day Trains · 136 BPM — Pads rise behind the chords as the dancers slow to a walking pace."
       },
@@ -1022,7 +1022,7 @@
         "price": 50,
         "bpm": 134,
         "chapter": "Day Trains",
-        "cue": "10:23",
+        "cue": "12:08",
         "story": "092 · Day Trains · 134 BPM",
         "story_en": "092 · Day Trains · 134 BPM"
       },
@@ -1033,7 +1033,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Day Trains",
-        "cue": "10:30",
+        "cue": "12:16",
         "story": "093 · Day Trains · 137 BPM",
         "story_en": "093 · Day Trains · 137 BPM"
       },
@@ -1044,7 +1044,7 @@
         "price": 50,
         "bpm": 139,
         "chapter": "Day Trains",
-        "cue": "10:37",
+        "cue": "12:24",
         "story": "094 · Day Trains · 139 BPM",
         "story_en": "094 · Day Trains · 139 BPM"
       },
@@ -1055,7 +1055,7 @@
         "price": 50,
         "bpm": 135,
         "chapter": "Day Trains",
-        "cue": "10:44",
+        "cue": "12:32",
         "story": "095 · Day Trains · 135 BPM",
         "story_en": "095 · Day Trains · 135 BPM"
       },
@@ -1066,7 +1066,7 @@
         "price": 50,
         "bpm": 138,
         "chapter": "Day Trains",
-        "cue": "10:51",
+        "cue": "12:40",
         "story": "096 · Day Trains · 138 BPM",
         "story_en": "096 · Day Trains · 138 BPM"
       },
@@ -1077,7 +1077,7 @@
         "price": 50,
         "bpm": 133,
         "chapter": "Day Trains",
-        "cue": "10:58",
+        "cue": "12:48",
         "story": "097 · Day Trains · 133 BPM",
         "story_en": "097 · Day Trains · 133 BPM"
       },
@@ -1088,7 +1088,7 @@
         "price": 50,
         "bpm": 140,
         "chapter": "Day Trains",
-        "cue": "11:05",
+        "cue": "12:56",
         "story": "098 · Day Trains · 140 BPM",
         "story_en": "098 · Day Trains · 140 BPM"
       },
@@ -1099,7 +1099,7 @@
         "price": 50,
         "bpm": 136,
         "chapter": "Day Trains",
-        "cue": "11:12",
+        "cue": "13:04",
         "story": "099 · Day Trains · 136 BPM",
         "story_en": "099 · Day Trains · 136 BPM"
       },
@@ -1110,7 +1110,7 @@
         "price": 50,
         "bpm": 137,
         "chapter": "Day Trains",
-        "cue": "11:19",
+        "cue": "13:12",
         "story": "100 · Day Trains · 137 BPM",
         "story_en": "100 · Day Trains · 137 BPM"
       }
