@@ -16,7 +16,7 @@
 //   MINIMAX_API_KEY + ENABLE_PAID_APIS=1
 //                       … 有料の Hailuo H3（MiniMax）動画を使うときだけ。どちらかが無ければ画面に出ない
 //   VENICE_API_KEY + ENABLE_PAID_APIS=1
-//                       … 有料の Venice H3 Chili 動画を使うときだけ。どちらかが無ければ画面に出ない
+//                       … 有料の Venice（画像・動画の全モデル）を使うときだけ。どちらかが無ければ画面に出ない
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
 //                         （連続稼働の上限・止まったかの確認・緊急停止などの安全装置は src/studio-safety.js）
 //   CF_TUNNEL_TOKEN / HF_TOKEN / CIVITAI_TOKEN
@@ -36,7 +36,7 @@ export const P = "studio:";
 const MAX_FILE = 24 * 1024 * 1024; // KV の1件の上限（25MiB）より少し小さく。これより大きいものは R2（VAULT の studio/）へ
 const MAX_BIG = 500 * 1024 * 1024; // R2 に保存する上限
 const MAX_REF = 90 * 1024 * 1024; // 参照として読み込む上限（Workers のメモリに収める）
-const MAX_REFS = 16;
+const MAX_REFS = 40; // Venice Seedance 2.5 R2V（画像30・動画10）に合わせる
 
 // ---------- 生成のひな形 ----------
 const SIZES = {
@@ -50,7 +50,6 @@ const SIZES = {
 const GPT_MODELS = { flare: "gpt-image-2.5-flare", sunburst: "gpt-image-2.5-sunburst", g2: "gpt-image-2" };
 // Hailuo H3（MiniMax 公式 API・従量課金）。料金は出力1秒あたり（2027-01 時点の公表価格）
 // Venice H3 Chili（成人向け対応・従量課金）。768P の公表価格（2026-12-31 時点）。間の秒数は比例で見積もる
-const VENICE_PRICES = { 4: 0.12, 5: 0.15, 10: 0.35, 15: 0.60 };
 const HAILUO_MODELS = {
   h3: { id: "MiniMax-H3", label: "H3（本番）", rates: { "768P": 0.08, "2K": 0.13 } },
   lite: { id: "MiniMax-H3-Lite", label: "H3-Lite（下書き）", rates: { "480P": 0.025, "768P": 0.04 } },
@@ -69,9 +68,14 @@ const PRESETS = {
     hint: "サーバー不要で、音と台詞まで一緒にできます。参照画像は最大9枚（キャラシートを付けると顔がそろいます）。料金は秒数ぶんだけ（H3 768P で $0.08/秒、Lite 768P で $0.04/秒）。プロンプトは日本語のまま送ります（台詞もそのまま）。",
   },
   venice: {
-    label: "動画 Venice H3 Chili（成人向け対応・有料）", kind: "video", engine: "venice",
-    opts: ["refs", "seconds"], refs: { image: 9, video: 0 },
-    hint: "サーバー不要で、音付き。参照画像を付けると参照モード（最大9枚、キャラシートで顔がそろいます）、付けなければ文字だけから作ります。料金は768Pで5秒 $0.15、10秒 $0.35、15秒 $0.60。プロンプトは日本語のまま送ります。生成後はすぐダウンロードし、ギャラリーから削除推奨です。",
+    label: "動画 Venice（全モデル・有料）", kind: "video", engine: "venice",
+    opts: ["refs", "venice"], refs: { image: 30, video: 10 },
+    hint: "Venice の動画モデルを全部選べます（文字から／画像から／参照／編集・延長・高画質化）。モデルごとに使える参照の枚数・秒数・解像度が下に出ます。「成人向け対応」は Venice が無検閲と表示するモデルです。プロンプトは日本語のまま送ります。生成後はすぐダウンロードし、ギャラリーから削除推奨です。",
+  },
+  venice_img: {
+    label: "画像 Venice（全モデル・有料）", kind: "image", engine: "venice",
+    opts: ["refs", "venice"], refs: { image: 16, video: 0 },
+    hint: "Venice の画像モデルを全部選べます（生成／編集）。編集モデルは参照画像が必須で、モデルごとの最大枚数が下に出ます。「成人向け対応」は Venice が無検閲と表示するモデルです。プロンプトは日本語のまま送ります。生成後はすぐダウンロードし、ギャラリーから削除推奨です。",
   },
   image: {
     label: "FLUX.2 Klein（画像・速い）", kind: "image", engine: "comfy",
@@ -395,6 +399,8 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/instance/destroy" && M === "POST") return json(await destroyInstance(env, await body(request)));
     if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
     if (path === "/api/translate" && M === "POST") { const b = await body(request); return json({ ok: true, text: await toEnglish(env, String(b.text || "").slice(0, 6000)) }); }
+    if (path === "/api/venice/models") return json(await veniceModels(env));
+    if (path === "/api/venice/quote" && M === "POST") return json(await veniceQuote(env, await body(request)));
     if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env), hailuo: hailuoOk(env), venice: veniceOk(env) });
     if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
     if (path === "/api/form" && M === "POST") return json(await saveForm(env, await body(request)));
@@ -672,7 +678,7 @@ export async function comfyQueue(env) {
 async function presetList(env) {
   const out = Object.entries(PRESETS).filter(([, p]) => p.engine === "comfy" || (p.engine === "openai" && paidOk(env)) || (p.engine === "minimax" && hailuoOk(env)) || (p.engine === "venice" && veniceOk(env)))
     .map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, noPrompt: !!p.noPrompt, builtin: true,
-      ...(p.engine === "minimax" ? { hailuoModels: HAILUO_MODELS } : {}), ...(p.engine === "venice" ? { venicePrices: VENICE_PRICES } : {}) }));
+      ...(p.engine === "minimax" ? { hailuoModels: HAILUO_MODELS } : {}) }));
   const list = await env.ORDERS.list({ prefix: P + "wf:" });
   for (const k of list.keys) {
     const m = k.metadata || {};
@@ -757,6 +763,9 @@ function options(b) {
     scale: Number(b.scale) === 4 ? 4 : 2, upModel: typeof b.upModel === "string" ? b.upModel.slice(0, 200) : "",
     gptModel: GPT_MODELS[b.gptModel] ? b.gptModel : "flare",
     hailuoModel: HAILUO_MODELS[b.hailuoModel] ? b.hailuoModel : "h3",
+    veniceModel: typeof b.veniceModel === "string" ? b.veniceModel.slice(0, 120) : "",
+    veniceDuration: typeof b.veniceDuration === "string" ? b.veniceDuration.slice(0, 12) : "",
+    veniceResolution: typeof b.veniceResolution === "string" ? b.veniceResolution.slice(0, 12) : "",
     resolution: ["480P", "768P", "2K"].includes(b.resolution) ? b.resolution : "768P", quality: ["low", "medium", "high"].includes(b.quality) ? b.quality : "medium",
     refs: (Array.isArray(b.refs) ? b.refs : []).filter((id) => typeof id === "string" && /^[0-9a-f-]{3,40}$/i.test(id)).slice(0, MAX_REFS),
   };
@@ -792,7 +801,7 @@ async function generate(env, b) {
   }
   if (builtin && builtin.engine === "openai") { const r = await openaiGenerate(env, o, imgRefs, params, now); if (r.job && promptJa) { r.job.promptEn = o.prompt; r.job.prompt = promptJa; } return r; }
   if (builtin && builtin.engine === "minimax") return hailuoGenerate(env, o, imgRefs, params, now);
-  if (builtin && builtin.engine === "venice") return veniceGenerate(env, o, imgRefs, params, now);
+  if (builtin && builtin.engine === "venice") return veniceGenerate(env, o, imgRefs, vidRefs, params, now);
 
   // ComfyUI：参照をサーバーにアップしてから、ワークフローを組み立てる
   o.images = []; o.videos = [];
@@ -934,43 +943,220 @@ async function hailuoPoll(env, rec) {
   return { ok: true, job: rec };
 }
 
-// Venice H3 Chili（成人向け対応・従量課金）：キューに入れて、結果は job() の確認で取りに行く
+// Venice（画像・動画の全モデル・従量課金）。モデル一覧は公式 API の GET /models から取る（キー不要）。
+// 参照の上限は公式ドキュメントに明記があるものだけその値を使い、無いものは保守的な上限にする。
 const veniceOk = (env) => !!env.VENICE_API_KEY && String(env.ENABLE_PAID_APIS || "") === "1";
-function veniceSpec(o) {
-  const duration = Math.min(15, Math.max(4, o.seconds || 5)); // H3 Chili は 4〜15 秒
-  const pts = Object.entries(VENICE_PRICES).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]);
-  let cost = pts[pts.length - 1][1];
-  for (let i = 0; i < pts.length; i++) {
-    if (duration <= pts[i][0]) {
-      const [x0, y0] = i ? pts[i - 1] : pts[i], [x1, y1] = pts[i];
-      cost = x1 === x0 ? y1 : y0 + (y1 - y0) * (duration - x0) / (x1 - x0);
-      break;
-    }
+const VENICE_API = "https://api.venice.ai/api/v1";
+
+// 動画モデルの入力方式と参照上限（根拠は docs.venice.ai の各ガイド。2027-01-02 確認）
+//  - Wan 3.0 R2V: 画像10・動画5・音声5（Wan 3.0 ガイド）
+//  - Seedance 2.0 R2V: 画像9・動画3・音声3 / Seedance 2.5 R2V: 画像30・動画10・音声10（Seedance ガイド）
+//  - Grok Imagine R2V: 画像7（Reference to Video ガイド）
+//  - Kling O3 R2V: scene_image_urls 4枚まで（同ガイド。elements は画面の都合で使わない）
+//  - Wan 2.7 R2V: 画像と動画あわせて5（Video Queue の image_references 説明）
+//  - その他の R2V: 上限の明記が無いので画像4・動画0 の保守的な上限
+function veniceVideoMode(id) {
+  if (/transition|first-last-frame/.test(id)) return { mode: "flf", label: "最初と最後のコマから", image: 2, video: 0, minImage: 2, minVideo: 0 };
+  if (id.includes("reference-to-video")) {
+    let image = 4, video = 0, note = "上限の明記が無いため保守的な上限";
+    if (/^wan-3-0/.test(id)) { image = 10; video = 5; note = ""; }
+    else if (/^seedance-2-5/.test(id)) { image = 30; video = 10; note = ""; }
+    else if (/^seedance-2-0/.test(id)) { image = 9; video = 3; note = ""; }
+    else if (/^grok-imagine/.test(id)) { image = 7; video = 0; note = ""; }
+    else if (/^kling-o3/.test(id)) { image = 4; video = 0; note = "場面参照として送ります"; }
+    else if (/^wan-2-7/.test(id)) { image = 5; video = 5; note = "画像と動画あわせて5つまで"; }
+    return { mode: "r2v", label: "参照から", image, video, minImage: 0, minVideo: 0, note };
   }
-  return { duration, cost: Math.round(cost * 10000) / 10000 };
+  if (id.includes("text-to-video") || id.endsWith("-text")) return { mode: "t2v", label: "文字から", image: 0, video: 0, minImage: 0, minVideo: 0 };
+  if (id.includes("image-to-video") || id === "minimax-h3-max-multi-angle" || /^runway-/.test(id))
+    return { mode: "i2v", label: "画像から", image: 1, video: 0, minImage: 1, minVideo: 0, note: "参照1枚目＝最初のコマ" };
+  if (id.includes("motion-control")) return { mode: "motion", label: "動きを移す", image: 1, video: 1, minImage: 1, minVideo: 1, note: "画像1枚＋動きの動画1本" };
+  // 編集・延長・高画質化など、元の動画を入れるもの
+  return { mode: "v2v", label: "動画から（編集・延長・仕上げ）", image: 0, video: 1, minImage: 0, minVideo: 1, note: "元の動画を1本" };
 }
 
-async function veniceGenerate(env, o, imgRefs, params, now) {
-  if (!veniceOk(env)) throw new Error("有料の API は使わない設定です（Venice はオフ）");
-  const spec = veniceSpec(o);
-  const model = imgRefs.length ? "minimax-h3-chili-reference-to-video" : "minimax-h3-chili-text-to-video";
-  const body = { model, prompt: o.prompt, duration: spec.duration + "s", resolution: "768P",
-    aspect_ratio: { wide: "16:9", tall: "9:16", square: "1:1" }[o.aspect] || "16:9" };
-  if (imgRefs.length) body.reference_image_urls = imgRefs.slice(0, 9).map((r) => `data:${r.type};base64,${b64Of(r.buf)}`);
-  const res = await fetch("https://api.venice.ai/api/v1/video/queue", { method: "POST",
-    headers: { Authorization: `Bearer ${env.VENICE_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body) });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.queue_id) {
-    const msg = (j.error && j.error.message) || j.message || j.detail || "受け付けられませんでした";
-    const refund = j.credits_refunded === true ? "（料金は返金されました）" : j.credits_refunded === false ? "（料金は返金されません）" : "";
-    return { ok: false, error: "venice", detail: `Venice ${res.status}：${msg}${refund}`.slice(0, 600) };
+function veniceNormalize(m, type) {
+  const sp = m.model_spec || {}, c = sp.constraints || {};
+  const base = { id: m.id, name: sp.name || m.id, type, uncensored: !!sp.uncensored, privacy: sp.privacy || "", offline: !!sp.offline };
+  if (type === "video") {
+    const md = veniceVideoMode(m.id);
+    return { ...base, ...md, durations: c.durations || [], resolutions: c.resolutions || [],
+      aspectRatios: c.aspect_ratios || [], audio: !!c.audio, audioConfigurable: !!c.audio_configurable };
   }
+  if (type === "inpaint") {
+    // 編集モデル。maxInputImages の明記が無いものは1枚までの保守的な上限
+    const max = Number.isInteger(c.maxInputImages) ? c.maxInputImages : 1;
+    return { ...base, mode: "edit", label: "画像を編集", image: max, video: 0, minImage: 1, minVideo: 0,
+      note: Number.isInteger(c.maxInputImages) ? "" : "上限の明記が無いため1枚まで",
+      resolutions: c.resolutions || [], aspectRatios: c.aspectRatios || [], pricing: sp.pricing || null };
+  }
+  // 画像生成。参照はスタイル参照対応モデルだけ（maxStyleReferences が公式の上限）
+  const styleMax = sp.supportsStyleReferences ? (Number.isInteger(c.maxStyleReferences) ? c.maxStyleReferences : 1) : 0;
+  return { ...base, mode: "gen", label: "文字から生成", image: styleMax, video: 0, minImage: 0, minVideo: 0,
+    note: styleMax ? "参照は画風の見本として使います" : "",
+    resolutions: c.resolutions || [], aspectRatios: c.aspectRatios || [], pricing: sp.pricing || null };
+}
+
+let veniceCache = null; // { at, models }
+async function veniceCatalog(env) {
+  if (veniceCache && Date.now() - veniceCache.at < 6 * 3600e3) return veniceCache.models;
+  try {
+    const types = ["video", "image", "inpaint"];
+    const lists = await Promise.all(types.map(async (t) => {
+      const r = await fetch(`${VENICE_API}/models?type=${t}`);
+      if (!r.ok) throw new Error("models " + r.status);
+      const j = await r.json();
+      return (j.data || []).map((m) => veniceNormalize(m, t));
+    }));
+    const models = lists.flat();
+    veniceCache = { at: Date.now(), models };
+    if (env.ORDERS) await env.ORDERS.put(P + "venice:catalog", JSON.stringify(veniceCache)).catch(() => {});
+    return models;
+  } catch (e) {
+    if (veniceCache) return veniceCache.models;
+    if (env.ORDERS) {
+      const saved = await env.ORDERS.get(P + "venice:catalog", { type: "json" }).catch(() => null);
+      if (saved && saved.models) { veniceCache = saved; return saved.models; }
+    }
+    throw new Error("Venice のモデル一覧が取れませんでした（" + e.message + "）");
+  }
+}
+
+async function veniceModels(env) {
+  if (!veniceOk(env)) return { ok: false, error: "off", detail: "Venice はオフです（VENICE_API_KEY と ENABLE_PAID_APIS=1 が必要）" };
+  const models = await veniceCatalog(env);
+  return { ok: true, models, counts: { video: models.filter((m) => m.type === "video").length,
+    image: models.filter((m) => m.type === "image").length, edit: models.filter((m) => m.type === "inpaint").length } };
+}
+
+// 料金見積もり。動画は公式の /video/quote（無料・キー不要）、画像はカタログの公表価格から出す
+function veniceImagePrice(m, resolution, refCount) {
+  const p = m && m.pricing; if (!p) return null;
+  let base = null;
+  if (p.resolutions && resolution && p.resolutions[resolution]) base = p.resolutions[resolution].usd;
+  else if (p.generation) base = p.generation.usd;
+  else if (p.inpaint) base = p.inpaint.usd;
+  else if (p.resolutions) base = Math.min(...Object.values(p.resolutions).map((x) => x.usd));
+  if (base == null) return null;
+  const extra = p.inputImages && refCount > (p.inputImages.included || 0)
+    ? (refCount - (p.inputImages.included || 0)) * (p.inputImages.additional?.usd || 0) : 0;
+  return Math.round((base + extra) * 10000) / 10000;
+}
+
+async function veniceQuote(env, b) {
+  const models = await veniceCatalog(env);
+  const m = models.find((x) => x.id === String(b.model || ""));
+  if (!m) return { ok: false, detail: "モデルが見つかりません" };
+  if (m.type !== "video") return { ok: true, quote: veniceImagePrice(m, String(b.resolution || ""), Number(b.refCount) || 0) };
+  const body = { model: m.id };
+  if (b.duration && m.durations.includes(b.duration)) body.duration = b.duration;
+  else if (m.durations.length && m.durations[0] !== "Auto") body.duration = m.durations.includes("5s") ? "5s" : m.durations[0];
+  if (b.resolution && m.resolutions.includes(b.resolution)) body.resolution = b.resolution;
+  if (b.aspect && m.aspectRatios.includes(b.aspect)) body.aspect_ratio = b.aspect;
+  const r = await fetch(`${VENICE_API}/video/quote`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || typeof j.quote !== "number") return { ok: false, detail: "見積もりが取れませんでした（" + r.status + "）" };
+  return { ok: true, quote: j.quote, duration: body.duration || null, resolution: body.resolution || null };
+}
+
+const veniceErr = (res, j) => {
+  const msg = (j.error && j.error.message) || j.message || j.detail || "受け付けられませんでした";
+  const refund = j.credits_refunded === true ? "（料金は返金されました）" : j.credits_refunded === false ? "（料金は返金されません）" : "";
+  return { ok: false, error: "venice", detail: `Venice ${res.status}：${msg}${refund}`.slice(0, 600) };
+};
+const dataUrl = (r) => `data:${r.type};base64,${b64Of(r.buf)}`;
+
+async function veniceGenerate(env, o, imgRefs, vidRefs, params, now) {
+  if (!veniceOk(env)) throw new Error("有料の API は使わない設定です（Venice はオフ）");
+  const models = await veniceCatalog(env);
+  const wantVideo = o.preset === "venice";
+  let m = models.find((x) => x.id === o.veniceModel && (wantVideo ? x.type === "video" : x.type !== "video"));
+  if (!m) { // 未選択・古い保存値のときは従来の H3 Chili / Lustify 系に寄せる
+    m = models.find((x) => x.id === (wantVideo ? (imgRefs.length ? "minimax-h3-chili-reference-to-video" : "minimax-h3-chili-text-to-video") : "lustify-v8"))
+      || models.find((x) => wantVideo ? x.type === "video" : x.type === "image");
+  }
+  if (!m) throw new Error("Venice のモデルが見つかりません");
+  if (imgRefs.length > m.image) throw new Error(`このモデル（${m.name}）の参照画像は${m.image}枚までです（今 ${imgRefs.length}枚）`);
+  if (vidRefs.length > m.video) throw new Error(m.video ? `このモデルの参照動画は${m.video}本までです（今 ${vidRefs.length}本）` : "このモデルは参照動画を使えません");
+  if (imgRefs.length < (m.minImage || 0)) throw new Error(`このモデル（${m.name}）は参照画像が${m.minImage}枚必要です`);
+  if (vidRefs.length < (m.minVideo || 0)) throw new Error(`このモデル（${m.name}）は元の動画が${m.minVideo}本必要です`);
+  if (/^wan-2-7/.test(m.id) && m.mode === "r2v" && imgRefs.length + vidRefs.length > 5)
+    throw new Error("このモデルは参照の画像と動画あわせて5つまでです");
+  const ratio = { wide: "16:9", tall: "9:16", square: "1:1" }[o.aspect] || "16:9";
+  const auth = { Authorization: `Bearer ${env.VENICE_API_KEY}`, "Content-Type": "application/json" };
+  const label = `Venice ${m.name}${m.uncensored ? "（成人向け対応）" : ""}`;
+
+  if (m.type !== "video") {
+    // 画像：生成は /image/generate、編集は /image/multi-edit（1枚でも使える）
+    const resolution = m.resolutions.includes(o.veniceResolution) ? o.veniceResolution : (m.resolutions[0] || null);
+    const cost = veniceImagePrice(m, resolution, imgRefs.length);
+    let res, bin = null, type = "image/webp";
+    if (m.type === "inpaint") {
+      const body = { model: m.id, prompt: o.prompt, images: imgRefs.map(dataUrl), safe_mode: false, output_format: "webp" };
+      if (resolution) body.resolution = resolution;
+      if (m.aspectRatios.includes(ratio)) body.aspect_ratio = ratio;
+      res = await fetch(`${VENICE_API}/image/multi-edit`, { method: "POST", headers: auth, body: JSON.stringify(body) });
+      if (res.ok && (res.headers.get("Content-Type") || "").startsWith("image/")) { type = res.headers.get("Content-Type").split(";")[0]; bin = new Uint8Array(await res.arrayBuffer()); }
+    } else {
+      const body = { model: m.id, prompt: o.prompt, safe_mode: false, format: "webp", variants: 1 };
+      if (o.negative) body.negative_prompt = o.negative;
+      if (resolution) body.resolution = resolution;
+      if (m.aspectRatios.length) body.aspect_ratio = m.aspectRatios.includes(ratio) ? ratio : (m.aspectRatios.includes("1:1") ? "1:1" : m.aspectRatios[0]);
+      else { const [w, h] = { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] }[o.aspect]; body.width = w; body.height = h; }
+      if (imgRefs.length) body.style_references = imgRefs.map((r) => ({ image: dataUrl(r), strength: 0.5 }));
+      res = await fetch(`${VENICE_API}/image/generate`, { method: "POST", headers: auth, body: JSON.stringify(body) });
+      const j = res.ok ? await res.json().catch(() => ({})) : await res.json().catch(() => ({}));
+      if (!res.ok) return veniceErr(res, j);
+      const b64 = j.images && j.images[0];
+      if (!b64) return { ok: false, error: "venice", detail: "画像が返ってきませんでした" };
+      bin = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    }
+    if (!res.ok || !bin) { const j = await res.json().catch(() => ({})); return veniceErr(res, j); }
+    const fid = hexId(8) + "-0";
+    const ext = type.includes("png") ? "png" : type.includes("jpeg") ? "jpg" : "webp";
+    const name = `venice-${now}.${ext}`;
+    await env.ORDERS.put(P + "file:" + fid, bin, { metadata: { type, name } });
+    const rec = { key: jobKey(now, "venice" + hexId(10)), engine: "venice", preset: o.preset, veniceModel: m.id,
+      label, kind: "image", prompt: o.prompt, seed: null, aspect: o.aspect, seconds: null, refs: o.refs, params,
+      cost, created: now, finished: Date.now(), status: "done",
+      files: [{ id: fid, name, type, size: bin.byteLength }] };
+    await putJob(env, rec);
+    return { ok: true, job: rec };
+  }
+
+  // 動画：/video/queue に入れて、結果は job() の確認で取りに行く
+  const duration = m.durations.includes(o.veniceDuration) ? o.veniceDuration
+    : (m.durations.includes(o.seconds + "s") ? o.seconds + "s" : (m.durations.includes("5s") ? "5s" : m.durations[0]));
+  const resolution = m.resolutions.includes(o.veniceResolution) ? o.veniceResolution : null;
+  const body = { model: m.id, prompt: o.prompt };
+  if (o.negative) body.negative_prompt = o.negative;
+  if (duration && duration !== "Auto") body.duration = duration;
+  if (resolution) body.resolution = resolution;
+  if (m.aspectRatios.length) body.aspect_ratio = m.aspectRatios.includes(ratio) ? ratio
+    : (m.aspectRatios.includes("adaptive") ? "adaptive" : m.aspectRatios.includes("auto") ? "auto" : m.aspectRatios[0]);
+  if (m.mode === "i2v" || m.mode === "flf" || m.mode === "motion") body.image_url = dataUrl(imgRefs[0]);
+  if (m.mode === "flf") body.end_image_url = dataUrl(imgRefs[1]);
+  if (m.mode === "r2v") {
+    if (/^kling-o3/.test(m.id)) { if (imgRefs.length) body.scene_image_urls = imgRefs.map(dataUrl); }
+    else {
+      if (imgRefs.length) body.reference_image_urls = imgRefs.map(dataUrl);
+      if (vidRefs.length) body.reference_video_urls = vidRefs.map(dataUrl);
+    }
+  }
+  if (m.mode === "v2v" || m.mode === "motion") body.video_url = dataUrl(vidRefs[0]);
+  if (m.id === "topaz-video-upscale") { body.upscale_factor = resolution === "4x" ? 4 : 2; delete body.resolution; }
+  // 見積もり（取れなくても生成は続ける）
+  let cost = null;
+  try { const q = await veniceQuote(env, { model: m.id, duration, resolution, aspect: body.aspect_ratio }); if (q.ok) cost = q.quote; } catch { /* 見積もり無し */ }
+  const res = await fetch(`${VENICE_API}/video/queue`, { method: "POST", headers: auth, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.queue_id) return veniceErr(res, j);
   const rec = { key: jobKey(now, "venice" + hexId(10)), engine: "venice", task_id: String(j.queue_id), preset: "venice",
-    veniceModel: model, downloadUrl: j.download_url || null,
-    label: `${PRESETS.venice.label}・768P${imgRefs.length ? "・参照" + Math.min(9, imgRefs.length) + "枚" : ""}`, kind: "video",
-    prompt: o.prompt, seed: null, aspect: o.aspect, seconds: spec.duration, refs: o.refs, params,
-    cost: spec.cost, created: now, status: "queued", files: [] };
+    veniceModel: m.id, downloadUrl: j.download_url || null,
+    label: `${label}${resolution ? "・" + resolution : ""}${imgRefs.length ? "・参照画像" + imgRefs.length + "枚" : ""}${vidRefs.length ? "・参照動画" + vidRefs.length + "本" : ""}`,
+    kind: "video", prompt: o.prompt, seed: null, aspect: o.aspect,
+    seconds: duration && duration !== "Auto" ? Number(duration.replace("s", "")) || null : null, refs: o.refs, params,
+    cost, created: now, status: "queued", files: [] };
   await putJob(env, rec);
   return { ok: true, job: rec };
 }
@@ -1248,7 +1434,7 @@ function parseShots(input) {
 function shotCost(common, shot) {
   const preset = shot.preset || common.preset;
   if (preset === "hailuo") return hailuoSpec({ ...common, seconds: shot.seconds || common.seconds }).cost;
-  if (preset === "venice") return veniceSpec({ ...common, seconds: shot.seconds || common.seconds }).cost;
+  if (preset === "venice" || preset === "venice_img") return 0; // Venice はモデルで料金が変わるため、生成時の見積もりを job に記録する
   return 0; // Vast / ComfyUI はサーバー代だけ
 }
 
@@ -1664,7 +1850,18 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
       <p id="hailuoCost" class="muted"></p>
     </div>
 
-    <div id="veniceBox"><p id="veniceCost" class="muted"></p></div>
+    <div id="veniceBox">
+      <div class="opts">
+        <div><label for="veniceSearch">モデル検索（名前の一部）</label><input id="veniceSearch" type="search" placeholder="例: chili / seedance / lustify"></div>
+        <div><label for="veniceModel">Venice のモデル</label><select id="veniceModel"></select></div>
+      </div>
+      <div class="opts">
+        <div id="veniceDurWrap"><label for="veniceDuration">長さ</label><select id="veniceDuration"></select></div>
+        <div id="veniceResWrap"><label for="veniceResolution">解像度</label><select id="veniceResolution"></select></div>
+      </div>
+      <p id="veniceInfo" class="muted"></p>
+      <p id="veniceCost" class="muted"></p>
+    </div>
 
     <div id="upBox" class="opts">
       <div><label>倍率</label><div class="seg" id="scale"><button data-v="2" class="on">2倍</button><button data-v="4">4倍</button></div></div>
@@ -1835,7 +2032,7 @@ const $=s=>document.querySelector(s), API="/admin/studio/api", FILE="/admin/stud
 const STATE={running:"稼働中",starting:"起動中…",scheduling:"GPUの空き待ち",stopping:"停止中…",stopped:"停止",offline:"オフライン"};
 const JOBST={queued:"順番待ち",running:"生成中…",done:"完了",error:"エラー",cancelled:"取り消し"};
 const FOLDERS={loras:"LoRA",checkpoints:"チェックポイント（SD・SDXL など）",diffusion_models:"拡散モデル（FLUX・LTX・10Eros など）",text_encoders:"テキストエンコーダ",vae:"VAE",latent_upscale_models:"潜在アップスケーラ（LTX）",upscale_models:"アップスケーラ",clip_vision:"CLIP Vision",controlnet:"ControlNet",embeddings:"Embeddings"};
-let presets=[], cur={}, polling=new Set(), last=null, refs=[], loras=[], modelCache=null, jobList=[], gptReady=false, hailuoReady=false, veniceReady=false, dlTimer=null, dlRunning=0;
+let presets=[], cur={}, polling=new Set(), last=null, refs=[], loras=[], modelCache=null, jobList=[], gptReady=false, hailuoReady=false, veniceReady=false, veniceList=[], veniceQuoteVal=null, veniceQuoteTimer=null, dlTimer=null, dlRunning=0;
 
 async function api(p,opt={}){let r;try{r=await fetch(API+p,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...opt})}catch(e){return{ok:false,detail:"通信できませんでした"}}
   if(r.status===401){location.href="/admin";throw new Error("login")}return r.json().catch(()=>({ok:false,detail:"応答が読めません（"+r.status+"）"}))}
@@ -1896,19 +2093,53 @@ function comfyOk(){return !!(last&&last.comfy&&last.comfy.ok)}
 function hailuoCost(secN){const m=(cur.hailuoModels||{})[hailuoModel()];if(!m)return null;
   const res=m.rates[resolution()]?resolution():Object.keys(m.rates)[0];
   const dur=Math.min(15,Math.max(4,secN||+sec()));return{res,dur,cost:Math.round(m.rates[res]*dur*10000)/10000}}
-function veniceCost(secN){const p=cur.venicePrices;if(!p)return null;
-  const dur=Math.min(15,Math.max(4,secN||+sec()));const pts=Object.entries(p).map(([k,v])=>[+k,v]).sort((a,b)=>a[0]-b[0]);
-  let cost=pts[pts.length-1][1];
-  for(let i=0;i<pts.length;i++){if(dur<=pts[i][0]){const[x0,y0]=i?pts[i-1]:pts[i],[x1,y1]=pts[i];cost=x1===x0?y1:y0+(y1-y0)*(dur-x0)/(x1-x0);break}}
-  return{dur,cost:Math.round(cost*10000)/10000}}
+function veniceModel(){return veniceList.find(m=>m.id===$("#veniceModel").value)||null}
+function curRefs(){if(cur.engine==="venice"){const m=veniceModel();if(m)return{image:m.image||0,video:m.video||0,min:(m.minImage||0)+(m.minVideo||0)}}return cur.refs||{image:0,video:0}}
+async function loadVeniceModels(){if(veniceList.length||!veniceReady)return;const r=await api("/venice/models");
+  if(!r.ok){$("#veniceInfo").textContent=r.detail||"モデル一覧が取れませんでした";return}
+  veniceList=r.models||[];renderVeniceModels()}
+function renderVeniceModels(){const wantVideo=cur.id==="venice";const q=($("#veniceSearch").value||"").toLowerCase();
+  const groups={};for(const m of veniceList){if(wantVideo!==(m.type==="video"))continue;
+    if(q&&!(m.name+" "+m.id).toLowerCase().includes(q))continue;(groups[m.label]=groups[m.label]||[]).push(m)}
+  const keep=localStore(wantVideo?"veniceModelV":"veniceModelI")||"";
+  $("#veniceModel").innerHTML=Object.entries(groups).map(([g,ms])=>'<optgroup label="'+esc(g)+'（'+ms.length+'）">'+
+    ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+(m.uncensored?"【成人向け対応】":"")+"（参照 画像"+(m.image||0)+"枚"+(m.video?"・動画"+m.video+"本":"")+"）</option>").join("")+"</optgroup>").join("");
+  const sel=$("#veniceModel");const def=wantVideo?"minimax-h3-chili-reference-to-video":"lustify-v8";
+  sel.value=[...sel.options].some(o=>o.value===keep)?keep:([...sel.options].some(o=>o.value===def)?def:(sel.options[0]||{}).value||"");
+  onVeniceModel()}
+function onVeniceModel(){const m=veniceModel();const wantVideo=cur.id==="venice";
+  if(m)localStore(wantVideo?"veniceModelV":"veniceModelI",m.id);
+  const durs=(m&&m.durations)||[];$("#veniceDurWrap").hidden=!durs.length||durs[0]==="Auto";
+  $("#veniceDuration").innerHTML=durs.filter(d=>d!=="Auto").map(d=>'<option value="'+esc(d)+'">'+esc(d.replace("s","秒"))+"</option>").join("");
+  if(durs.includes("5s"))$("#veniceDuration").value="5s";else if(durs.includes("10s"))$("#veniceDuration").value="10s";
+  const ress=(m&&m.resolutions)||[];$("#veniceResWrap").hidden=!ress.length;
+  $("#veniceResolution").innerHTML=ress.map(r=>'<option value="'+esc(r)+'">'+esc(r)+"</option>").join("");
+  if(m){const parts=[m.label,m.uncensored?"成人向け対応（無検閲）":"成人向けは不可のことがあります",
+    "参照: 画像"+(m.minImage?m.minImage+"〜":"最大")+(m.image||0)+"枚"+(m.video?"・動画"+(m.minVideo?m.minVideo+"〜":"最大")+m.video+"本":""),
+    durs.length?"長さ "+(durs[0]==="Auto"?"元の動画に合わせる":durs[0].replace("s","秒")+"〜"+durs[durs.length-1].replace("s","秒")):"",
+    ress.length?"解像度 "+ress.join(" / "):"",m.audio?"音付き":"",m.note||"",m.id];
+    $("#veniceInfo").textContent=parts.filter(Boolean).join("　｜　")}
+  else $("#veniceInfo").textContent="モデルを選んでください";
+  const r=curRefs();
+  $("#refRule").textContent="（"+[r.image?"画像 "+r.image+"枚まで":"",r.video?"動画 "+r.video+"本まで":"",(!r.image&&!r.video)?"参照は使えません":""].filter(Boolean).join("・")+"）";
+  renderRefs();veniceQuoteVal=null;updateGo();scheduleVeniceQuote()}
+function scheduleVeniceQuote(){clearTimeout(veniceQuoteTimer);veniceQuoteTimer=setTimeout(async()=>{
+  const m=veniceModel();if(!m||cur.engine!=="venice")return;
+  const ratio={wide:"16:9",tall:"9:16",square:"1:1"}[aspect()];
+  const r=await api("/venice/quote",{method:"POST",body:JSON.stringify({model:m.id,duration:$("#veniceDuration").value,resolution:$("#veniceResolution").value,aspect:ratio,refCount:refs.length})});
+  if(r.ok&&veniceModel()&&veniceModel().id===m.id){veniceQuoteVal=r.quote;updateGo()}},300)}
+$("#veniceSearch").addEventListener("input",renderVeniceModels);
+$("#veniceModel").addEventListener("change",onVeniceModel);
+$("#veniceDuration").addEventListener("change",()=>{veniceQuoteVal=null;scheduleVeniceQuote()});
+$("#veniceResolution").addEventListener("change",()=>{veniceQuoteVal=null;scheduleVeniceQuote()});
 function updateGo(){const g=$("#go");
   if(cur.engine==="openai"){g.disabled=!gptReady;g.textContent=gptReady?"生成する":"OPENAI_API_KEY を登録してください";return}
   if(cur.engine==="minimax"){const c=hailuoCost();g.disabled=!hailuoReady;
     g.textContent=hailuoReady?("生成する（約 $"+(c?c.cost.toFixed(2):"—")+"）"):"MINIMAX_API_KEY を登録してください";
     $("#hailuoCost").textContent=c?("この設定で "+c.dur+"秒・"+c.res+" ＝ 約 $"+c.cost.toFixed(2)+"（生成できた分だけ課金）"):"";updateBatchCost();return}
-  if(cur.engine==="venice"){const c=veniceCost();g.disabled=!veniceReady;
-    g.textContent=veniceReady?("生成する（約 $"+(c?c.cost.toFixed(2):"—")+"）"):"VENICE_API_KEY を登録してください";
-    $("#veniceCost").textContent=c?("この設定で "+c.dur+"秒・768P ＝ 約 $"+c.cost.toFixed(2)+"（キューに入った時点で課金。失敗時は返金されることがあります）"):"";updateBatchCost();return}
+  if(cur.engine==="venice"){const m=veniceModel();g.disabled=!veniceReady||!m;
+    g.textContent=!veniceReady?"VENICE_API_KEY を登録してください":("生成する"+(veniceQuoteVal!=null?"（約 $"+veniceQuoteVal.toFixed(2)+"）":""));
+    $("#veniceCost").textContent=m?("料金の目安: "+(veniceQuoteVal!=null?"約 $"+veniceQuoteVal.toFixed(2):"確認中…")+"（動画はキューに入った時点で課金。失敗時は返金されることがあります）"):"";updateBatchCost();return}
   const st=last&&last.vast?last.vast.state:"";g.disabled=!comfyOk();
   g.textContent=comfyOk()?"生成する":(st==="running"?"ComfyUIの準備を待っています…":"先にサーバーを起動してください（サーバータブ）")}
 async function power(action){
@@ -1962,15 +2193,16 @@ function onPreset(){cur=presets.find(x=>x.id===$("#preset").value)||{};localStor
   $("#promptBox").hidden=!!cur.noPrompt;$("#aspWrap").hidden=!!cur.noPrompt;$("#upBox").hidden=!has("upscale");
   $("#gptBox").hidden=!has("gpt");$("#hailuoBox").hidden=!has("hailuo");$("#veniceBox").hidden=cur.engine!=="venice";$("#ckptBox").hidden=!has("ckpt");$("#loraBox").hidden=!has("loras");
   $("#stepsBox").hidden=!has("steps");$("#cfgBox").hidden=!has("cfg");
-  const r=cur.refs||{image:0,video:0};
+  const r=curRefs();
   $("#refRule").textContent=cur.id==="i2v"?"（1枚目＝最初のコマ・2枚目＝最後のコマ／任意）":("（"+[r.image?"画像 "+r.image+"枚まで":"",r.video?"動画 "+r.video+"本まで":""].filter(Boolean).join("・")+"）");
   $("#wfDel").hidden=!!cur.builtin;renderRefs();updateGo();
+  if(cur.engine==="venice"){if(veniceList.length)renderVeniceModels();else loadVeniceModels()}
   if((has("ckpt")||has("loras"))&&!modelCache)loadModels(false)}
 $("#preset").onchange=onPreset;
 
 // ---- 参照 ----
 function thumb(it){const src=FILE+it.id;return (it.type||"").startsWith("video/")?'<video src="'+src+'#t=0.1" muted playsinline preload="metadata"></video><span class="v">▶ 動画</span>':'<img src="'+src+'" alt="" loading="lazy">'}
-function renderRefs(){const lim=cur.refs||{image:0,video:0};const total=(lim.image||0)+(lim.video||0);
+function renderRefs(){const lim=curRefs();const total=(lim.image||0)+(lim.video||0);
   let h=refs.map((it,i)=>'<div class="ref">'+thumb(it)+'<span class="n">'+(i+1)+'</span><button class="x" data-rm="'+i+'" type="button">×</button></div>').join("");
   if(it_under(total))h+='<button class="add" id="addFile" type="button"><b>＋</b>写真・動画</button><button class="add" id="addLib" type="button"><b>▦</b>できたもの<br>から選ぶ</button>';
   $("#refs").innerHTML=h;$("#denoiseBox").hidden=!(has("denoise")&&refs.length)}
@@ -1984,7 +2216,7 @@ async function shrink(f){if(!f.type.startsWith("image/")||f.type==="image/gif")r
     return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",0.9))}catch(e){return f}}
 $("#fileIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";$("#gmsg").textContent="";
   const cb=uploadCb;uploadCb=null;
-  for(const f0 of files){const lim=cur.refs||{};if(!cb&&refs.length>=(lim.image||0)+(lim.video||0))break;
+  for(const f0 of files){const lim=curRefs();if(!cb&&refs.length>=(lim.image||0)+(lim.video||0))break;
     $("#gmsg").textContent="送信中… "+f0.name;const f=await shrink(f0);
     if(f.size>24*1024*1024){$("#gmsg").textContent="24MB までです（動画は短くしてください）";continue}
     let r;try{r=await (await fetch(API+"/upload",{method:"POST",credentials:"same-origin",headers:{"Content-Type":f.type||f0.type,"X-Name":encodeURIComponent(f0.name||"upload")},body:f})).json()}catch(x){r={ok:false,detail:"送信できませんでした"}}
@@ -1998,7 +2230,7 @@ async function openPick(cb){pickCb=cb||null;picked=[];$("#pickGrid").innerHTML='
   $("#pickGrid").innerHTML=items.length?items.map(it=>'<button type="button" data-id="'+esc(it.id)+'" data-type="'+esc(it.type)+'">'+thumb(it)+'<span class="tag">'+(it.source==="upload"?"アップ":"生成")+"</span></button>").join(""):'<p class="muted" style="grid-column:1/-1">まだありません。</p>'}
 $("#pickGrid").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;const i=picked.findIndex(x=>x.id===b.dataset.id);
   if(i>=0){picked.splice(i,1);b.classList.remove("sel")}else{picked.push({id:b.dataset.id,type:b.dataset.type});b.classList.add("sel")}};
-$("#pickDone").onclick=()=>{if(pickCb){pickCb(picked);pickCb=null;$("#pick").close();return}const lim=cur.refs||{};for(const p of picked){if(refs.length>=(lim.image||0)+(lim.video||0))break;refs.push(p)}$("#pick").close();renderRefs()};
+$("#pickDone").onclick=()=>{if(pickCb){pickCb(picked);pickCb=null;$("#pick").close();return}const lim=curRefs();for(const p of picked){if(refs.length>=(lim.image||0)+(lim.video||0))break;refs.push(p)}$("#pick").close();renderRefs()};
 $("#pick").addEventListener("click",e=>{if(e.target===$("#pick"))$("#pick").close()});
 
 // ---- モデル・LoRA の選択 ----
@@ -2058,11 +2290,11 @@ $("#autoTr").checked=localStore("autoTr")!=="0";$("#autoTr").onchange=e=>localSt
 // ---- 生成 ----
 $("#go").onclick=async()=>{
   $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt&&!cur.noPrompt){$("#gmsg").textContent="プロンプトを入れてください";return}
-  if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#gmsg").textContent="参照を"+cur.refs.min+"つ以上付けてください";return}
+  if(curRefs().min&&refs.length<curRefs().min){$("#gmsg").textContent="このモデルは参照が"+curRefs().min+"つ以上必要です（上の説明を見てください）";return}
   const num=id=>$(id).value===""?undefined:Number($(id).value);
   const body={preset:cur.id,prompt,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
     gptModel:gptModel(),quality:quality(),hailuoModel:hailuoModel(),resolution:resolution(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
-    scale:+scale(),upModel:$("#upModel").value};
+    scale:+scale(),upModel:$("#upModel").value,veniceModel:cur.engine==="venice"?(veniceModel()||{}).id||"":"",veniceDuration:$("#veniceDuration").value,veniceResolution:$("#veniceResolution").value};
   if(dramaCtx)body.drama={project:dramaCtx.project,cut:dramaCtx.cut,params:formState()};
   const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":cur.engine==="minimax"?"Hailuo に送っています…":cur.engine==="venice"?"Venice に送っています…":"送っています…";
   const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
@@ -2085,8 +2317,8 @@ function updateBatchCost(){const shots=batchShotsParse();const el=$("#batchCost"
   if(!shots.length){el.textContent="";return}
   if(cur.engine==="minimax"){let total=0;for(const x of shots){const c=hailuoCost(x.seconds||+sec());total+=c?c.cost:0}
     el.textContent=shots.length+"ショット ＝ 約 $"+total.toFixed(2)+"（Hailuo・生成できた分だけ課金）"}
-  else if(cur.engine==="venice"){let total=0;for(const x of shots){const c=veniceCost(x.seconds||+sec());total+=c?c.cost:0}
-    el.textContent=shots.length+"ショット ＝ 約 $"+total.toFixed(2)+"（Venice・キューに入った時点で課金）"}
+  else if(cur.engine==="venice"){const m=veniceModel();
+    el.textContent=shots.length+"ショット"+(m?"（Venice "+m.name+"）":"")+(veniceQuoteVal!=null?" ＝ 1本 約 $"+veniceQuoteVal.toFixed(2)+" × "+shots.length+" ＝ 約 $"+(veniceQuoteVal*shots.length).toFixed(2):"（料金は上の目安を見てください）")+"（キューに入った時点で課金）"}
   else el.textContent=shots.length+"ショット（Vast のサーバー代だけ。1本ずつ順番に生成します）"}
 $("#batchList").addEventListener("input",updateBatchCost);
 for(const id of ["#hailuoModel","#resolution","#sec"])$(id).addEventListener("change",()=>{updateGo();updateBatchCost()});
@@ -2106,13 +2338,13 @@ async function pollBatch(){if(!batchId)return;const r=await api("/batch?id="+enc
 $("#batchGo").onclick=async()=>{const shots=batchShotsParse();$("#batchMsg").textContent="";
   if(shots===null){$("#batchMsg").textContent="JSON として読めません";return}
   if(!shots.length){$("#batchMsg").textContent="ショットリストを貼ってください";return}
-  if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#batchMsg").textContent="今の「つくるもの」は参照が"+cur.refs.min+"つ以上必要です（キャラシートを付けてください）";return}
+  if(curRefs().min&&refs.length<curRefs().min){$("#batchMsg").textContent="今のモデルは参照が"+curRefs().min+"つ以上必要です（参照を付けてください）";return}
   const cost=$("#batchCost").textContent;
   if(!confirm(shots.length+"ショットを順番に生成しますか？"+String.fromCharCode(10)+cost))return;
   const num=id=>$(id).value===""?undefined:Number($(id).value);
   const body={shots,preset:cur.id,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),
     hailuoModel:hailuoModel(),resolution:resolution(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],
-    steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,refs:has("refs")?refs.map(r=>r.id):[]};
+    steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,refs:has("refs")?refs.map(r=>r.id):[],veniceModel:cur.engine==="venice"?(veniceModel()||{}).id||"":"",veniceDuration:$("#veniceDuration").value,veniceResolution:$("#veniceResolution").value};
   $("#batchGo").disabled=true;const r=await api("/batch",{method:"POST",body:JSON.stringify(body)});
   if(!r.ok){$("#batchGo").disabled=false;$("#batchMsg").className="err";$("#batchMsg").textContent=r.detail||r.error||"失敗しました";return}
   batchId=r.batch.id;renderBatch(r.batch)};
@@ -2146,7 +2378,7 @@ function watch(key){if(polling.has(key))return;polling.add(key);
 $("#jobs").addEventListener("click",async e=>{const c=e.target.closest("[data-cancel]"),d=e.target.closest("[data-del]"),rf=e.target.closest("[data-ref]"),ag=e.target.closest("[data-again]");
   if(c){await api("/cancel",{method:"POST",body:JSON.stringify({key:c.dataset.cancel})});loadJobs()}
   if(d&&confirm("削除しますか？")){await api("/delete",{method:"POST",body:JSON.stringify({key:d.dataset.del})});loadJobs()}
-  if(rf){tab("make");const lim=cur.refs||{};if(!has("refs")||refs.length>=(lim.image||0)+(lim.video||0)){$("#gmsg").textContent="今の「つくるもの」では参照をこれ以上付けられません。つくるものを変えてから、「できたものから選ぶ」で付けてください";return}
+  if(rf){tab("make");const lim=curRefs();if(!has("refs")||refs.length>=(lim.image||0)+(lim.video||0)){$("#gmsg").textContent="今の「つくるもの」では参照をこれ以上付けられません。つくるものを変えてから、「できたものから選ぶ」で付けてください";return}
     if(!refs.some(x=>x.id===rf.dataset.ref))refs.push({id:rf.dataset.ref,type:rf.dataset.type});renderRefs()}
   if(ag){const r=await api("/job?id="+encodeURIComponent(ag.dataset.again));if(r.job)applyParams(r.job)}});
 function applyParams(j,stay){const p=j.params||{preset:j.preset,prompt:j.prompt,aspect:j.aspect,seconds:j.seconds};
