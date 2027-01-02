@@ -259,5 +259,14 @@
   "file": "029.glsl",
   "thumb": "shader-029.jpg",
   "date": "2027-01-01"
+ },
+ {
+  "no": 30,
+  "title": "Golden Seeds",
+  "kind": "葉序",
+  "note": "黄金角で並んだ墨の種がひまわりのようにゆっくり回り、朱の螺旋が外へ外へと巡っていく",
+  "file": "030.glsl",
+  "thumb": "shader-030.jpg",
+  "date": "2027-01-02"
  }
 ]

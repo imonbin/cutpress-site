@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Seeds（シェーダー No.030）｜CUTPRESS カットプレス</title>
+<meta name="description" content="黄金角で並んだ墨の種がひまわりのようにゆっくり回り、朱の螺旋が外へ外へと巡っていく">
+<meta property="og:title" content="Golden Seeds（シェーダー No.030）｜CUTPRESS カットプレス">
+<meta property="og:description" content="黄金角で並んだ墨の種がひまわりのようにゆっくり回り、朱の螺旋が外へ外へと巡っていく">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#171819">
+<meta property="og:site_name" content="CUTPRESS カットプレス">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cutpress.net/assets/brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=20270102103919">
+<link rel="stylesheet" href="../assets/gallery.css?v=20270102103919">
+<link rel="canonical" href="https://cutpress.net/shaders/030">
+<meta property="og:url" content="https://cutpress.net/shaders/030">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-in">
+<a class="logo" href="../" aria-label="CUTPRESS カットプレス トップへ"><img class="logo-img" src="../assets/brand/logo.svg" alt="CUTPRESS" width="150" height="34"><span class="logo-ja">カットプレス</span></a>
+<nav class="nav" aria-label="メインメニュー">
+<a href="../wear">ウェア</a>
+<a href="../colors">色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../gallery">ギャラリー</a>
+<a href="../library">ライブラリ</a>
+<a href="https://gen.cutpress.net/">AIで作る</a>
+<a href="../order">作り方</a>
+<a href="../music">音楽</a>
+<a href="../shop/">音楽ショップ</a>
+<a href="../journal/">ブログ</a>
+<a href="../duststudio">ほかの活動</a>
+<a class="btn btn-line btn-sm" href="../contact">制作を相談する</a>
+</nav>
+</div>
+</header>
+<main>
+<section class="page-hero"><div class="wrap"><p class="eyebrow"><a href="../shaders">シェーダー</a>　/　No.030　葉序</p><h1>Golden Seeds</h1><p class="lead">黄金角で並んだ墨の種がひまわりのようにゆっくり回り、朱の螺旋が外へ外へと巡っていく</p></div></section><section class="section"><div class="wrap"><div class="sh-stage sh-big"><canvas class="sh-live" data-src="../assets/shaders/030.glsl"></canvas><img class="sh-fallback" src="../assets/img/shader-030.jpg" alt=""></div><p class="muted small">画面をドラッグすると動きが変わるものもあります（iMouse）。</p><div class="actions"><button class="btn btn-primary" type="button" data-copy="#sh-code">コードをコピー</button><a class="btn btn-line" href="https://www.shadertoy.com/new" target="_blank" rel="noopener">Shadertoy で開く</a></div><p class="small muted">Shadertoy では「New」のコードを全部消して、コピーしたコードを貼り付け、▶（Compile）を押すとそのまま動きます。</p><pre class="sh-code"><code id="sh-code">// CUTPRESS shader 030 &quot;Golden Seeds&quot; — 葉序：黄金角で並んだ墨の種がひまわりのようにゆっくり回り、朱の螺旋が外へ外へと巡っていく
+
+// 葉序（フィロタキシス）。n 番目の種を 半径 c*sqrt(n)、角度 n*黄金角 に置くと、
+// ひまわりの種のような螺旋が現れる。画素ごとに「同じくらいの半径の種」だけを調べて最寄りを探す。
+// 朱の色は 21 本の螺旋（斜列）に沿って 24 秒で一周し、種の大きさは内から外へ呼吸する。
+
+#define PI 3.14159265
+#define GA 2.39996323   // 黄金角（ラジアン）
+#define T  24.0         // ループ周期（秒）
+
+const vec3 PAPER = vec3(0.961, 0.953, 0.929); // #F5F3ED
+const vec3 INK   = vec3(0.090, 0.094, 0.098); // #171819
+const vec3 SHU   = vec3(0.706, 0.278, 0.165); // #B4472A
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
+    vec2 p = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+    float ph = 2.0 * PI * mod(iTime, T) / T;     // 0..2π のループ位相
+    float rot = iTime * 2.0 * PI / 144.0;          // ごくゆっくりの回転
+
+    const float c = 0.040;
+    float r = length(p);
+    float a = atan(p.y, p.x) - rot;
+
+    float n0 = (r / c) * (r / c);
+    float span = min(2.2 * sqrt(n0) + 4.0, 44.0);
+    int lo = int(max(n0 - span, 1.0));
+    int hi = int(n0 + span);
+
+    float best = 1e9, bestN = 0.0;
+    vec2 bestD = vec2(0.0);
+    for (int i = 0; i &lt; 90; i++) {
+        int n = lo + i;
+        if (n &gt; hi) break;
+        float fn = float(n);
+        float rr = c * sqrt(fn);
+        float th = fn * GA;
+        vec2 q = rr * vec2(cos(th), sin(th));
+        vec2 pp = r * vec2(cos(a), sin(a));
+        vec2 d = pp - q;
+        float dd = dot(d, d);
+        if (dd &lt; best) { best = dd; bestN = fn; bestD = d; }
+    }
+    float dist = sqrt(best);
+    float sr = sqrt(bestN);                  // 種の「半径方向の番地」
+
+    // 呼吸：内から外へ広がる波で種の大きさが変わる
+    float breath = 0.5 + 0.5 * sin(ph * 2.0 - sr * 0.55);
+    float size = c * (0.34 + 0.12 * breath) * smoothstep(0.0, 3.0, sr + 0.5) * (0.85 + 0.35 * smoothstep(0.0, 0.8, r));
+
+    // 朱の螺旋：21 本の斜列に沿って色が巡る
+    float arm = 0.5 + 0.5 * cos(2.0 * PI * bestN / 21.0 - ph);
+    arm = pow(arm, 8.0);
+    float outward = 0.5 + 0.5 * cos(sr * 0.5 - ph * 2.0);
+    float shuAmt = smoothstep(0.3, 0.6, arm * (0.25 + 0.75 * outward));
+
+    vec3 seedCol = mix(INK, SHU, shuAmt);
+    // 中心ほどやや淡く、墨がにじんだように
+    seedCol = mix(seedCol, mix(INK, PAPER, 0.35), smoothstep(6.0, 0.0, sr) * 0.5);
+
+    // 紙
+    vec3 col = PAPER;
+    col *= 0.97 + 0.03 * hash(floor(fragCoord * 0.5));
+    col = mix(col, col * 0.9, smoothstep(0.35, 1.1, r));
+
+    // 影（右下へ少しずらした柔らかい影）
+    vec2 sd = bestD - vec2(0.004, -0.004);
+    float sh = smoothstep(size + 0.006, size - 0.002, length(sd));
+    col = mix(col, col * 0.82, sh * 0.5);
+
+    // 種本体＋ほのかな立体感
+    float aa = 1.5 / iResolution.y;
+    float disc = smoothstep(size + aa, size - aa, dist);
+    float hl = smoothstep(size * 0.9, 0.0, length(bestD + vec2(size * 0.35, -size * 0.35)));
+    vec3 seed = seedCol + hl * 0.12 * (PAPER - seedCol);
+    col = mix(col, seed, disc);
+
+    // 種のまわりの細い輪
+    float ring = smoothstep(aa * 1.2, 0.0, abs(dist - size - 0.004)) * 0.10 * shuAmt;
+    col = mix(col, SHU, ring);
+
+    fragColor = vec4(col, 1.0);
+}
+</code></pre><nav class="sh-nav"><a href="029">← No.029 First Sunrise</a></nav></div></section><link rel="stylesheet" href="../assets/gallery.css"><script src="../assets/shader-player.js"></script><script src="../assets/shaders.js"></script>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo"><img src="../assets/brand/logo-light.svg" alt="CUTPRESS" width="180" height="41"></p>
+<p class="muted-dark">カットプレス</p>
+</div>
+<nav aria-label="つくる">
+<p class="footer-head">つくる</p>
+<a href="../wear">Printstarウェア</a>
+<a href="../colors">123プレミアム色見本</a>
+<a href="../studio">合成スタジオ</a>
+<a href="../estimate">かんたん見積もり</a>
+<a href="../designs">今日のデザイン案</a>
+<a href="https://gen.cutpress.net/">AIジェネレーター</a>
+<a href="../animations">アニメーション</a>
+<a href="../gallery">ギャラリー</a>
+<a href="../library">ライブラリ</a>
+<a href="../games">ゲーム</a>
+<a href="../shaders">シェーダー</a>
+<a href="../catalog">カタログと料金</a>
+<a href="../pricing">料金と納期の目安</a>
+<a href="../buy">オンライン注文</a>
+</nav>
+<nav aria-label="ガイド">
+<p class="footer-head">ガイド</p>
+<a href="../order">制作の流れ</a>
+<a href="../guide-methods">プリント方法</a>
+<a href="../guide-sizes">サイズの選び方</a>
+<a href="../guide-data">入稿のポイント</a>
+<a href="../guide-care">洗い方と保管</a>
+<a href="../faq">よくある質問</a>
+</nav>
+<nav aria-label="カルチャー">
+<p class="footer-head">カルチャー</p>
+<a href="../journal/">ブログ</a>
+<a href="../events">イベント日程</a>
+<a href="../event-ideas">イベント企画</a>
+<a href="../music">音楽</a>
+<a href="../shop/">音楽ショップ</a>
+<a href="../fourthfloor">fourth floor II</a>
+<a href="../duststudio">ほかの活動（Duststudio）</a>
+<a href="../games">ゲーム</a>
+<a href="../ai">AIとデザイン</a>
+</nav>
+<nav aria-label="カットプレスについて">
+<p class="footer-head">カットプレスについて</p>
+<a href="../about">About</a>
+<a href="../duststudio">Duststudio・Shyko-ne・オーナー</a>
+<a href="../news">お知らせ</a>
+<a href="https://substack.com/@dustai" target="_blank" rel="noopener">ニュースレター（Substack）</a>
+<a href="../contact">お問い合わせ</a>
+</nav>
+</div>
+<div class="footer-bottom">
+<p>© CUTPRESS　2027.01.02 更新　掲載写真の一部はイメージです（AI生成）。</p>
+<div class="footer-legal"><a href="../privacy">プライバシー</a><a href="../terms">ご利用案内</a><a href="../tokushoho">特定商取引法に基づく表記</a><a href="../sitemap">サイトマップ</a></div>
+</div>
+</div>
+</footer>
+<script src="../assets/site.js?v=20270102103919"></script>
+<script src="../assets/gallery.js?v=20270102103919"></script>
+</body>
+</html>
