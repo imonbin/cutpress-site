@@ -1109,6 +1109,30 @@ function veniceValidateRefs(m, imgRefs, vidRefs) {
 }
 const dataUrl = (r) => `data:${r.type};base64,${b64Of(r.buf)}`;
 
+// Venice 画像 API の送信ペイロード（docs.venice.ai 2027-01-02 確認）
+//  - 生成 /image/generate: model / prompt / safe_mode / format / variants / negative_prompt /
+//    resolution / aspect_ratio / width / height / style_references が仕様にあるキー
+//  - 編集1枚 /image/edit: model / image / prompt / aspect_ratio / resolution / output_format / safe_mode
+//  - 編集複数 /image/multi-edit: モデル指定だけ modelId（model を送ると 400 unrecognized_keys）。
+//    images / prompt / aspect_ratio / resolution / output_format / safe_mode
+function veniceImageGenerateBody(m, o, imgRefs, resolution, ratio) {
+  const body = { model: m.id, prompt: o.prompt, safe_mode: false, format: "webp", variants: 1 };
+  if (o.negative) body.negative_prompt = o.negative;
+  if (resolution) body.resolution = resolution;
+  if (m.aspectRatios.length) body.aspect_ratio = m.aspectRatios.includes(ratio) ? ratio : (m.aspectRatios.includes("1:1") ? "1:1" : m.aspectRatios[0]);
+  else { const [w, h] = { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] }[o.aspect]; body.width = w; body.height = h; }
+  if (imgRefs.length) body.style_references = imgRefs.map((r) => ({ image: dataUrl(r), strength: 0.5 }));
+  return body;
+}
+function veniceImageEditRequest(m, o, imgRefs, resolution, ratio) {
+  const common = { prompt: o.prompt, safe_mode: false, output_format: "webp" };
+  if (resolution) common.resolution = resolution;
+  if (m.aspectRatios.includes(ratio)) common.aspect_ratio = ratio;
+  if (imgRefs.length === 1)
+    return { path: "/image/edit", body: { model: m.id, image: dataUrl(imgRefs[0]), ...common } };
+  return { path: "/image/multi-edit", body: { modelId: m.id, images: imgRefs.map(dataUrl), ...common } };
+}
+
 async function veniceGenerate(env, o, imgRefs, vidRefs, params, now) {
   if (!veniceOk(env)) throw new Error("有料の API は使わない設定です（Venice はオフ）");
   const models = await veniceCatalog(env);
@@ -1125,23 +1149,16 @@ async function veniceGenerate(env, o, imgRefs, vidRefs, params, now) {
   const label = `Venice ${m.name}${m.uncensored ? "（成人向け対応）" : ""}`;
 
   if (m.type !== "video") {
-    // 画像：生成は /image/generate、編集は /image/multi-edit（1枚でも使える）
+    // 画像：生成は /image/generate、編集は1枚なら /image/edit、複数なら /image/multi-edit
     const resolution = m.resolutions.includes(o.veniceResolution) ? o.veniceResolution : (m.resolutions[0] || null);
     const cost = veniceImagePrice(m, resolution, imgRefs.length);
     let res, bin = null, type = "image/webp";
     if (m.type === "inpaint") {
-      const body = { model: m.id, prompt: o.prompt, images: imgRefs.map(dataUrl), safe_mode: false, output_format: "webp" };
-      if (resolution) body.resolution = resolution;
-      if (m.aspectRatios.includes(ratio)) body.aspect_ratio = ratio;
-      res = await fetch(`${VENICE_API}/image/multi-edit`, { method: "POST", headers: auth, body: JSON.stringify(body) });
+      const req = veniceImageEditRequest(m, o, imgRefs, resolution, ratio);
+      res = await fetch(`${VENICE_API}${req.path}`, { method: "POST", headers: auth, body: JSON.stringify(req.body) });
       if (res.ok && (res.headers.get("Content-Type") || "").startsWith("image/")) { type = res.headers.get("Content-Type").split(";")[0]; bin = new Uint8Array(await res.arrayBuffer()); }
     } else {
-      const body = { model: m.id, prompt: o.prompt, safe_mode: false, format: "webp", variants: 1 };
-      if (o.negative) body.negative_prompt = o.negative;
-      if (resolution) body.resolution = resolution;
-      if (m.aspectRatios.length) body.aspect_ratio = m.aspectRatios.includes(ratio) ? ratio : (m.aspectRatios.includes("1:1") ? "1:1" : m.aspectRatios[0]);
-      else { const [w, h] = { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] }[o.aspect]; body.width = w; body.height = h; }
-      if (imgRefs.length) body.style_references = imgRefs.map((r) => ({ image: dataUrl(r), strength: 0.5 }));
+      const body = veniceImageGenerateBody(m, o, imgRefs, resolution, ratio);
       res = await fetch(`${VENICE_API}/image/generate`, { method: "POST", headers: auth, body: JSON.stringify(body) });
       const j = res.ok ? await res.json().catch(() => ({})) : await res.json().catch(() => ({}));
       if (!res.ok) return veniceErr(res, j);
