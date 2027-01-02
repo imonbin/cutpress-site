@@ -13,6 +13,8 @@
 //   COMFY_TOKEN         … ComfyUI 側がトークン認証のときだけ（Authorization: Bearer で送る）
 //   OPENAI_API_KEY + ENABLE_PAID_APIS=1
 //                       … 有料の GPT Image を使うときだけ。どちらかが無ければ画面に出ない（初期設定は無料のみ）
+//   MINIMAX_API_KEY + ENABLE_PAID_APIS=1
+//                       … 有料の Hailuo H3（MiniMax）動画を使うときだけ。どちらかが無ければ画面に出ない
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
 //   CF_TUNNEL_TOKEN / HF_TOKEN / CIVITAI_TOKEN
 //                       … サイトから GPU を借りるとき、新しいサーバーに渡して自動セットアップする（推奨）
@@ -39,6 +41,11 @@ const SIZES = {
   gpt: { wide: "1536x1024", tall: "1024x1536", square: "1024x1024" },
 };
 const GPT_MODELS = { flare: "gpt-image-2.5-flare", sunburst: "gpt-image-2.5-sunburst", g2: "gpt-image-2" };
+// Hailuo H3（MiniMax 公式 API・従量課金）。料金は出力1秒あたり（2027-01 時点の公表価格）
+const HAILUO_MODELS = {
+  h3: { id: "MiniMax-H3", label: "H3（本番）", rates: { "768P": 0.08, "2K": 0.13 } },
+  lite: { id: "MiniMax-H3-Lite", label: "H3-Lite（下書き）", rates: { "480P": 0.025, "768P": 0.04 } },
+};
 
 // opts は画面に出す項目：refs（参照）/ negative / ckpt / loras / seconds / gpt / steps / cfg / denoise
 const PRESETS = {
@@ -46,6 +53,11 @@ const PRESETS = {
     label: "GPT Image（OpenAI）", kind: "image", engine: "openai",
     opts: ["refs", "gpt"], refs: { image: 16, video: 0 },
     hint: "文字だけでも、参照画像を付けて「この人物で」「この服を着せて」などの編集もできます。サーバーを起動しなくても使えます。",
+  },
+  hailuo: {
+    label: "動画 Hailuo H3（MiniMax・音付き・有料）", kind: "video", engine: "minimax",
+    opts: ["refs", "hailuo", "seconds"], refs: { image: 9, video: 0 },
+    hint: "サーバー不要で、音と台詞まで一緒にできます。参照画像は最大9枚（キャラシートを付けると顔がそろいます）。料金は秒数ぶんだけ（H3 768P で $0.08/秒、Lite 768P で $0.04/秒）。プロンプトは日本語のまま送ります（台詞もそのまま）。",
   },
   image: {
     label: "FLUX.2 Klein（画像・速い）", kind: "image", engine: "comfy",
@@ -271,7 +283,7 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/instance/destroy" && M === "POST") return json(await destroyInstance(env, await body(request)));
     if (path === "/api/settings" && M === "POST") return json(await settings(env, await body(request)));
     if (path === "/api/translate" && M === "POST") { const b = await body(request); return json({ ok: true, text: await toEnglish(env, String(b.text || "").slice(0, 6000)) }); }
-    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env) });
+    if (path === "/api/presets") return json({ ok: true, presets: await presetList(env), gpt: paidOk(env), hailuo: hailuoOk(env) });
     if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
     if (path === "/api/form" && M === "POST") return json(await saveForm(env, await body(request)));
     if (path === "/api/models/node" && M === "POST") return json(await comfyTool(env, "/cutpress/node", await body(request)));
@@ -284,6 +296,9 @@ export async function handleStudio(request, env, url) {
       if (r.ok && b.drama && r.job) await dramaAttach(env, b.drama, r.job.key).catch((e) => console.error("drama attach", e));
       return json(r);
     }
+    if (path === "/api/batch" && M === "POST") return json(await batchCreate(env, await body(request)));
+    if (path === "/api/batch" && M === "GET") return json(await batchGet(env, url.searchParams.get("id")));
+    if (path === "/api/batch/retry" && M === "POST") return json(await batchRetry(env, await body(request)));
     if (path === "/api/job") return json(await job(env, url.searchParams.get("id")));
     if (path === "/api/jobs") return json(await jobs(env, url.searchParams.get("cursor")));
     if (path === "/api/cancel" && M === "POST") return json(await cancel(env, await body(request)));
@@ -342,7 +357,7 @@ async function status(env, withCredit) {
   const st = await getState(env);
   const out = {
     ok: true,
-    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS, openai: !!env.OPENAI_API_KEY, tunnelToken: !!env.CF_TUNNEL_TOKEN, hfToken: !!env.HF_TOKEN },
+    configured: { vast: !!env.VAST_API_KEY, comfy: !!env.COMFY_URL, access: !!env.CF_ACCESS_CLIENT_ID, kv: !!env.ORDERS, openai: !!env.OPENAI_API_KEY, minimax: !!env.MINIMAX_API_KEY, tunnelToken: !!env.CF_TUNNEL_TOKEN, hfToken: !!env.HF_TOKEN },
     autoStop: st.autoStop !== false,
     idleMin: idleMs(env) / 60000,
     lastActive: st.lastActive || null,
@@ -544,7 +559,9 @@ async function comfyQueue(env) {
 
 // ---------- ひな形 ----------
 async function presetList(env) {
-  const out = Object.entries(PRESETS).filter(([, p]) => p.engine !== "openai" || paidOk(env)).map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, noPrompt: !!p.noPrompt, builtin: true }));
+  const out = Object.entries(PRESETS).filter(([, p]) => p.engine === "comfy" || (p.engine === "openai" && paidOk(env)) || (p.engine === "minimax" && hailuoOk(env)))
+    .map(([id, p]) => ({ id, label: p.label, kind: p.kind, engine: p.engine, opts: p.opts, refs: p.refs, hint: p.hint, noPrompt: !!p.noPrompt, builtin: true,
+      ...(p.engine === "minimax" ? { hailuoModels: HAILUO_MODELS } : {}) }));
   const list = await env.ORDERS.list({ prefix: P + "wf:" });
   for (const k of list.keys) {
     const m = k.metadata || {};
@@ -623,11 +640,13 @@ function options(b) {
     prompt: String(b.prompt || "").trim().slice(0, 6000),
     negative: String(b.negative || "").trim().slice(0, 2000),
     seed, aspect: ["wide", "tall", "square"].includes(b.aspect) ? b.aspect : "wide",
-    seconds: [3, 5, 8, 10].includes(Number(b.seconds)) ? Number(b.seconds) : 5,
+    seconds: [3, 5, 8, 10, 15].includes(Number(b.seconds)) ? Number(b.seconds) : 5,
     loras, ckpt: typeof b.ckpt === "string" ? b.ckpt.slice(0, 200) : "",
     steps: b.steps ? n(b.steps, 1, 80, 0) : 0, cfg: b.cfg ? n(b.cfg, 1, 20, 0) : 0, denoise: n(b.denoise, 0.05, 1, 0.6),
     scale: Number(b.scale) === 4 ? 4 : 2, upModel: typeof b.upModel === "string" ? b.upModel.slice(0, 200) : "",
-    gptModel: GPT_MODELS[b.gptModel] ? b.gptModel : "flare", quality: ["low", "medium", "high"].includes(b.quality) ? b.quality : "medium",
+    gptModel: GPT_MODELS[b.gptModel] ? b.gptModel : "flare",
+    hailuoModel: HAILUO_MODELS[b.hailuoModel] ? b.hailuoModel : "h3",
+    resolution: ["480P", "768P", "2K"].includes(b.resolution) ? b.resolution : "768P", quality: ["low", "medium", "high"].includes(b.quality) ? b.quality : "medium",
     refs: (Array.isArray(b.refs) ? b.refs : []).filter((id) => typeof id === "string" && /^[0-9a-f-]{3,40}$/i.test(id)).slice(0, MAX_REFS),
   };
 }
@@ -656,11 +675,12 @@ async function generate(env, b) {
   const params = { ...o, refItems: refs.map((r) => ({ id: r.id, type: r.type })) }; delete params.seed;
   // 日本語のプロンプトは英語にしてから使う（「もう一度」では日本語のまま戻る）
   const promptJa = HAS_JA.test(o.prompt) ? o.prompt : null;
-  if (b.translate !== false && !(builtin && builtin.noPrompt)) {
+  if (b.translate !== false && !(builtin && builtin.noPrompt) && !(builtin && builtin.engine === "minimax")) {
     try { o.prompt = await toEnglish(env, o.prompt); o.negative = await toEnglish(env, o.negative); }
     catch (e) { if (promptJa) throw new Error(e.message + "（「日本語を英語にする」を切ると、そのまま送れます）"); }
   }
   if (builtin && builtin.engine === "openai") { const r = await openaiGenerate(env, o, imgRefs, params, now); if (r.job && promptJa) { r.job.promptEn = o.prompt; r.job.prompt = promptJa; } return r; }
+  if (builtin && builtin.engine === "minimax") return hailuoGenerate(env, o, imgRefs, params, now);
 
   // ComfyUI：参照をサーバーにアップしてから、ワークフローを組み立てる
   o.images = []; o.videos = [];
@@ -732,6 +752,77 @@ async function openaiGenerate(env, o, imgRefs, params, now) {
   return { ok: true, job: rec };
 }
 
+// Hailuo H3（MiniMax 公式 API V2）：タスクを作って、結果は job() の確認で取りに行く
+const hailuoOk = (env) => !!env.MINIMAX_API_KEY && String(env.ENABLE_PAID_APIS || "") === "1";
+function hailuoSpec(o) {
+  const m = HAILUO_MODELS[o.hailuoModel] || HAILUO_MODELS.h3;
+  const resolution = m.rates[o.resolution] ? o.resolution : Object.keys(m.rates)[0];
+  const duration = Math.min(15, Math.max(4, o.seconds || 5)); // H3 は 4〜15 秒
+  return { model: m, resolution, duration, cost: Math.round(m.rates[resolution] * duration * 10000) / 10000 };
+}
+const b64Of = (buf) => { const u = new Uint8Array(buf); let t = ""; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(t); };
+
+async function hailuoGenerate(env, o, imgRefs, params, now) {
+  if (!hailuoOk(env)) throw new Error("有料の API は使わない設定です（Hailuo はオフ）");
+  const spec = hailuoSpec(o);
+  const content = [{ type: "text", text: o.prompt }];
+  for (const r of imgRefs.slice(0, 9)) content.push({ type: "image_url", image_url: { url: `data:${r.type};base64,${b64Of(r.buf)}` }, role: "reference_image" });
+  const ratio = { wide: "16:9", tall: "9:16", square: "1:1" }[o.aspect] || "16:9";
+  const res = await fetch("https://api.minimax.io/v2/video_generation", { method: "POST",
+    headers: { Authorization: `Bearer ${env.MINIMAX_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: spec.model.id, content, resolution: spec.resolution, duration: spec.duration, ratio }) });
+  const j = await res.json().catch(() => ({}));
+  const taskId = j.task_id || (j.data && j.data.task_id) || (j.task && j.task.id);
+  if (!res.ok || !taskId) {
+    const msg = (j.base_resp && j.base_resp.status_msg) || (j.error && j.error.message) || j.message || "受け付けられませんでした";
+    return { ok: false, error: "minimax", detail: `Hailuo ${res.status}：${msg}`.slice(0, 600) };
+  }
+  const rec = { key: jobKey(now, "hailuo" + hexId(10)), engine: "minimax", task_id: String(taskId), preset: "hailuo",
+    label: `${PRESETS.hailuo.label}・${spec.model.label} ${spec.resolution}`, kind: "video",
+    prompt: o.prompt, seed: null, aspect: o.aspect, seconds: spec.duration, refs: o.refs, params,
+    cost: spec.cost, created: now, status: "queued", files: [] };
+  await putJob(env, rec);
+  return { ok: true, job: rec };
+}
+
+// Hailuo の進み具合を確認して、できていたら動画を KV に保存する
+async function hailuoPoll(env, rec) {
+  let res;
+  try {
+    res = await fetch("https://api.minimax.io/v2/query/video_generation/" + encodeURIComponent(rec.task_id),
+      { headers: { Authorization: `Bearer ${env.MINIMAX_API_KEY}` } });
+  } catch (e) { return { ok: true, job: rec, note: "MiniMax に接続できません：" + e.message }; }
+  const j = await res.json().catch(() => ({}));
+  const task = j.task || j.data || j;
+  const st = String(task.status || "").toLowerCase();
+  if (st === "queued" || st === "queueing" || st === "preparing") { if (rec.status !== "queued") { rec.status = "queued"; await putJob(env, rec); } return { ok: true, job: rec }; }
+  if (st === "running" || st === "processing") { if (rec.status !== "running") { rec.status = "running"; await putJob(env, rec); } return { ok: true, job: rec }; }
+  if (st === "failed" || st === "fail" || st === "cancelled" || st === "expired") {
+    rec.status = "error";
+    rec.error = "Hailuo：" + String((task.error && (task.error.message || task.error)) || st).slice(0, 600);
+    await putJob(env, rec);
+    return { ok: true, job: rec };
+  }
+  if (st !== "succeeded" && st !== "success") return { ok: true, job: rec, note: "MiniMax の状態が読めません（" + st + "）" };
+  const url = task.content && task.content.url;
+  if (!url) { rec.status = "error"; rec.error = "Hailuo：できた動画の URL が返ってきませんでした"; await putJob(env, rec); return { ok: true, job: rec }; }
+  const r = await fetch(url);
+  if (!r.ok) return { ok: true, job: rec, note: "動画のダウンロードに失敗（" + r.status + "）。もう一度確認します" };
+  const buf = await r.arrayBuffer();
+  if (buf.byteLength > MAX_FILE) {
+    rec.status = "error"; rec.error = "できた動画が大きすぎて保存できません（24MB まで）。短く・小さくしてください";
+    await putJob(env, rec);
+    return { ok: true, job: rec };
+  }
+  const fid = hexId(8) + "-0";
+  const name = `hailuo-${rec.created}.mp4`;
+  await env.ORDERS.put(P + "file:" + fid, buf, { metadata: { type: "video/mp4", name } });
+  rec.files = [{ id: fid, name, type: "video/mp4", size: buf.byteLength }];
+  rec.status = "done"; rec.finished = Date.now();
+  await putJob(env, rec);
+  return { ok: true, job: rec };
+}
+
 function summarizeComfyError(d) {
   const out = [];
   if (d.error) out.push(typeof d.error === "string" ? d.error : (d.error.message || "") + (d.error.details ? "：" + d.error.details : ""));
@@ -746,6 +837,7 @@ async function job(env, key) {
   const rec = await getJob(env, key);
   if (!rec) throw new Error("見つかりません");
   if (rec.status === "done" || rec.status === "error" || rec.status === "cancelled" || rec.engine === "openai") return { ok: true, job: rec };
+  if (rec.engine === "minimax") return hailuoPoll(env, rec);
 
   let h;
   try { h = await comfyJson(env, "/history/" + encodeURIComponent(rec.prompt_id)); }
@@ -821,7 +913,11 @@ async function saveForm(env, b) {
 async function cancel(env, b) {
   const rec = await getJob(env, String(b.key || ""));
   if (!rec) throw new Error("見つかりません");
-  if (rec.engine !== "openai") {
+  if (rec.engine === "minimax" && rec.task_id) {
+    // 順番待ち中なら無料で取り消せる。生成中は止められないことがある
+    await fetch("https://api.minimax.io/v2/video_generation/" + encodeURIComponent(rec.task_id),
+      { method: "DELETE", headers: { Authorization: `Bearer ${env.MINIMAX_API_KEY}` } }).catch(() => null);
+  } else if (rec.engine === "comfy") {
     const q = await comfyJson(env, "/queue").catch(() => null);
     if (q && (q.queue_running || []).some((x) => x[1] === rec.prompt_id)) await comfy(env, "/interrupt", { method: "POST" });
     else await comfy(env, "/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ delete: [rec.prompt_id] }) });
@@ -847,6 +943,114 @@ async function file(env, id) {
     "Content-Disposition": `inline; filename="${String(got.metadata?.name || id).replace(/[^\w.\-]/g, "_")}"`,
     "Cache-Control": "private, max-age=86400", "X-Robots-Tag": "noindex",
   } });
+}
+
+// ---------- 一括キュー（ショットリスト） ----------
+// ショットリストを貼ると、上から順に1本ずつ生成する。進み具合の確認（GET /api/batch）で次へ進むので、
+// 画面を開いている間だけ進む。キャラの参照は全ショットに自動で付く。
+const BATCH_ID = /^b[0-9a-z]{4,20}$/;
+
+// 1行＝1ショット、または JSON（文字列の配列 / {prompt,title,preset,seconds} の配列）
+function parseShots(input) {
+  let list = input;
+  if (typeof input === "string") {
+    const text = input.trim();
+    if (text.startsWith("[")) { try { list = JSON.parse(text); } catch { throw new Error("JSON として読めません"); } }
+    else list = text.split("\n").map((x) => x.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(list) || !list.length) throw new Error("ショットリストが空です");
+  return list.slice(0, 200).map((x) => {
+    const o = typeof x === "string" ? { prompt: x } : (x && typeof x === "object" ? x : {});
+    return { title: String(o.title || "").slice(0, 120), prompt: String(o.prompt || "").trim().slice(0, 6000),
+      preset: o.preset ? String(o.preset).slice(0, 40) : null,
+      seconds: [3, 5, 8, 10, 15].includes(Number(o.seconds)) ? Number(o.seconds) : null,
+      status: "pending", jobKey: null, cost: null, error: null, tries: 0 };
+  }).filter((x) => x.prompt);
+}
+
+function shotCost(common, shot) {
+  const preset = shot.preset || common.preset;
+  if (preset !== "hailuo") return 0; // Vast / ComfyUI はサーバー代だけ
+  return hailuoSpec({ ...common, seconds: shot.seconds || common.seconds }).cost;
+}
+
+async function batchCreate(env, b) {
+  const shots = parseShots(b.shots);
+  if (!shots.length) throw new Error("ショットリストが空です");
+  const common = { ...options(b), refs: undefined };
+  delete common.prompt; delete common.refs;
+  const refs = (Array.isArray(b.refs) ? b.refs : []).filter((id) => typeof id === "string" && /^[0-9a-f-]{3,40}$/i.test(id)).slice(0, MAX_REFS);
+  for (const shot of shots) shot.cost = shotCost(common, shot);
+  const now = Date.now();
+  const batch = { id: "b" + now.toString(36), common, refs, shots, created: now, updated: now,
+    totalCost: Math.round(shots.reduce((a, x) => a + (x.cost || 0), 0) * 10000) / 10000 };
+  await env.ORDERS.put(P + "batch:" + batch.id, JSON.stringify(batch));
+  await batchAdvance(env, batch);
+  return { ok: true, batch };
+}
+
+async function getBatch(env, id) {
+  if (!BATCH_ID.test(id || "")) throw new Error("一括キューが見つかりません");
+  const batch = await env.ORDERS.get(P + "batch:" + id, { type: "json" });
+  if (!batch) throw new Error("一括キューが見つかりません");
+  return batch;
+}
+
+// 今のショットが終わっていたら次を始める（同時に2本は走らせない）
+async function batchAdvance(env, batch) {
+  let changed = false;
+  for (;;) {
+    const cur = batch.shots.find((x) => x.status === "starting" || x.status === "queued" || x.status === "running");
+    if (cur) {
+      if (!cur.jobKey) break; // 開始処理の途中。次の確認で見る
+      const r = await job(env, cur.jobKey).catch((e) => ({ job: null, note: e.message }));
+      const st = r.job && r.job.status;
+      if (st === "done") { cur.status = "done"; cur.error = null; changed = true; continue; }
+      if (st === "error" || st === "cancelled") { cur.status = "error"; cur.error = (r.job && r.job.error) || "生成に失敗しました"; changed = true; continue; }
+      if (st && st !== cur.status) { cur.status = st; changed = true; }
+      break;
+    }
+    const next = batch.shots.find((x) => x.status === "pending");
+    if (!next) break;
+    next.status = "starting"; next.tries = (next.tries || 0) + 1; changed = true;
+    await env.ORDERS.put(P + "batch:" + batch.id, JSON.stringify({ ...batch, updated: Date.now() }));
+    try {
+      // キャラの参照を全ショットに自動で付ける（ひな形の上限まで）
+      const preset = next.preset || batch.common.preset;
+      const lim = (PRESETS[preset] && PRESETS[preset].refs) || { image: MAX_REFS, video: 0 };
+      const r = await generate(env, { ...batch.common, preset, prompt: next.prompt,
+        seconds: next.seconds || batch.common.seconds, refs: batch.refs.slice(0, (lim.image || 0) + (lim.video || 0)) });
+      if (!r.ok) throw new Error(r.detail || r.error || "受け付けられませんでした");
+      next.jobKey = r.job.key; next.status = r.job.status === "done" ? "done" : "queued";
+      if (r.job.cost != null) next.cost = r.job.cost;
+      next.error = null;
+    } catch (e) {
+      next.status = "error"; next.error = String(e && e.message || e).slice(0, 600);
+    }
+    changed = true;
+    if (next.status !== "done" && next.status !== "error") break;
+  }
+  batch.updated = Date.now();
+  batch.totalCost = Math.round(batch.shots.reduce((a, x) => a + (x.cost || 0), 0) * 10000) / 10000;
+  if (changed) await env.ORDERS.put(P + "batch:" + batch.id, JSON.stringify(batch));
+  return batch;
+}
+
+async function batchGet(env, id) {
+  const batch = await getBatch(env, id);
+  return { ok: true, batch: await batchAdvance(env, batch) };
+}
+
+// 失敗したショットだけ、もう一度順番に入れる（index を指定するとその1本だけ）
+async function batchRetry(env, b) {
+  const batch = await getBatch(env, String(b.id || ""));
+  const idx = Number.isInteger(b.index) ? b.index : null;
+  let n = 0;
+  batch.shots.forEach((x, i) => {
+    if (x.status === "error" && (idx === null || idx === i)) { x.status = "pending"; x.jobKey = null; x.error = null; n++; }
+  });
+  if (!n) throw new Error("失敗しているショットがありません");
+  return { ok: true, batch: await batchAdvance(env, batch) };
 }
 
 // ---------- ドラマ（作品 → カット） ----------
@@ -993,7 +1197,7 @@ async function getJob(env, key) {
 }
 async function putJob(env, rec) {
   const meta = { label: rec.label, kind: rec.kind, aspect: rec.aspect, prompt: rec.prompt.slice(0, 120), status: rec.status, created: rec.created, preset: rec.preset,
-    files: (rec.files || []).filter((f) => f.id).map((f) => ({ id: f.id, type: f.type })).slice(0, 4) };
+    files: (rec.files || []).filter((f) => f.id).map((f) => ({ id: f.id, type: f.type })).slice(0, 4), ...(rec.cost != null ? { cost: rec.cost } : {}) };
   await env.ORDERS.put(P + "job:" + rec.key, JSON.stringify(rec), { metadata: meta });
 }
 async function getState(env) {
@@ -1159,12 +1363,20 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
 
     <div class="opts">
       <div id="aspWrap"><label>向き</label><div class="seg" id="aspect"><button data-v="wide" class="on">横</button><button data-v="tall">縦</button><button data-v="square">正方</button></div></div>
-      <div id="secWrap"><label>長さ</label><div class="seg" id="sec"><button data-v="3">3秒</button><button data-v="5" class="on">5秒</button><button data-v="8">8秒</button><button data-v="10">10秒</button></div></div>
+      <div id="secWrap"><label>長さ</label><div class="seg" id="sec"><button data-v="3">3秒</button><button data-v="5" class="on">5秒</button><button data-v="8">8秒</button><button data-v="10">10秒</button><button data-v="15">15秒</button></div></div>
     </div>
 
     <div id="gptBox" class="opts">
       <div><label>GPT のモデル</label><div class="seg" id="gptModel"><button data-v="flare" class="on">速い</button><button data-v="sunburst">編集に強い</button></div></div>
       <div><label>画質</label><div class="seg" id="quality"><button data-v="low">軽い</button><button data-v="medium" class="on">ふつう</button><button data-v="high">高い</button></div></div>
+    </div>
+
+    <div id="hailuoBox">
+      <div class="opts">
+        <div><label>Hailuo のモデル</label><div class="seg" id="hailuoModel"><button data-v="h3" class="on">H3（本番）</button><button data-v="lite">Lite（下書き）</button></div></div>
+        <div><label>解像度</label><div class="seg" id="resolution"><button data-v="480P">480P</button><button data-v="768P" class="on">768P</button><button data-v="2K">2K</button></div></div>
+      </div>
+      <p id="hailuoCost" class="muted"></p>
     </div>
 
     <div id="upBox" class="opts">
@@ -1182,6 +1394,15 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
         <div id="denoiseBox"><label for="denoise">参照からの変化の強さ <span id="denoiseV">0.60</span></label><input id="denoise" type="range" min="0.05" max="1" step="0.05" value="0.6" style="width:100%"></div>
       </div>
     </details>
+  </div>
+  <div class="card">
+    <h2>一括キュー（ショットリスト）</h2>
+    <p class="muted">1行＝1ショットで貼ると、上で選んだ「つくるもの」・向き・長さ・参照（キャラシート）で、上から順に1本ずつ生成します。JSON（文字列の配列、または {"prompt":"…","seconds":5} の配列）も貼れます。画面を開いている間に進みます。</p>
+    <textarea id="batchList" placeholder="玄関で段ボールが開き、ハルが「おはようございます、悠真さん」と言う&#10;悠真が驚いて後ずさる&#10;..."></textarea>
+    <p id="batchCost" class="muted"></p>
+    <div class="row"><button id="batchGo" type="button">順番に全部生成</button><button id="batchRetry" class="sub" type="button" hidden>失敗したものだけ再試行</button></div>
+    <p id="batchMsg" class="err"></p>
+    <div id="batchShots"></div>
   </div>
   <div class="gobar"><div><button id="go">生成する</button><p id="gmsg" class="err"></p></div></div>
 </section>
@@ -1314,13 +1535,13 @@ const $=s=>document.querySelector(s), API="/admin/studio/api", FILE="/admin/stud
 const STATE={running:"稼働中",starting:"起動中…",scheduling:"GPUの空き待ち",stopping:"停止中…",stopped:"停止",offline:"オフライン"};
 const JOBST={queued:"順番待ち",running:"生成中…",done:"完了",error:"エラー",cancelled:"取り消し"};
 const FOLDERS={loras:"LoRA",checkpoints:"チェックポイント（SD・SDXL など）",diffusion_models:"拡散モデル（FLUX・LTX・10Eros など）",text_encoders:"テキストエンコーダ",vae:"VAE",latent_upscale_models:"潜在アップスケーラ（LTX）",upscale_models:"アップスケーラ",clip_vision:"CLIP Vision",controlnet:"ControlNet",embeddings:"Embeddings"};
-let presets=[], cur={}, polling=new Set(), last=null, refs=[], loras=[], modelCache=null, jobList=[], gptReady=false, dlTimer=null, dlRunning=0;
+let presets=[], cur={}, polling=new Set(), last=null, refs=[], loras=[], modelCache=null, jobList=[], gptReady=false, hailuoReady=false, dlTimer=null, dlRunning=0;
 
 async function api(p,opt={}){let r;try{r=await fetch(API+p,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...opt})}catch(e){return{ok:false,detail:"通信できませんでした"}}
   if(r.status===401){location.href="/admin";throw new Error("login")}return r.json().catch(()=>({ok:false,detail:"応答が読めません（"+r.status+"）"}))}
 function seg(id){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));el.dispatchEvent(new Event("change"))});
   const get=()=>el.querySelector(".on").dataset.v;get.set=v=>{const b=el.querySelector('[data-v="'+v+'"]');if(b)el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};return get}
-const scale=seg("#scale"), aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter");
+const scale=seg("#scale"), aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter"), hailuoModel=seg("#hailuoModel"), resolution=seg("#resolution");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=ms=>new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const gb=n=>n==null?"":(n/1e9>=1?(n/1e9).toFixed(1)+"GB":Math.max(1,Math.round(n/1e6))+"MB");
@@ -1359,11 +1580,17 @@ async function refresh(credit){
   $("#vmsg").textContent=m;$("#auto").checked=s.autoStop;
   let al="使っていなければ "+s.idleMin+" 分で自動停止";
   if(s.autoStop&&st==="running"&&s.lastActive){const left=Math.max(0,Math.round((s.lastActive+s.idleMin*60000-Date.now())/60000));al+="（あと約"+left+"分）"}
-  $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;updateGo();renderGuide();
+  $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;hailuoReady=!!s.configured?.minimax;updateGo();renderGuide();
 }
 function comfyOk(){return !!(last&&last.comfy&&last.comfy.ok)}
+function hailuoCost(secN){const m=(cur.hailuoModels||{})[hailuoModel()];if(!m)return null;
+  const res=m.rates[resolution()]?resolution():Object.keys(m.rates)[0];
+  const dur=Math.min(15,Math.max(4,secN||+sec()));return{res,dur,cost:Math.round(m.rates[res]*dur*10000)/10000}}
 function updateGo(){const g=$("#go");
   if(cur.engine==="openai"){g.disabled=!gptReady;g.textContent=gptReady?"生成する":"OPENAI_API_KEY を登録してください";return}
+  if(cur.engine==="minimax"){const c=hailuoCost();g.disabled=!hailuoReady;
+    g.textContent=hailuoReady?("生成する（約 $"+(c?c.cost.toFixed(2):"—")+"）"):"MINIMAX_API_KEY を登録してください";
+    $("#hailuoCost").textContent=c?("この設定で "+c.dur+"秒・"+c.res+" ＝ 約 $"+c.cost.toFixed(2)+"（生成できた分だけ課金）"):"";updateBatchCost();return}
   const st=last&&last.vast?last.vast.state:"";g.disabled=!comfyOk();
   g.textContent=comfyOk()?"生成する":(st==="running"?"ComfyUIの準備を待っています…":"先にサーバーを起動してください（サーバータブ）")}
 async function power(action){
@@ -1400,7 +1627,7 @@ $("#insts").onclick=async e=>{const u=e.target.closest("[data-use]"),d=e.target.
     const r=await api("/instance/destroy",{method:"POST",body:JSON.stringify({id:+d.dataset.destroy})});if(!r.ok)alert(r.detail||"削除できませんでした");refresh(true);loadInsts()}};
 
 // ---- ひな形 ----
-async function loadPresets(keep){const r=await api("/presets");presets=r.presets||[];gptReady=!!r.gpt;
+async function loadPresets(keep){const r=await api("/presets");presets=r.presets||[];gptReady=!!r.gpt;hailuoReady=!!r.hailuo;
   const g=(e)=>presets.filter(p=>e(p)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+"</option>").join("");
   $("#preset").innerHTML='<optgroup label="画像">'+g(p=>p.builtin&&p.kind==="image")+'</optgroup><optgroup label="動画">'+g(p=>p.builtin&&p.kind==="video")+"</optgroup>"+
     (presets.some(p=>!p.builtin)?'<optgroup label="自作">'+g(p=>!p.builtin)+"</optgroup>":"");
@@ -1411,7 +1638,7 @@ function onPreset(){cur=presets.find(x=>x.id===$("#preset").value)||{};localStor
   $("#hint").textContent=cur.hint||"";
   $("#refBox").hidden=!has("refs");$("#negBox").hidden=!has("negative");$("#secWrap").hidden=!has("seconds");
   $("#promptBox").hidden=!!cur.noPrompt;$("#aspWrap").hidden=!!cur.noPrompt;$("#upBox").hidden=!has("upscale");
-  $("#gptBox").hidden=!has("gpt");$("#ckptBox").hidden=!has("ckpt");$("#loraBox").hidden=!has("loras");
+  $("#gptBox").hidden=!has("gpt");$("#hailuoBox").hidden=!has("hailuo");$("#ckptBox").hidden=!has("ckpt");$("#loraBox").hidden=!has("loras");
   $("#stepsBox").hidden=!has("steps");$("#cfgBox").hidden=!has("cfg");
   const r=cur.refs||{image:0,video:0};
   $("#refRule").textContent=cur.id==="i2v"?"（1枚目＝最初のコマ・2枚目＝最後のコマ／任意）":("（"+[r.image?"画像 "+r.image+"枚まで":"",r.video?"動画 "+r.video+"本まで":""].filter(Boolean).join("・")+"）");
@@ -1512,10 +1739,10 @@ $("#go").onclick=async()=>{
   if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#gmsg").textContent="参照を"+cur.refs.min+"つ以上付けてください";return}
   const num=id=>$(id).value===""?undefined:Number($(id).value);
   const body={preset:cur.id,prompt,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
-    gptModel:gptModel(),quality:quality(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
+    gptModel:gptModel(),quality:quality(),hailuoModel:hailuoModel(),resolution:resolution(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
     scale:+scale(),upModel:$("#upModel").value};
   if(dramaCtx)body.drama={project:dramaCtx.project,cut:dramaCtx.cut,params:formState()};
-  const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":"送っています…";
+  const g=$("#go");g.disabled=true;g.textContent=cur.engine==="openai"?"GPT が描いています…（30秒〜1分）":cur.engine==="minimax"?"Hailuo に送っています…":"送っています…";
   const r=await api("/generate",{method:"POST",body:JSON.stringify(body)});updateGo();
   if(!r.ok){$("#gmsg").textContent=r.detail||r.error||"失敗しました";return}
   if(r.job.promptEn){$("#trOut").hidden=false;$("#trOut").textContent="英語にして送りました："+r.job.promptEn}
@@ -1524,6 +1751,50 @@ $("#go").onclick=async()=>{
   if(dramaCtx&&drama&&drama.id===dramaCtx.project){const c=drama.cuts.find(x=>x.id===dramaCtx.cut);if(c){c.params=formState();c.takes=[r.job.key,...(c.takes||[])];dramaTakes[r.job.key]=r.job;pollDrama()}
     $("#gmsg").textContent="カット #"+dramaCtx.n+" にテイクを足しました";}
   watch(r.job.key);if(r.job.status==="done")tab("list")};
+
+// ---- 一括キュー ----
+let batchId=null,batchTimer=null;
+const BATCHST={pending:"順番待ち",starting:"開始中…",queued:"順番待ち",running:"生成中…",done:"完了",error:"失敗"};
+function batchShotsParse(){const text=$("#batchList").value.trim();if(!text)return[];
+  if(text.startsWith("[")){try{const a=JSON.parse(text);return Array.isArray(a)?a.map(x=>typeof x==="string"?{prompt:x}:x).filter(x=>x&&x.prompt):[]}catch(e){return null}}
+  return text.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean).map(prompt=>({prompt}))}
+function updateBatchCost(){const shots=batchShotsParse();const el=$("#batchCost");if(!el)return;
+  if(shots===null){el.textContent="JSON として読めません";return}
+  if(!shots.length){el.textContent="";return}
+  if(cur.engine==="minimax"){let total=0;for(const x of shots){const c=hailuoCost(x.seconds||+sec());total+=c?c.cost:0}
+    el.textContent=shots.length+"ショット ＝ 約 $"+total.toFixed(2)+"（Hailuo・生成できた分だけ課金）"}
+  else el.textContent=shots.length+"ショット（Vast のサーバー代だけ。1本ずつ順番に生成します）"}
+$("#batchList").addEventListener("input",updateBatchCost);
+for(const id of ["#hailuoModel","#resolution","#sec"])$(id).addEventListener("change",()=>{updateGo();updateBatchCost()});
+function renderBatch(b){const shots=b.shots||[];
+  $("#batchShots").innerHTML=shots.map((x,i)=>'<div style="border-top:1px solid #eee;padding:7px 0;font-size:13px"><b>#'+(i+1)+'</b> '+esc(BATCHST[x.status]||x.status)+
+    (x.cost?" · 約 $"+Number(x.cost).toFixed(2):"")+(x.tries>1?" · "+x.tries+"回目":"")+'<br><span class="muted">'+esc(x.title||x.prompt)+'</span>'+
+    (x.error?'<div class="err">'+esc(x.error)+'</div>':"")+'</div>').join("");
+  const done=shots.filter(x=>x.status==="done").length,err=shots.filter(x=>x.status==="error").length;
+  $("#batchMsg").className=err?"err":"okmsg";
+  $("#batchMsg").textContent="完了 "+done+" / "+shots.length+(err?"（失敗 "+err+"）":"")+(b.totalCost?"　合計 約 $"+Number(b.totalCost).toFixed(2):"");
+  $("#batchRetry").hidden=!err;
+  const active=shots.some(x=>["pending","starting","queued","running"].includes(x.status));
+  $("#batchGo").disabled=active;$("#batchGo").textContent=active?"生成中…（この画面を開いたままにしてください）":"順番に全部生成";
+  clearTimeout(batchTimer);if(active&&batchId)batchTimer=setTimeout(pollBatch,5000)}
+async function pollBatch(){if(!batchId)return;const r=await api("/batch?id="+encodeURIComponent(batchId));
+  if(r.ok)renderBatch(r.batch);else{$("#batchMsg").className="err";$("#batchMsg").textContent=r.detail||"進み具合が読めません"}}
+$("#batchGo").onclick=async()=>{const shots=batchShotsParse();$("#batchMsg").textContent="";
+  if(shots===null){$("#batchMsg").textContent="JSON として読めません";return}
+  if(!shots.length){$("#batchMsg").textContent="ショットリストを貼ってください";return}
+  if(cur.refs&&cur.refs.min&&refs.length<cur.refs.min){$("#batchMsg").textContent="今の「つくるもの」は参照が"+cur.refs.min+"つ以上必要です（キャラシートを付けてください）";return}
+  const cost=$("#batchCost").textContent;
+  if(!confirm(shots.length+"ショットを順番に生成しますか？"+String.fromCharCode(10)+cost))return;
+  const num=id=>$(id).value===""?undefined:Number($(id).value);
+  const body={shots,preset:cur.id,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),
+    hailuoModel:hailuoModel(),resolution:resolution(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],
+    steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,refs:has("refs")?refs.map(r=>r.id):[]};
+  $("#batchGo").disabled=true;const r=await api("/batch",{method:"POST",body:JSON.stringify(body)});
+  if(!r.ok){$("#batchGo").disabled=false;$("#batchMsg").className="err";$("#batchMsg").textContent=r.detail||r.error||"失敗しました";return}
+  batchId=r.batch.id;renderBatch(r.batch)};
+$("#batchRetry").onclick=async()=>{if(!batchId)return;$("#batchRetry").disabled=true;
+  const r=await api("/batch/retry",{method:"POST",body:JSON.stringify({id:batchId})});$("#batchRetry").disabled=false;
+  if(r.ok)renderBatch(r.batch);else{$("#batchMsg").className="err";$("#batchMsg").textContent=r.detail||"再試行できませんでした"}};
 
 // ---- できたもの ----
 function card(j){
@@ -1534,7 +1805,7 @@ function card(j){
   acts.push('<button data-again="'+j.key+'">もう一度</button>');
   if(["queued","running"].includes(j.status))acts.push('<button data-cancel="'+j.key+'">取り消し</button>');
   acts.push('<button data-del="'+j.key+'">削除</button>');
-  return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p>'+(j.promptEn?'<p class="muted" style="margin:0 0 4px">EN: '+esc(j.promptEn)+"</p>":"")+'<div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
+  return '<div class="job" id="j-'+j.key+'" data-kind="'+esc(j.kind)+'"><div class="media '+a+'">'+media+'</div><div class="meta"><p>'+esc(j.prompt)+'</p>'+(j.promptEn?'<p class="muted" style="margin:0 0 4px">EN: '+esc(j.promptEn)+"</p>":"")+'<div class="muted" style="margin:0">'+esc(j.label||"")+"<br>"+esc(JOBST[j.status]||j.status)+" · "+t(j.created)+(j.cost!=null?" · 約 $"+Number(j.cost).toFixed(2):"")+(j.error?'<div class="err">'+esc(j.error)+"</div>":"")+'</div><div class="acts">'+acts.join("")+"</div></div></div>"}
 function drawJobs(){const k=filter();const list=jobList.filter(j=>k==="all"||j.kind===k);
   $("#jobs").innerHTML=list.length?list.map(card).join(""):'<p class="muted">まだありません。</p>'}
 let jobCursor=null;
@@ -1559,12 +1830,12 @@ function applyParams(j,stay){const p=j.params||{preset:j.preset,prompt:j.prompt,
   refs=(p.refItems||[]).slice();loras=(p.loras||[]).map(l=>({...l}));onPreset();
   $("#prompt").value=p.prompt||j.prompt||"";$("#neg").value=p.negative||"";aspect.set(p.aspect||"wide");if(p.seconds)sec.set(String(p.seconds));
   if(p.scale)scale.set(String(p.scale));if(p.upModel){localStore("upModel",p.upModel);$("#upModel").value=p.upModel}
-  if(p.gptModel)gptModel.set(p.gptModel);if(p.quality)quality.set(p.quality);if(p.ckpt){$("#ckpt").value=p.ckpt;localStore("ckpt",p.ckpt)}
+  if(p.gptModel)gptModel.set(p.gptModel);if(p.quality)quality.set(p.quality);if(p.hailuoModel)hailuoModel.set(p.hailuoModel);if(p.resolution)resolution.set(p.resolution);if(p.ckpt){$("#ckpt").value=p.ckpt;localStore("ckpt",p.ckpt)}
   $("#steps").value=p.steps||"";$("#cfg").value=p.cfg||"";if(p.denoise){$("#denoise").value=p.denoise;$("#denoiseV").textContent=Number(p.denoise).toFixed(2)}
   $("#seed").value=stay&&p.seed!=null?p.seed:"";renderLoras();if(!stay)tab("make");saveForm()}
 // 入力内容は自動で保存（この端末にすぐ・サーバーに少し後で）。次に開いたときに元どおりになる
 function formState(){return{preset:cur.id,prompt:$("#prompt").value,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),gptModel:gptModel(),quality:quality(),
-  ckpt:$("#ckpt").value||localStore("ckpt")||"",loras,refItems:refs,steps:$("#steps").value,cfg:$("#cfg").value,denoise:+$("#denoise").value,scale:+scale(),upModel:$("#upModel").value,seed:$("#seed").value===""?null:$("#seed").value,saved:Date.now()}}
+  ckpt:$("#ckpt").value||localStore("ckpt")||"",hailuoModel:hailuoModel(),resolution:resolution(),loras,refItems:refs,steps:$("#steps").value,cfg:$("#cfg").value,denoise:+$("#denoise").value,scale:+scale(),upModel:$("#upModel").value,seed:$("#seed").value===""?null:$("#seed").value,saved:Date.now()}}
 let formTimer=null,restoring=false;
 function saveForm(now){if(restoring)return;const st=formState();localStore("form",JSON.stringify(st));clearTimeout(formTimer);
   formTimer=setTimeout(()=>api("/form",{method:"POST",body:JSON.stringify(st)}),now?0:8000)}
