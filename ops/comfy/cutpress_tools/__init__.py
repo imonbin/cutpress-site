@@ -9,6 +9,10 @@ can manage models from an iPhone:
   POST /cutpress/delete     -> {"folder", "name"}  delete one model file
   POST /cutpress/node       -> {"url"}  git clone a custom node from GitHub (+ its requirements)
   POST /cutpress/restart    -> restart ComfyUI (supervisor), to load new nodes
+  GET  /cutpress/version    -> installed / latest ComfyUI version + progress of an update
+  POST /cutpress/update     -> {"nodes"?}  update ComfyUI to the latest stable release (updater.py)
+  POST /cutpress/rollback   -> go back to the version before the last update
+  POST /cutpress/heartbeat  -> {"until"?}  the site is watching (see watchdog.py)
 
 ComfyUI itself sits behind Cloudflare Access, so only the studio (service token)
 and the owner can reach these routes.
@@ -18,6 +22,8 @@ Tokens are read from the server's environment or /workspace/.cutpress_env, never
   CIVITAI_TOKEN  Civitai
 """
 
+import asyncio
+import json
 import os
 import re
 import shutil
@@ -33,6 +39,8 @@ from aiohttp import web
 
 import folder_paths
 from server import PromptServer
+
+from . import updater
 
 NODE_CLASS_MAPPINGS = {}
 NODE_DISPLAY_NAME_MAPPINGS = {}
@@ -270,24 +278,29 @@ async def add_node(request):
         return note
 
     try:
-        import asyncio
         note = await asyncio.get_running_loop().run_in_executor(None, work)
     except Exception as e:  # noqa: BLE001
         return web.json_response({"ok": False, "error": str(e)[:500]}, status=500)
     return web.json_response({"ok": True, "note": note, "name": name})
 
 
-@routes.post("/cutpress/restart")
-async def restart(_request):
-    svc = ""
+def comfy_service():
+    """Name of the supervisor program that runs ComfyUI, or ""."""
     try:
         out = subprocess.run(["supervisorctl", "status"], capture_output=True, text=True, timeout=20).stdout
         for line in out.splitlines():
-            if "comfy" in line.split()[0].lower():
-                svc = line.split()[0]
-                break
+            if line.strip() and "comfy" in line.split()[0].lower():
+                return line.split()[0]
     except Exception:  # noqa: BLE001
         pass
+    return ""
+
+
+@routes.post("/cutpress/restart")
+async def restart(_request):
+    if update_running():
+        return web.json_response({"ok": False, "error": "アップデート中です。終わるまで待ってください"}, status=409)
+    svc = comfy_service()
     if svc:
         subprocess.Popen(["sh", "-c", "sleep 1; supervisorctl restart " + svc], start_new_session=True)
     else:
@@ -297,3 +310,92 @@ async def restart(_request):
             os.execv(sys.executable, [sys.executable] + sys.argv)
         threading.Thread(target=again, daemon=True).start()
     return web.json_response({"ok": True, "via": svc or "execv"})
+
+
+# ---------- ComfyUI update ----------
+COMFY_DIR = os.path.dirname(NODES_DIR)
+LATEST = {"tag": None, "at": 0.0}
+
+
+def update_running():
+    """True while updater.py is at work (a dead process does not block the next update)."""
+    st = updater.load_state()
+    if st.get("state") != "running":
+        return False
+    try:
+        os.kill(int(st["pid"]), 0)
+    except (KeyError, OSError, TypeError, ValueError):
+        return False
+    return time.time() - st.get("time", 0) < 3600
+
+
+def version_info():
+    if time.time() - LATEST["at"] > 600:
+        try:
+            LATEST.update(tag=updater.latest_tag(COMFY_DIR), at=time.time())
+        except Exception:  # noqa: BLE001  offline: show what we know
+            pass
+    cur, tag = updater.current_version(COMFY_DIR), LATEST["tag"]
+    a, b = updater.version_tuple(cur), updater.version_tuple(tag)
+    st = updater.load_state()
+    running = update_running()
+    if st.get("state") == "running" and not running:
+        st.update(state="failed", step="", note="アップデートが途中で止まりました。「前の版に戻す」を試してください")
+    return {"ok": True, "current": cur, "latest": tag, "newer": bool(a and b and b > a), "running": running,
+            "state": st.get("state"), "step": st.get("step"), "note": st.get("note"), "time": st.get("time"),
+            "previous": (st.get("prev") or {}).get("version"), "canRollback": bool((st.get("prev") or {}).get("ref")) and not running}
+
+
+@routes.get("/cutpress/version")
+async def version(_request):
+    return web.json_response(await asyncio.get_running_loop().run_in_executor(None, version_info))
+
+
+def start_updater(action, nodes=False):
+    if update_running():
+        return "アップデート中です"
+    q = PromptServer.instance.prompt_queue
+    if q.get_tasks_remaining() > 0:
+        return "生成中のものがあります。終わってから押してください"
+    if any(j["state"] == "running" for j in JOBS.values()):
+        return "モデルのダウンロード中です。終わってから押してください"
+    svc = comfy_service()
+    if not svc:
+        return "このサーバーでは自動で再起動できないため、ここからは更新できません"
+    cmd = [sys.executable, os.path.abspath(updater.__file__), action, "--comfy", COMFY_DIR,
+           "--port", str(PromptServer.instance.port), "--service", svc]
+    if nodes:
+        cmd.append("--nodes")
+    # A session of its own, so restarting ComfyUI does not take the updater down with it
+    # (state first: the updater replaces pid with its own as soon as it starts)
+    updater.save_state(state="running", step="準備中", note="", pid=os.getpid())
+    with open("/workspace/cutpress_update.log", "ab") as log:
+        subprocess.Popen(cmd, start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+    return ""
+
+
+async def updater_route(action, nodes=False):
+    err = await asyncio.get_running_loop().run_in_executor(None, start_updater, action, nodes)
+    return web.json_response({"ok": False, "error": err}, status=409) if err else web.json_response({"ok": True})
+
+
+@routes.post("/cutpress/update")
+async def update(request):
+    b = await request.json()
+    return await updater_route("update", bool(b.get("nodes")))
+
+
+@routes.post("/cutpress/rollback")
+async def rollback(_request):
+    return await updater_route("rollback")
+
+
+# ---------- heartbeat ----------
+@routes.post("/cutpress/heartbeat")
+async def heartbeat(request):
+    b = await request.json()
+    until = b.get("until")
+    with open("/workspace/.cutpress_heartbeat.tmp", "w") as f:
+        json.dump({"at": time.time(), "until": until / 1000 if isinstance(until, (int, float)) else 0}, f)
+    os.replace("/workspace/.cutpress_heartbeat.tmp", "/workspace/.cutpress_heartbeat")
+    return web.json_response({"ok": True})
