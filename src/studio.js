@@ -1892,6 +1892,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
         <div><label for="veniceSearch">モデル検索（名前の一部）</label><input id="veniceSearch" type="search" placeholder="例: chili / seedance / lustify"></div>
         <div><label for="veniceModel">Venice のモデル</label><select id="veniceModel"></select></div>
       </div>
+      <label class="toggle" style="margin-top:8px"><input type="checkbox" id="veniceAdultOnly"> 成人向けのみ表示 <span id="veniceCount" class="muted"></span></label>
       <div class="opts">
         <div id="veniceDurWrap"><label for="veniceDuration">長さ</label><select id="veniceDuration"></select></div>
         <div id="veniceResWrap"><label for="veniceResolution">解像度</label><select id="veniceResolution"></select></div>
@@ -2151,16 +2152,24 @@ async function loadVeniceModels(){if(veniceList.length||!veniceReady)return;cons
   if(!r.ok){$("#veniceInfo").textContent=r.detail||"モデル一覧が取れませんでした";return}
   veniceList=r.models||[];renderVeniceModels()}
 function renderVeniceModels(){const wantVideo=cur.id==="venice";const q=($("#veniceSearch").value||"").toLowerCase();
-  const groups={};for(const m of veniceList){if(wantVideo!==(m.type==="video"))continue;
-    if(q&&!(m.name+" "+m.id).toLowerCase().includes(q))continue;(groups[m.label]=groups[m.label]||[]).push(m)}
+  const adultOnly=$("#veniceAdultOnly").checked;
+  const groups={};let total=0,adult=0,shown=0;
+  for(const m of veniceList){if(wantVideo!==(m.type==="video"))continue;total++;if(m.uncensored)adult++;
+    if(adultOnly&&!m.uncensored)continue;
+    if(q&&!(m.name+" "+m.id).toLowerCase().includes(q))continue;shown++;(groups[m.label]=groups[m.label]||[]).push(m)}
+  $("#veniceCount").textContent="（表示 "+shown+"件 / 全"+total+"件・成人向け "+adult+"件）";
   const keep=localStore(wantVideo?"veniceModelV":"veniceModelI")||"";
-  $("#veniceModel").innerHTML=Object.entries(groups).map(([g,ms])=>'<optgroup label="'+esc(g)+'（'+ms.length+'）">'+
-    ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+(m.uncensored?"【成人向け対応】":"")+"（参照 画像"+(m.image||0)+"枚"+(m.video?"・動画"+m.video+"本":"")+"）</option>").join("")+"</optgroup>").join("");
+  const curSel=$("#veniceModel").value||"";
+  $("#veniceModel").innerHTML=shown?Object.entries(groups).map(([g,ms])=>'<optgroup label="'+esc(g)+'（'+ms.length+'）">'+
+    ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+(m.uncensored?"【成人向け対応】":"")+"（参照 画像"+(m.image||0)+"枚"+(m.video?"・動画"+m.video+"本":"")+"）</option>").join("")+"</optgroup>").join("")
+    :'<option value="">該当するモデルがありません</option>';
   const sel=$("#veniceModel");const def=wantVideo?"minimax-h3-chili-reference-to-video":"lustify-v8";
-  sel.value=[...sel.options].some(o=>o.value===keep)?keep:([...sel.options].some(o=>o.value===def)?def:(sel.options[0]||{}).value||"");
-  onVeniceModel()}
-function onVeniceModel(){const m=veniceModel();const wantVideo=cur.id==="venice";
-  if(m)localStore(wantVideo?"veniceModelV":"veniceModelI",m.id);
+  const has=(v)=>!!v&&[...sel.options].some(o=>o.value===v);
+  sel.value=has(curSel)?curSel:(has(keep)?keep:(has(def)?def:(sel.options[0]||{}).value||""));
+  // 絞り込みで選択中モデルが消えたときは先頭候補に切り替えるが、保存済みの選択は上書きしない（絞り込みを外すと戻る）
+  onVeniceModel(!!keep&&sel.value!==keep&&veniceList.some(m=>m.id===keep&&wantVideo===(m.type==="video")))}
+function onVeniceModel(keepStored){const m=veniceModel();const wantVideo=cur.id==="venice";
+  if(m&&!keepStored)localStore(wantVideo?"veniceModelV":"veniceModelI",m.id);
   const durs=(m&&m.durations)||[];$("#veniceDurWrap").hidden=!durs.length||durs[0]==="Auto";
   $("#veniceDuration").innerHTML=durs.filter(d=>d!=="Auto").map(d=>'<option value="'+esc(d)+'">'+esc(d.replace("s","秒"))+"</option>").join("");
   if(durs.includes("5s"))$("#veniceDuration").value="5s";else if(durs.includes("10s"))$("#veniceDuration").value="10s";
@@ -2181,7 +2190,9 @@ function scheduleVeniceQuote(){clearTimeout(veniceQuoteTimer);veniceQuoteTimer=s
   const r=await api("/venice/quote",{method:"POST",body:JSON.stringify({model:m.id,duration:$("#veniceDuration").value,resolution:$("#veniceResolution").value,aspect:ratio,refCount:refs.length})});
   if(r.ok&&veniceModel()&&veniceModel().id===m.id){veniceQuoteVal=r.quote;updateGo()}},300)}
 $("#veniceSearch").addEventListener("input",renderVeniceModels);
-$("#veniceModel").addEventListener("change",onVeniceModel);
+$("#veniceAdultOnly").checked=localStore("veniceAdultOnly")==="1";
+$("#veniceAdultOnly").addEventListener("change",e=>{localStore("veniceAdultOnly",e.target.checked?"1":"0");renderVeniceModels()});
+$("#veniceModel").addEventListener("change",()=>onVeniceModel());
 $("#veniceDuration").addEventListener("change",()=>{veniceQuoteVal=null;scheduleVeniceQuote()});
 $("#veniceResolution").addEventListener("change",()=>{veniceQuoteVal=null;scheduleVeniceQuote()});
 function updateGo(){const g=$("#go");
