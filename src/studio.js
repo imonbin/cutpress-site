@@ -965,7 +965,10 @@ function veniceVideoMode(id) {
     else if (/^grok-imagine/.test(id)) { image = 7; video = 0; note = ""; }
     else if (/^kling-o3/.test(id)) { image = 4; video = 0; note = "場面参照として送ります"; }
     else if (/^wan-2-7/.test(id)) { image = 5; video = 5; note = "画像と動画あわせて5つまで"; }
-    return { mode: "r2v", label: "参照から", image, video, minImage: 0, minVideo: 0, note };
+    // 参照方式は参照が無いと API が 400 で弾く。動画参照も使えるモデルは画像か動画のどちらか1つ以上、
+    // 画像だけのモデル（H3 Chili 等）は参照画像が1枚以上必須
+    return { mode: "r2v", label: "参照から", image, video,
+      minImage: video ? 0 : 1, minVideo: 0, minRef: video ? 1 : 0, note };
   }
   if (id.includes("text-to-video") || id.endsWith("-text")) return { mode: "t2v", label: "文字から", image: 0, video: 0, minImage: 0, minVideo: 0 };
   if (id.includes("image-to-video") || id === "minimax-h3-max-multi-angle" || /^runway-/.test(id))
@@ -1059,11 +1062,51 @@ async function veniceQuote(env, b) {
   return { ok: true, quote: j.quote, duration: body.duration || null, resolution: body.resolution || null };
 }
 
+// Venice のエラー詳細を取り出す。形式が一定でない（error.message / errors[] / details / 素の文字列）ため全部拾う。
+// キー等の秘密情報らしき文字列は伏せる
+function veniceErrMsg(j) {
+  const out = [];
+  const walk = (v, key) => {
+    if (v == null || out.length > 8) return;
+    if (typeof v === "string") { if (v.trim() && !/^(error|failed|failure)$/i.test(v.trim())) out.push((key ? key + ": " : "") + v.trim()); return; }
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, key)); return; }
+    if (typeof v === "object") {
+      for (const k of ["message", "detail", "details", "error", "errors", "issues", "field", "path", "code"])
+        if (k in v) walk(v[k], (k === "field" || k === "path") ? "" : key);
+    }
+  };
+  walk(j, "");
+  const msg = [...new Set(out)].join(" / ")
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer ***")
+    .replace(/(api[_-]?key|authorization)["'\s:=]+[A-Za-z0-9._~+/=-]+/gi, "$1 ***");
+  return msg.slice(0, 700) || "受け付けられませんでした（詳細が返ってきませんでした）";
+}
 const veniceErr = (res, j) => {
-  const msg = (j.error && j.error.message) || j.message || j.detail || "受け付けられませんでした";
-  const refund = j.credits_refunded === true ? "（料金は返金されました）" : j.credits_refunded === false ? "（料金は返金されません）" : "";
-  return { ok: false, error: "venice", detail: `Venice ${res.status}：${msg}${refund}`.slice(0, 600) };
+  const refund = j && j.credits_refunded === true ? "（料金は返金されました）" : j && j.credits_refunded === false ? "（料金は返金されません）" : "";
+  return { ok: false, error: "venice", detail: `Venice ${res.status}：${veniceErrMsg(j)}${refund}`.slice(0, 900) };
 };
+
+// 生成前の必須入力チェック。足りなければ API に送らず、日本語で具体的に止める（課金・400 の防止）
+function veniceValidateRefs(m, imgRefs, vidRefs) {
+  const ni = imgRefs.length, nv = vidRefs.length;
+  if (ni > m.image) throw new Error(`このモデル（${m.name}）の参照画像は${m.image}枚までです（今 ${ni}枚）。減らしてください`);
+  if (nv > m.video) throw new Error(m.video ? `このモデルの参照動画は${m.video}本までです（今 ${nv}本）。減らしてください` : "このモデルは参照動画を使えません。動画の参照を外してください");
+  if (/^wan-2-7/.test(m.id) && m.mode === "r2v" && ni + nv > 5)
+    throw new Error("このモデルは参照の画像と動画あわせて5つまでです。減らしてください");
+  const need = {
+    flf: ni < 2 ? "このモデルは最初と最後のコマの画像が2枚必要です（1枚目＝最初、2枚目＝最後）。参照画像を2枚入れてください" : "",
+    i2v: ni < 1 ? "このモデルは最初のコマになる参照画像が1枚必要です。参照画像を入れてください" : "",
+    motion: ni < 1 ? "このモデルは人物の参照画像が1枚必要です。参照画像を入れてください"
+      : nv < 1 ? "このモデルは動きの元になる参照動画が1本必要です。参照動画を入れてください" : "",
+    v2v: nv < 1 ? "このモデルは元の動画が1本必要です。参照に動画を入れてください" : "",
+    r2v: (m.minRef && ni + nv < m.minRef) ? "このモデルは参照画像か参照動画が1つ以上必要です。参照を入れてください"
+      : ni < (m.minImage || 0) ? `このモデル（${m.name}）は参照画像が${m.minImage}枚以上必要です。「写真・動画」から参照画像を入れてください` : "",
+    edit: ni < 1 ? "このモデルは編集元の参照画像が1枚以上必要です。参照画像を入れてください" : "",
+  }[m.mode] || "";
+  if (need) throw new Error(need);
+  if (ni < (m.minImage || 0)) throw new Error(`このモデル（${m.name}）は参照画像が${m.minImage}枚以上必要です。参照画像を入れてください`);
+  if (nv < (m.minVideo || 0)) throw new Error(`このモデル（${m.name}）は元の動画が${m.minVideo}本以上必要です。参照に動画を入れてください`);
+}
 const dataUrl = (r) => `data:${r.type};base64,${b64Of(r.buf)}`;
 
 async function veniceGenerate(env, o, imgRefs, vidRefs, params, now) {
@@ -1076,12 +1119,7 @@ async function veniceGenerate(env, o, imgRefs, vidRefs, params, now) {
       || models.find((x) => wantVideo ? x.type === "video" : x.type === "image");
   }
   if (!m) throw new Error("Venice のモデルが見つかりません");
-  if (imgRefs.length > m.image) throw new Error(`このモデル（${m.name}）の参照画像は${m.image}枚までです（今 ${imgRefs.length}枚）`);
-  if (vidRefs.length > m.video) throw new Error(m.video ? `このモデルの参照動画は${m.video}本までです（今 ${vidRefs.length}本）` : "このモデルは参照動画を使えません");
-  if (imgRefs.length < (m.minImage || 0)) throw new Error(`このモデル（${m.name}）は参照画像が${m.minImage}枚必要です`);
-  if (vidRefs.length < (m.minVideo || 0)) throw new Error(`このモデル（${m.name}）は元の動画が${m.minVideo}本必要です`);
-  if (/^wan-2-7/.test(m.id) && m.mode === "r2v" && imgRefs.length + vidRefs.length > 5)
-    throw new Error("このモデルは参照の画像と動画あわせて5つまでです");
+  veniceValidateRefs(m, imgRefs, vidRefs);
   const ratio = { wide: "16:9", tall: "9:16", square: "1:1" }[o.aspect] || "16:9";
   const auth = { Authorization: `Bearer ${env.VENICE_API_KEY}`, "Content-Type": "application/json" };
   const label = `Venice ${m.name}${m.uncensored ? "（成人向け対応）" : ""}`;
@@ -1208,10 +1246,9 @@ async function venicePoll(env, rec) {
   // 429・502・503 で返金情報が無ければ一時的な失敗。同じ queue_id で確認し直す
   if ([429, 502, 503].includes(res.status) && j.credits_refunded === undefined)
     return { ok: true, job: rec, note: "Venice が混み合っています（" + res.status + "）。もう一度確認します" };
-  const msg = (j.error && j.error.message) || j.message || j.detail || j.status || "生成に失敗しました";
   const refund = j.credits_refunded === true ? "（料金は返金されました）" : j.credits_refunded === false ? "（料金は返金されません）" : "";
   rec.status = "error";
-  rec.error = `Venice ${res.status}：${msg}${refund}`.slice(0, 600);
+  rec.error = `Venice ${res.status}：${veniceErrMsg(j)}${refund}`.slice(0, 900);
   await putJob(env, rec);
   return { ok: true, job: rec };
 }
@@ -2094,7 +2131,22 @@ function hailuoCost(secN){const m=(cur.hailuoModels||{})[hailuoModel()];if(!m)re
   const res=m.rates[resolution()]?resolution():Object.keys(m.rates)[0];
   const dur=Math.min(15,Math.max(4,secN||+sec()));return{res,dur,cost:Math.round(m.rates[res]*dur*10000)/10000}}
 function veniceModel(){return veniceList.find(m=>m.id===$("#veniceModel").value)||null}
-function curRefs(){if(cur.engine==="venice"){const m=veniceModel();if(m)return{image:m.image||0,video:m.video||0,min:(m.minImage||0)+(m.minVideo||0)}}return cur.refs||{image:0,video:0}}
+function curRefs(){if(cur.engine==="venice"){const m=veniceModel();if(m)return{image:m.image||0,video:m.video||0,min:(m.minImage||0)+(m.minVideo||0)+(m.minRef||0),minImage:m.minImage||0,minVideo:m.minVideo||0,minRef:m.minRef||0,mode:m.mode,name:m.name}}return cur.refs||{image:0,video:0}}
+function refProblem(){const lim=curRefs();const ni=refs.filter(r=>(r.type||"").startsWith("image/")).length,nv=refs.filter(r=>(r.type||"").startsWith("video/")).length;
+  if(cur.engine==="venice"){const m=veniceModel();if(!m)return"Venice のモデルを選んでください";
+    if(ni>lim.image)return"このモデルの参照画像は"+lim.image+"枚までです（今 "+ni+"枚）。減らしてください";
+    if(nv>lim.video)return lim.video?"このモデルの参照動画は"+lim.video+"本までです（今 "+nv+"本）。減らしてください":"このモデルは参照動画を使えません。動画の参照を外してください";
+    if(m.mode==="flf"&&ni<2)return"このモデルは最初と最後のコマの画像が2枚必要です（1枚目＝最初、2枚目＝最後）。参照画像を2枚入れてください";
+    if(m.mode==="i2v"&&ni<1)return"このモデルは最初のコマになる参照画像が1枚必要です。参照画像を入れてください";
+    if(m.mode==="motion"&&ni<1)return"このモデルは人物の参照画像が1枚必要です。参照画像を入れてください";
+    if(m.mode==="motion"&&nv<1)return"このモデルは動きの元になる参照動画が1本必要です。参照動画を入れてください";
+    if(m.mode==="v2v"&&nv<1)return"このモデルは元の動画が1本必要です。参照に動画を入れてください";
+    if(m.mode==="r2v"&&lim.minRef&&ni+nv<lim.minRef)return"このモデルは参照画像か参照動画が1つ以上必要です。参照を入れてください";
+    if(m.mode==="edit"&&ni<1)return"このモデルは編集元の参照画像が1枚以上必要です。参照画像を入れてください";
+    if(ni<lim.minImage)return"このモデル（"+m.name+"）は参照画像が"+lim.minImage+"枚以上必要です。「写真・動画」から参照画像を入れてください";
+    if(nv<lim.minVideo)return"このモデル（"+m.name+"）は元の動画が"+lim.minVideo+"本以上必要です。参照に動画を入れてください";
+    return""}
+  if(lim.min&&refs.length<lim.min)return"このモデルは参照が"+lim.min+"つ以上必要です（上の説明を見てください）";return""}
 async function loadVeniceModels(){if(veniceList.length||!veniceReady)return;const r=await api("/venice/models");
   if(!r.ok){$("#veniceInfo").textContent=r.detail||"モデル一覧が取れませんでした";return}
   veniceList=r.models||[];renderVeniceModels()}
@@ -2121,7 +2173,7 @@ function onVeniceModel(){const m=veniceModel();const wantVideo=cur.id==="venice"
     $("#veniceInfo").textContent=parts.filter(Boolean).join("　｜　")}
   else $("#veniceInfo").textContent="モデルを選んでください";
   const r=curRefs();
-  $("#refRule").textContent="（"+[r.image?"画像 "+r.image+"枚まで":"",r.video?"動画 "+r.video+"本まで":"",(!r.image&&!r.video)?"参照は使えません":""].filter(Boolean).join("・")+"）";
+  $("#refRule").textContent="（"+[r.minImage?"画像 "+r.minImage+"枚以上必須（最大"+r.image+"枚）":r.image?"画像 "+r.image+"枚まで":"",r.minVideo?"動画 "+r.minVideo+"本以上必須（最大"+r.video+"本）":r.video?"動画 "+r.video+"本まで":"",r.minRef?"画像か動画が1つ以上必須":"",(!r.image&&!r.video)?"参照は使えません":""].filter(Boolean).join("・")+"）";
   renderRefs();veniceQuoteVal=null;updateGo();scheduleVeniceQuote()}
 function scheduleVeniceQuote(){clearTimeout(veniceQuoteTimer);veniceQuoteTimer=setTimeout(async()=>{
   const m=veniceModel();if(!m||cur.engine!=="venice")return;
@@ -2290,7 +2342,7 @@ $("#autoTr").checked=localStore("autoTr")!=="0";$("#autoTr").onchange=e=>localSt
 // ---- 生成 ----
 $("#go").onclick=async()=>{
   $("#gmsg").textContent="";const prompt=$("#prompt").value.trim();if(!prompt&&!cur.noPrompt){$("#gmsg").textContent="プロンプトを入れてください";return}
-  if(curRefs().min&&refs.length<curRefs().min){$("#gmsg").textContent="このモデルは参照が"+curRefs().min+"つ以上必要です（上の説明を見てください）";return}
+  const rp=refProblem();if(rp){$("#gmsg").textContent=rp;return}
   const num=id=>$(id).value===""?undefined:Number($(id).value);
   const body={preset:cur.id,prompt,translate:$("#autoTr").checked,negative:$("#neg").value,aspect:aspect(),seconds:+sec(),seed:num("#seed"),steps:num("#steps"),cfg:num("#cfg"),denoise:+$("#denoise").value,
     gptModel:gptModel(),quality:quality(),hailuoModel:hailuoModel(),resolution:resolution(),ckpt:has("ckpt")?$("#ckpt").value:"",loras:has("loras")?loras.filter(l=>l.name):[],refs:has("refs")?refs.map(r=>r.id):[],
@@ -2338,7 +2390,7 @@ async function pollBatch(){if(!batchId)return;const r=await api("/batch?id="+enc
 $("#batchGo").onclick=async()=>{const shots=batchShotsParse();$("#batchMsg").textContent="";
   if(shots===null){$("#batchMsg").textContent="JSON として読めません";return}
   if(!shots.length){$("#batchMsg").textContent="ショットリストを貼ってください";return}
-  if(curRefs().min&&refs.length<curRefs().min){$("#batchMsg").textContent="今のモデルは参照が"+curRefs().min+"つ以上必要です（参照を付けてください）";return}
+  const rp=refProblem();if(rp){$("#batchMsg").textContent=rp;return}
   const cost=$("#batchCost").textContent;
   if(!confirm(shots.length+"ショットを順番に生成しますか？"+String.fromCharCode(10)+cost))return;
   const num=id=>$(id).value===""?undefined:Number($(id).value);
