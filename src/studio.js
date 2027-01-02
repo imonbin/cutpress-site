@@ -16,6 +16,7 @@
 //   MINIMAX_API_KEY + ENABLE_PAID_APIS=1
 //                       … 有料の Hailuo H3（MiniMax）動画を使うときだけ。どちらかが無ければ画面に出ない
 //   STUDIO_IDLE_MIN     … 何分使わなければ自動で止めるか（省略時 30）
+//                         （連続稼働の上限・止まったかの確認・緊急停止などの安全装置は src/studio-safety.js）
 //   CF_TUNNEL_TOKEN / HF_TOKEN / CIVITAI_TOKEN
 //                       … サイトから GPU を借りるとき、新しいサーバーに渡して自動セットアップする（推奨）
 //   VAST_TEMPLATE_HASH  … 借りるときの ComfyUI テンプレート（省略時は今のサーバーと同じもの）
@@ -24,12 +25,15 @@
 // 保存するので、Vast を止めたり作り直したりしても、サイトに残る。
 // サーバー側の準備（モデル管理の部品など）は ops/comfy/provision.sh。
 
+import { safetyTick, safetyStatus, safetySettings, emergencyStop, stopPage, collectJobs, requestStop, forgetStop } from "./studio-safety.js";
 import { FLUX2_KLEIN_LEAN, LTX25_T2V, LTX25_I2V } from "./studio-workflows.js";
 
 const VAST_HOST = "https://console.vast.ai";
 const VAST = VAST_HOST + "/api/v0";
-const P = "studio:";
-const MAX_FILE = 24 * 1024 * 1024; // KV の1件の上限（25MiB）より少し小さく
+export const P = "studio:";
+const MAX_FILE = 24 * 1024 * 1024; // KV の1件の上限（25MiB）より少し小さく。これより大きいものは R2（VAULT の studio/）へ
+const MAX_BIG = 500 * 1024 * 1024; // R2 に保存する上限
+const MAX_REF = 90 * 1024 * 1024; // 参照として読み込む上限（Workers のメモリに収める）
 const MAX_REFS = 16;
 
 // ---------- 生成のひな形 ----------
@@ -37,6 +41,7 @@ const SIZES = {
   image: { wide: [1280, 720], tall: [720, 1280], square: [1024, 1024] },
   sdxl: { wide: [1344, 768], tall: [768, 1344], square: [1024, 1024] },
   video: { wide: [672, 384], tall: [384, 672], square: [512, 512] },
+  h3: { wide: [864, 480], tall: [480, 864], square: [640, 640] },
   wan: { wide: [832, 480], tall: [480, 832], square: [640, 640] },
   gpt: { wide: "1536x1024", tall: "1024x1536", square: "1024x1024" },
 };
@@ -187,6 +192,96 @@ PRESETS.smooth = {
   },
 };
 
+// ---- 動画の高画質化（SeedVR2 3B）。ComfyUI 標準のノードだけで動く公式テンプレートと同じつなぎ方 ----
+PRESETS.vup = {
+  label: "仕上げ：動画を高画質に（SeedVR2・2倍）", kind: "video", engine: "comfy",
+  opts: ["refs"], refs: { image: 0, video: 1, min: 1 }, noPrompt: true,
+  hint: "参照に付けた動画を、前後のコマも見ながら2倍の大きさに描き直します（音はそのまま）。小さく速く作って、気に入ったものだけ大きくする使い方に。「モデル」タブの SeedVR2 セットが必要です。",
+  build(o) {
+    need(o.videos[0], "高画質にする動画を、参照に1本付けてください");
+    return {
+      "1": { class_type: "LoadVideo", inputs: { file: o.videos[0] } },
+      "2": { class_type: "GetVideoComponents", inputs: { video: ["1", 0] } },
+      "3": { class_type: "ResizeImageMaskNode", inputs: { input: ["2", 0], resize_type: "scale by multiplier", "resize_type.multiplier": 2, scale_method: "lanczos" } },
+      "4": { class_type: "SeedVR2Preprocess", inputs: { resized_images: ["3", 0] } },
+      "5": { class_type: "VAELoader", inputs: { vae_name: "seedvr2_ema_vae_fp16.safetensors" } },
+      "6": { class_type: "UNETLoader", inputs: { unet_name: "seedvr2_3b_int8_convrot.safetensors", weight_dtype: "default" } },
+      "7": { class_type: "VAEEncodeTiled", inputs: { pixels: ["4", 0], vae: ["5", 0], tile_size: 512, overlap: 128, temporal_size: 64, temporal_overlap: 8 } },
+      // 長い動画でもメモリに収まるように、時間方向に分けて処理してからつなぐ
+      "8": { class_type: "SeedVR2TemporalChunk", inputs: { latent: ["7", 0], temporal_overlap: 2, chunking_mode: "auto" } },
+      "10": { class_type: "SeedVR2Conditioning", inputs: { model: ["6", 0], vae_conditioning: ["8", 0] } },
+      "11": { class_type: "KSampler", inputs: { model: ["6", 0], seed: o.seed, steps: 1, cfg: 1, sampler_name: "euler", scheduler: "simple", positive: ["10", 0], negative: ["10", 1], latent_image: ["8", 0], denoise: 1 } },
+      "12": { class_type: "SeedVR2TemporalMerge", inputs: { latents: ["11", 0], temporal_overlap: ["8", 1] } },
+      "13": { class_type: "VAEDecodeTiled", inputs: { samples: ["12", 0], vae: ["5", 0], tile_size: 512, overlap: 128, temporal_size: 64, temporal_overlap: 8 } },
+      "14": { class_type: "SeedVR2PostProcessing", inputs: { images: ["13", 0], original_resized_images: ["3", 0], color_correction_method: "lab" } },
+      "15": { class_type: "CreateVideo", inputs: { images: ["14", 0], audio: ["2", 1], fps: ["2", 2], bit_depth: 8 } },
+      "9": { class_type: "SaveVideo", inputs: { video: ["15", 0], filename_prefix: "cutpress/vup", format: "auto", "format.codec": "auto" } },
+    };
+  },
+};
+
+// ---- MiniMax H3 を自分の GPU で動かす（API 料金なし）。ComfyUI 公式テンプレートと同じつなぎ方 ----
+// 有料 API の Hailuo H3（上の hailuo）とは別物。商用利用の条件は ops/studio-setup.md を参照
+const H3 = {
+  fl: "minimax_h3_fl2va_pruned_int8_convrot.safetensors", ref: "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+  te: "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", vae: "minimax_h3_video_vae_int8_convrot.safetensors", avae: "minimax_h3_audio_vae_fp32.safetensors",
+  flTurbo: "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", refTurbo: "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+};
+function h3Workflow(o, ref) {
+  const [x, y] = SIZES.h3[o.aspect];
+  const want = Math.min(15, Math.max(4, o.seconds || 5)) * 24; // H3 は 4〜15 秒
+  const frames = want + ((5 - (want % 17)) + 17) % 17; // コマ数は 17k+5 に切り上げる決まり
+  const turbo = !o.steps || o.steps <= 10;
+  const steps = turbo ? (o.steps || (ref ? 4 : 8)) : Math.min(40, o.steps);
+  const w = {
+    "1": { class_type: "UNETLoader", inputs: { unet_name: ref ? H3.ref : H3.fl, weight_dtype: "default" } },
+    "2": { class_type: "CLIPLoader", inputs: { clip_name: H3.te, type: "minimax", device: "default" } },
+    "3": { class_type: "VAELoader", inputs: { vae_name: H3.vae } },
+    "4": { class_type: "VAELoader", inputs: { vae_name: H3.avae } },
+  };
+  let model = ["1", 0];
+  if (turbo) { w["5"] = { class_type: "LoraLoaderModelOnly", inputs: { model, lora_name: ref ? H3.refTurbo : H3.flTurbo, strength_model: 1 } }; model = ["5", 0]; }
+  model = modelLoras(w, model, o.loras, 800);
+  const cond = { clip: ["2", 0], vae: ["3", 0], prompt: o.prompt, width: x, height: y, length: frames };
+  o.images.forEach((name, i) => {
+    w[String(20 + i)] = { class_type: "LoadImage", inputs: { image: name } };
+    cond[ref ? `ref_images.ref_image_${i}` : i ? "last_frame" : "first_frame"] = [String(20 + i), 0];
+  });
+  if (ref) {
+    cond.audio_vae = ["4", 0]; cond.ref_image_size = "match";
+    // 手本の動画は 24fps のコマとして読まれる（音は渡さない）
+    o.videos.forEach((name, i) => {
+      w[String(40 + i * 2)] = { class_type: "LoadVideo", inputs: { file: name } };
+      w[String(41 + i * 2)] = { class_type: "GetVideoComponents", inputs: { video: [String(40 + i * 2), 0] } };
+      cond[`ref_videos.ref_video_${i}`] = [String(41 + i * 2), 0];
+    });
+  }
+  w["6"] = { class_type: ref ? "MiniMaxH3ReferenceToVideo" : "MiniMaxH3ImageToVideo", inputs: cond };
+  w["7"] = { class_type: "BasicGuider", inputs: { model, conditioning: ["6", 0] } };
+  w["8"] = { class_type: "RandomNoise", inputs: { noise_seed: o.seed } };
+  w["10"] = { class_type: "KSamplerSelect", inputs: { sampler_name: "res_multistep" } };
+  w["11"] = { class_type: "BasicScheduler", inputs: { model, scheduler: "simple", steps, denoise: 1 } };
+  w["12"] = { class_type: "SamplerCustomAdvanced", inputs: { noise: ["8", 0], guider: ["7", 0], sampler: ["10", 0], sigmas: ["11", 0], latent_image: ["6", 1] } };
+  w["13"] = { class_type: "VAEDecode", inputs: { samples: ["12", 0], vae: ["3", 0] } };
+  w["14"] = { class_type: "VAEDecodeAudio", inputs: { samples: ["12", 0], vae: ["4", 0] } };
+  w["15"] = { class_type: "CreateVideo", inputs: { images: ["13", 0], audio: ["14", 0], fps: 24, bit_depth: 8 } };
+  w["9"] = { class_type: "SaveVideo", inputs: { video: ["15", 0], filename_prefix: "cutpress/h3", format: "auto", "format.codec": "auto" } };
+  return w;
+}
+const H3_NOTE = "ステップ数が空なら高速モード、20 にすると時間はかかりますが丁寧に描きます。できた動画を公開・販売する前に、H3 の商用利用の条件を確認してください。";
+PRESETS.h3 = {
+  label: "動画 MiniMax H3（自分のGPU・音付き）", kind: "video", engine: "comfy",
+  opts: ["refs", "loras", "seconds", "steps"], refs: { image: 2, video: 0 },
+  hint: "文字だけでも、画像からでも作れます（1枚目＝最初のコマ、2枚目＝最後のコマ）。4〜15秒。「モデル」タブの H3 セットと、新しめの ComfyUI が必要です。" + H3_NOTE,
+  build: (o) => h3Workflow(o, false),
+};
+PRESETS.h3ref = {
+  label: "動画 MiniMax H3（人物・動きを参照）", kind: "video", engine: "comfy",
+  opts: ["refs", "loras", "seconds", "steps"], refs: { image: 9, video: 1, min: 1 },
+  hint: "キャラや服・場所の画像を最大9枚、動きの手本の動画（24fps・15秒まで）を1本付けられます。プロンプトでは付けた順に <Picture 1>、<Video 1> と書いて指定します。「モデル」タブの H3 参照セットが必要です。" + H3_NOTE,
+  build(o) { need(o.images[0] || o.videos[0], "参照の画像か動画を付けてください"); return h3Workflow(o, true); },
+};
+
 // ---- Wan 2.2 14B（画像から動画）。LoRA が豊富で、成人向けを含む表現にも使われる ----
 const WAN = {
   high: "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", low: "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
@@ -274,6 +369,14 @@ export async function handleStudio(request, env, url) {
   const M = request.method;
   try {
     if (path === "/" && M === "GET") return html(studioPage());
+    if (path === "/stop" && M === "GET") return html(await stopPage(env, url.searchParams.has("done")));
+    if (path === "/stop" && M === "POST") {
+      const id = String((await request.formData()).get("id") || "");
+      if (!/^(all|\d+)$/.test(id)) return json({ ok: false, error: "id" }, 400);
+      const r = await emergencyStop(env, id === "all" ? null : id);
+      if (!r.ok) throw new Error("止められませんでした：" + r.failed.join(" / ") + "　Vast の画面（https://cloud.vast.ai/instances/）で止めてください");
+      return Response.redirect(url.origin + "/admin/studio/stop?done=1", 303);
+    }
     if (path === "/api/status") return json(await status(env, url.searchParams.has("credit")));
     if (path === "/api/power" && M === "POST") return json(await power(env, await body(request)));
     if (path === "/api/offers" && M === "POST") return json(await offers(env, await body(request)));
@@ -287,6 +390,9 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/form" && M === "GET") return json({ ok: true, form: await env.ORDERS.get(P + "form", { type: "json" }) });
     if (path === "/api/form" && M === "POST") return json(await saveForm(env, await body(request)));
     if (path === "/api/models/node" && M === "POST") return json(await comfyTool(env, "/cutpress/node", await body(request)));
+    if (path === "/api/comfy/version") return json(await comfyTool(env, "/cutpress/version"));
+    if (path === "/api/comfy/update" && M === "POST") return json(await comfyUpdate(env, "/cutpress/update", { nodes: !!(await body(request)).nodes }));
+    if (path === "/api/comfy/rollback" && M === "POST") return json(await comfyUpdate(env, "/cutpress/rollback", {}));
     if (path === "/api/models/restart" && M === "POST") return json(await comfyTool(env, "/cutpress/restart", {}));
     if (path === "/api/workflow" && M === "POST") return json(await saveWorkflow(env, await body(request)));
     if (path === "/api/workflow" && M === "DELETE") return json(await deleteWorkflow(env, url.searchParams.get("id")));
@@ -315,7 +421,7 @@ export async function handleStudio(request, env, url) {
     if (path === "/api/drama" && M === "GET") return json(await dramaGet(env, url.searchParams.get("id")));
     if (path === "/api/drama" && M === "POST") return json(await dramaSave(env, await body(request)));
     if (path === "/api/drama" && M === "DELETE") return json(await dramaDelete(env, url.searchParams.get("id")));
-    if (path.startsWith("/file/")) return file(env, path.slice(6));
+    if (path.startsWith("/file/")) return file(env, path.slice(6), request);
   } catch (e) {
     console.error("studio:", e && e.stack || e);
     return json({ ok: false, error: "fail", detail: String(e && e.message || e).slice(0, 400) }, 502);
@@ -325,31 +431,7 @@ export async function handleStudio(request, env, url) {
 
 // Cron（wrangler.jsonc の triggers）から呼ばれる。使っていないサーバーを止める。
 export async function studioScheduled(env) {
-  if (!env.VAST_API_KEY || !env.ORDERS) return;
-  const st = await getState(env);
-  if (st.autoStop === false) return;
-  let inst;
-  try { inst = await findInstance(env); } catch (e) { console.error("studio cron vast:", e.message); return; }
-  if (!inst || !isRunning(inst)) {
-    if (st.runningSince || st.comfySeen) { delete st.runningSince; st.comfySeen = false; await putState(env, st); }
-    return;
-  }
-  const now = Date.now();
-  // 動いているのに記録が無い（Vast の画面から起動した等）ときは、今から数え始める
-  if (!st.lastActive || !st.runningSince) {
-    st.lastActive = now; st.runningSince = now; await putState(env, st); return;
-  }
-  const q = await comfyQueue(env);
-  if (q && !st.comfySeen) { st.comfySeen = true; st.lastActive = now; await putState(env, st); return; }
-  if (q && (q.running + q.pending) > 0) { st.lastActive = now; await putState(env, st); return; }
-  // 借りた直後・起動直後のセットアップ中（ComfyUI にまだつながっていない）は止めない。
-  // ただし 2 時間たってもつながらないときは、お金が無駄なので止める
-  if (!q && !st.comfySeen && now - st.runningSince < 120 * 60000) return;
-  if (now - st.lastActive < idleMs(env)) return;
-  await vast(env, `/instances/${inst.id}/`, { method: "PUT", body: JSON.stringify({ state: "stopped" }) });
-  st.lastAutoStop = now; delete st.runningSince;
-  await putState(env, st);
-  console.log("studio: auto-stopped instance", inst.id);
+  await safetyTick(env);
 }
 
 // ---------- 状態・オンオフ ----------
@@ -369,6 +451,7 @@ async function status(env, withCredit) {
       const inst = await findInstance(env, list);
       out.vast = inst ? instInfo(inst) : null;
       out.instanceCount = list.length;
+      out.safety = safetyStatus(st, list, inst);
     } catch (e) { out.vastError = e.message; }
     if (withCredit) {
       try { const u = await vast(env, "/users/current/"); out.credit = num(u.credit ?? u.balance); } catch { /* なくても動く */ }
@@ -387,9 +470,19 @@ async function power(env, b) {
   if (!inst) throw new Error("Vast のインスタンスが見つかりません。先に Vast.ai で借りてください");
   const state = b.action === "start" ? "running" : b.action === "stop" ? "stopped" : null;
   if (!state) throw new Error("action は start か stop");
+  if (state === "stopped") {
+    // 止めると ComfyUI の記録が消えるので、できているものを先に保存する（長くても20秒まで）
+    if (isRunning(inst)) await Promise.race([collectJobs(env, 4).catch(() => null), new Promise((ok) => setTimeout(ok, 20000))]);
+    const st = await getState(env);
+    const error = await requestStop(env, st, inst, "manual");
+    await putState(env, st);
+    if (error) throw new Error("停止できませんでした（10分ごとに自動で頼み直します）：" + error);
+    return { ok: true, id: inst.id, state, msg: "" };
+  }
   const r = await vast(env, `/instances/${inst.id}/`, { method: "PUT", body: JSON.stringify({ state }) });
   const st = await getState(env);
-  if (state === "running") { st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false; } else { delete st.runningSince; }
+  forgetStop(st, inst.id);
+  st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false; delete st.capFrom;
   await putState(env, st);
   return { ok: r.success !== false, id: inst.id, state, msg: r.msg || r.error || "" };
 }
@@ -398,18 +491,19 @@ async function settings(env, b) {
   const st = await getState(env);
   if (typeof b.autoStop === "boolean") st.autoStop = b.autoStop;
   if (b.keepAlive) st.lastActive = Date.now();
+  safetySettings(st, b);
   await putState(env, st);
   return { ok: true, autoStop: st.autoStop !== false, lastActive: st.lastActive || null };
 }
 
-async function listInstances(env) {
+export async function listInstances(env) {
   // 一覧は v1（/api/v1/instances）。v0 の一覧は 410 で廃止された
   const r = await vast(env, "/api/v1/instances?" + new URLSearchParams({ limit: "25" }));
   return Array.isArray(r.instances) ? r.instances : [];
 }
 
 // 操作するインスタンス：サイトで選んだもの（KV）→ VAST_INSTANCE_ID → ラベル cutpress → いちばん新しいもの
-async function findInstance(env, list) {
+export async function findInstance(env, list) {
   list = list || await listInstances(env);
   if (!list.length) return null;
   const st = await getState(env);
@@ -423,7 +517,7 @@ async function findInstance(env, list) {
   return inst;
 }
 
-const instInfo = (inst) => ({
+export const instInfo = (inst) => ({
   id: inst.id, label: inst.label || "", state: vastState(inst), actual: inst.actual_status || null,
   intended: inst.intended_status || null, gpu: inst.gpu_name ? `${inst.num_gpus > 1 ? inst.num_gpus + "× " : ""}${inst.gpu_name}` : "",
   vram: inst.gpu_ram ? Math.round(inst.gpu_ram / 1024) : null, dph: num(inst.dph_total),
@@ -479,7 +573,7 @@ async function rent(env, b) {
   if (hash) reqBody.template_hash_id = hash; else { reqBody.image = tpl.image; reqBody.runtype = "jupyter_direct"; }
   const r = await vast(env, `/asks/${id}`, { method: "PUT", body: JSON.stringify(reqBody) });
   if (!r.new_contract) throw new Error("借りられませんでした：" + (r.msg || r.error || "別の人が先に借りた可能性があります。もう一度探してください"));
-  st.instanceId = r.new_contract; st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false;
+  st.instanceId = r.new_contract; st.lastActive = Date.now(); st.runningSince = Date.now(); st.comfySeen = false; delete st.capFrom;
   await putState(env, st);
   return { ok: true, id: r.new_contract, tunnel: !!env.CF_TUNNEL_TOKEN };
 }
@@ -503,13 +597,21 @@ async function destroyInstance(env, b) {
   const id = Number(b.id);
   const list = await listInstances(env);
   if (!list.some((i) => i.id === id)) throw new Error("そのサーバーは見つかりません");
+  // 使っているサーバーなら、できているものを先に保存する。残りがあれば確認してから消す
+  const cur = await findInstance(env, list);
+  if (cur && cur.id === id && !b.force) {
+    const { left } = await collectJobs(env, 8);
+    if (left) return { ok: false, error: "unsaved", left, detail: `まだ保存できていない生成が ${left} 件あります。今削除すると失われます` };
+  }
   await vast(env, `/instances/${id}/`, { method: "DELETE" });
   const st = await getState(env);
-  if (String(st.instanceId) === String(id)) { delete st.instanceId; await putState(env, st); }
+  forgetStop(st, id);
+  if (String(st.instanceId) === String(id)) delete st.instanceId;
+  await putState(env, st);
   return { ok: true };
 }
 
-function vastState(i) {
+export function vastState(i) {
   const a = String(i.actual_status || "").toLowerCase();
   const want = String(i.intended_status || i.cur_state || "").toLowerCase();
   if (a === "running") return want === "stopped" ? "stopping" : "running";
@@ -518,9 +620,9 @@ function vastState(i) {
   if (a === "offline") return "offline";
   return "stopped";
 }
-const isRunning = (i) => String(i.actual_status || "").toLowerCase() === "running";
+export const isRunning = (i) => String(i.actual_status || "").toLowerCase() === "running";
 
-async function vast(env, path, init = {}) {
+export async function vast(env, path, init = {}) {
   const res = await fetch((path.startsWith("/api/") ? VAST_HOST : VAST) + path, {
     ...init,
     headers: { Authorization: `Bearer ${env.VAST_API_KEY}`, "Content-Type": "application/json", Accept: "application/json" },
@@ -540,7 +642,7 @@ async function comfy(env, path, init = {}, timeout = 15000) {
   if (env.COMFY_TOKEN) h.Authorization = `Bearer ${env.COMFY_TOKEN}`;
   return fetch(env.COMFY_URL.replace(/\/+$/, "") + path, { ...init, headers: h, redirect: "manual", signal: AbortSignal.timeout(timeout) });
 }
-async function comfyJson(env, path, init = {}) {
+export async function comfyJson(env, path, init = {}) {
   const r = await comfy(env, path, init);
   const t = await r.text();
   if (r.status >= 300 && r.status < 400) throw new Error("ComfyUI がログイン画面に転送しました（Cloudflare Access のサービストークンを確認）");
@@ -548,7 +650,7 @@ async function comfyJson(env, path, init = {}) {
   if (!r.ok) { const e = new Error(`ComfyUI ${r.status}`); e.data = j; throw e; }
   return j;
 }
-async function comfyQueue(env) {
+export async function comfyQueue(env) {
   if (!env.COMFY_URL) return null;
   try {
     const q = await comfyJson(env, "/queue");
@@ -660,9 +762,9 @@ async function generate(env, b) {
   // 参照（KV に保存してある写真・動画）を読む
   const refs = [];
   for (const id of o.refs) {
-    const got = await env.ORDERS.getWithMetadata(P + "file:" + id, { type: "arrayBuffer" });
-    if (!got.value) throw new Error("参照が見つかりません（消された可能性）");
-    refs.push({ id, buf: got.value, type: got.metadata?.type || "application/octet-stream", name: got.metadata?.name || id });
+    const got = await readFile(env, id);
+    if (!got) throw new Error("参照が見つかりません（消された可能性）");
+    refs.push({ id, ...got });
   }
   const imgRefs = refs.filter((r) => r.type.startsWith("image/")), vidRefs = refs.filter((r) => r.type.startsWith("video/"));
   if (builtin) {
@@ -808,16 +910,15 @@ async function hailuoPoll(env, rec) {
   if (!url) { rec.status = "error"; rec.error = "Hailuo：できた動画の URL が返ってきませんでした"; await putJob(env, rec); return { ok: true, job: rec }; }
   const r = await fetch(url);
   if (!r.ok) return { ok: true, job: rec, note: "動画のダウンロードに失敗（" + r.status + "）。もう一度確認します" };
-  const buf = await r.arrayBuffer();
-  if (buf.byteLength > MAX_FILE) {
-    rec.status = "error"; rec.error = "できた動画が大きすぎて保存できません（24MB まで）。短く・小さくしてください";
+  const fid = hexId(8) + "-0";
+  const name = `hailuo-${rec.created}.mp4`;
+  const size = await storeFile(env, fid, r, { type: "video/mp4", name });
+  if (size == null) {
+    rec.status = "error"; rec.error = "できた動画が大きすぎて保存できません。短く・小さくしてください";
     await putJob(env, rec);
     return { ok: true, job: rec };
   }
-  const fid = hexId(8) + "-0";
-  const name = `hailuo-${rec.created}.mp4`;
-  await env.ORDERS.put(P + "file:" + fid, buf, { metadata: { type: "video/mp4", name } });
-  rec.files = [{ id: fid, name, type: "video/mp4", size: buf.byteLength }];
+  rec.files = [{ id: fid, name, type: "video/mp4", size }];
   rec.status = "done"; rec.finished = Date.now();
   await putJob(env, rec);
   return { ok: true, job: rec };
@@ -830,10 +931,10 @@ function summarizeComfyError(d) {
     for (const e of ne.errors || []) out.push(`ノード${node}（${ne.class_type || ""}）：${e.message || ""} ${e.details || ""}`.trim());
   }
   const s = out.join("\n").slice(0, 1200) || "ComfyUI が受け付けませんでした";
-  return /not found|does not exist|value_not_in_list|missing/i.test(s) ? s + "\n→ モデルかノードが足りません。「モデル」タブで入っているか確認してください" : s;
+  return /not found|does not exist|value_not_in_list|missing/i.test(s) ? s + "\n→ モデルかノードが足りません。「モデル」タブで、モデルと ComfyUI の版を確認してください" : s;
 }
 
-async function job(env, key) {
+export async function job(env, key) {
   const rec = await getJob(env, key);
   if (!rec) throw new Error("見つかりません");
   if (rec.status === "done" || rec.status === "error" || rec.status === "cancelled" || rec.engine === "openai") return { ok: true, job: rec };
@@ -877,18 +978,23 @@ async function job(env, key) {
   const files = [];
   for (const f of outs.slice(0, 8)) {
     const q = new URLSearchParams({ filename: f.filename, subfolder: f.subfolder || "", type: f.type || "output" });
-    const r = await comfy(env, "/view?" + q, {}, 60000);
-    if (!r.ok) continue;
-    const buf = await r.arrayBuffer();
-    const type = mime(f.filename, r.headers.get("Content-Type"));
     const id = rec.prompt_id.slice(0, 8) + "-" + files.length;
-    if (buf.byteLength > MAX_FILE) { files.push({ id: null, name: f.filename, type, size: buf.byteLength, tooBig: true }); continue; }
-    await env.ORDERS.put(P + "file:" + id, buf, { metadata: { type, name: f.filename } });
-    files.push({ id, name: f.filename, type, size: buf.byteLength });
+    let type, size;
+    try {
+      const r = await comfy(env, "/view?" + q, {}, 240000);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      type = mime(f.filename, r.headers.get("Content-Type"));
+      size = await storeFile(env, id, r, { type, name: f.filename });
+    } catch (e) {
+      // 取れなかっただけで失敗にしない。次の確認でもう一度取りに行く（1日たってもだめなら失敗）
+      if (Date.now() - rec.created < 86400000) return { ok: true, job: rec, note: "できたものを取りに行けませんでした。もう一度試します：" + e.message };
+      continue;
+    }
+    files.push(size == null ? { id: null, name: f.filename, type, tooBig: true } : { id, name: f.filename, type, size });
   }
   rec.files = files;
   rec.status = files.some((f) => f.id) ? "done" : "error";
-  if (rec.status === "error") rec.error = files.length ? "できたファイルが大きすぎて保存できません（24MB まで）。短く・小さくしてください" : "出力ファイルが見つかりません（SaveImage / SaveVideo があるか確認）";
+  if (rec.status === "error") rec.error = files.length ? "できたファイルが大きすぎて保存できません。短く・小さくしてください" : "出力ファイルが見つかりません（SaveImage / SaveVideo があるか確認）";
   rec.finished = Date.now();
   await putJob(env, rec);
   return { ok: true, job: rec };
@@ -929,18 +1035,80 @@ async function cancel(env, b) {
 async function deleteJob(env, b) {
   const rec = await getJob(env, String(b.key || ""));
   if (!rec) return { ok: true };
-  for (const f of rec.files || []) if (f.id) await env.ORDERS.delete(P + "file:" + f.id);
+  for (const f of rec.files || []) if (f.id) await removeFile(env, f.id);
   await env.ORDERS.delete(P + "job:" + rec.key);
   return { ok: true };
 }
 
-async function file(env, id) {
-  if (!/^[0-9a-f-]{3,40}$/i.test(id)) return new Response("not found", { status: 404 });
+// ---- ファイルの置き場所：24MB までは KV、大きいものは R2（非公開。KV には目印だけ置く） ----
+// 保存した大きさを返す。大きすぎて保存できないときは null
+async function storeFile(env, id, res, meta) {
+  const len = Number(res.headers.get("Content-Length") || 0);
+  const r2 = async (body, size) => {
+    const key = "studio/" + id;
+    await env.VAULT.put(key, body, { httpMetadata: { contentType: meta.type } });
+    await env.ORDERS.put(P + "file:" + id, "r2", { metadata: { ...meta, r2: key, size } });
+    return size;
+  };
+  if (len > MAX_FILE) {
+    if (!env.VAULT || len > MAX_BIG) { await res.body?.cancel(); return null; }
+    // 大きい動画は、メモリにためずに流し込む
+    const fixed = new FixedLengthStream(len);
+    const [size] = await Promise.all([r2(fixed.readable, len), res.body.pipeTo(fixed.writable)]);
+    return size;
+  }
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > MAX_FILE) return env.VAULT ? r2(buf, buf.byteLength) : null;
+  await env.ORDERS.put(P + "file:" + id, buf, { metadata: meta });
+  return buf.byteLength;
+}
+
+async function readFile(env, id) {
   const got = await env.ORDERS.getWithMetadata(P + "file:" + id, { type: "arrayBuffer" });
-  if (!got.value) return new Response("not found", { status: 404 });
-  return new Response(got.value, { headers: {
-    "Content-Type": got.metadata?.type || "application/octet-stream",
-    "Content-Disposition": `inline; filename="${String(got.metadata?.name || id).replace(/[^\w.\-]/g, "_")}"`,
+  if (!got.value) return null;
+  const m = got.metadata || {}, info = { type: m.type || "application/octet-stream", name: m.name || id };
+  if (!m.r2) return { buf: got.value, ...info };
+  if (m.size > MAX_REF) throw new Error("この動画は大きすぎて参照に使えません（90MB まで）");
+  const o = env.VAULT && await env.VAULT.get(m.r2);
+  return o ? { buf: await o.arrayBuffer(), ...info } : null;
+}
+
+async function removeFile(env, id) {
+  const got = await env.ORDERS.getWithMetadata(P + "file:" + id, { type: "stream" });
+  await got.value?.cancel?.();
+  if (got.metadata?.r2 && env.VAULT) await env.VAULT.delete(got.metadata.r2);
+  await env.ORDERS.delete(P + "file:" + id);
+}
+
+// "bytes=0-1" などを [始め, 終わり] に。指定が無ければ null、おかしければ false
+function parseRange(h, size) {
+  const m = (h || "").match(/^bytes=(\d*)-(\d*)$/);
+  if (!m || (!m[1] && !m[2])) return null;
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  return start <= end && start < size ? [start, end] : false;
+}
+
+// iPhone の Safari は、動画を少しずつ求めてくる（Range）。それに答えないと再生できない
+async function file(env, id, request) {
+  const none = () => new Response("not found", { status: 404 });
+  if (!/^[0-9a-f-]{3,40}$/i.test(id)) return none();
+  const got = await env.ORDERS.getWithMetadata(P + "file:" + id, { type: "arrayBuffer" });
+  if (!got.value) return none();
+  const m = got.metadata || {}, size = m.r2 ? m.size : got.value.byteLength;
+  const range = parseRange(request.headers.get("Range"), size);
+  if (range === false) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  const [start, end] = range || [0, size - 1];
+  let data;
+  if (m.r2) {
+    const o = env.VAULT && await env.VAULT.get(m.r2, { range: { offset: start, length: end - start + 1 } });
+    if (!o) return none();
+    data = o.body;
+  } else data = range ? got.value.slice(start, end + 1) : got.value;
+  return new Response(data, { status: range ? 206 : 200, headers: {
+    "Content-Type": m.type || "application/octet-stream", "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes",
+    ...(range ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}),
+    "Content-Disposition": `inline; filename="${String(m.name || id).replace(/[^\w.\-]/g, "_")}"`,
     "Cache-Control": "private, max-age=86400", "X-Robots-Tag": "noindex",
   } });
 }
@@ -1157,7 +1325,7 @@ async function library(env) {
 async function deleteUpload(env, b) {
   const key = String(b.key || "");
   if (!/^\d{13}-[0-9a-f]{12}$/.test(key)) throw new Error("消せません");
-  await env.ORDERS.delete(P + "file:" + key.split("-")[1]);
+  await removeFile(env, key.split("-")[1]);
   await env.ORDERS.delete(P + "upl:" + key);
   return { ok: true };
 }
@@ -1186,9 +1354,16 @@ async function comfyTool(env, path, payload) {
   try { return await comfyJson(env, path, init); }
   catch (e) {
     if (e.data) return { ok: false, error: "tool", detail: e.data.error || e.message };
-    if (/ComfyUI 404/.test(e.message)) return { ok: false, error: "tool", detail: "サーバーに cutpress_tools が入っていません。「サーバー」タブのセットアップを実行してください" };
+    if (/ComfyUI 404/.test(e.message)) return { ok: false, error: "tool", detail: "サーバーの部品が入っていないか、古いままです。「サーバー」タブのセットアップを1回実行してください" };
     throw e;
   }
+}
+
+// アップデート中に「使っていない」と見なして止めないように、使った時刻も更新する
+async function comfyUpdate(env, path, payload) {
+  const r = await comfyTool(env, path, payload);
+  if (r.ok) { const st = await getState(env); st.lastActive = Date.now(); await putState(env, st); }
+  return r;
 }
 // ---------- 保存 ----------
 async function getJob(env, key) {
@@ -1200,15 +1375,15 @@ async function putJob(env, rec) {
     files: (rec.files || []).filter((f) => f.id).map((f) => ({ id: f.id, type: f.type })).slice(0, 4), ...(rec.cost != null ? { cost: rec.cost } : {}) };
   await env.ORDERS.put(P + "job:" + rec.key, JSON.stringify(rec), { metadata: meta });
 }
-async function getState(env) {
+export async function getState(env) {
   return (await env.ORDERS.get(P + "state", { type: "json" })) || {};
 }
-async function putState(env, st) {
+export async function putState(env, st) {
   await env.ORDERS.put(P + "state", JSON.stringify(st));
 }
 
 // ---------- 小物 ----------
-const idleMs = (env) => Math.max(10, Number(env.STUDIO_IDLE_MIN) || 30) * 60000;
+export const idleMs = (env) => Math.max(10, Number(env.STUDIO_IDLE_MIN) || 30) * 60000;
 const num = (v) => (v == null || v === "" || isNaN(Number(v)) ? null : Math.round(Number(v) * 1000) / 1000);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function need(v, msg) { if (!v) throw new Error(msg); }
@@ -1461,6 +1636,14 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
     <div id="dls"></div>
   </div>
   <div class="card">
+    <h2>ComfyUI のアップデート</h2>
+    <p id="cvNow" class="muted">サーバーにつながると、今の版を表示します。</p>
+    <label class="toggle"><input type="checkbox" id="cvNodes"> 追加したノードも一緒に更新する</label>
+    <div class="row" style="margin-top:12px"><button id="cvGo" type="button" disabled>アップデートする</button><button id="cvBack" class="sub" type="button" hidden>前の版に戻す</button></div>
+    <p id="cvMsg" class="muted"></p>
+    <p class="muted">公式の安定版に更新して再起動します（3〜10分）。起動しなかったときは、自動で元の版に戻します。サーバーを借り直すと、また借りたときの版になります。</p>
+  </div>
+  <div class="card">
     <h2>ノード（機能）を足す</h2>
     <p class="muted">アップスケール・コマ補間（なめらか化）・顔の固定など、ComfyUI のノードを GitHub の URL で入れます。入れたあとは「ComfyUI を再起動」を押してください（1〜2分）。</p>
     <label for="ndUrl">GitHub の URL</label><input id="ndUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://github.com/作者/ノード名">
@@ -1485,6 +1668,11 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
     <div class="grid2" id="facts"></div>
     <p id="vmsg" class="muted"></p>
     <label class="toggle"><input type="checkbox" id="auto"> <span id="autoLabel">使っていなければ自動で停止</span></label>
+    <label>連続で動かす上限（自動停止をオフにしても効きます）</label><div class="seg" id="maxH"><button data-v="3">3時間</button><button data-v="6" class="on">6時間</button><button data-v="12">12時間</button><button data-v="24">24時間</button></div>
+    <p id="capMsg" class="muted"></p>
+    <div class="row"><button id="extend" class="sub small" type="button" hidden>まだ使う（今から数え直す）</button><a href="/admin/studio/stop" style="color:var(--red);font-size:14px;font-weight:600">緊急停止のページを開く</a></div>
+    <p class="muted">緊急停止のページは、この画面が動かないときでも使えます。iPhone の共有ボタン →「ホーム画面に追加」で置いておけます。</p>
+    <div id="others"></div>
   </section>
   <section class="card">
     <h2>GPUを探して借りる</h2>
@@ -1501,7 +1689,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:84
   </section>
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">借りているサーバー</h2><button class="sub small" id="iReload">更新</button></div>
-    <p class="muted">「使う」で操作するサーバーを切り替えます。使わなくなったサーバーは「削除」してください（止めていてもディスク代がかかります）。</p>
+    <p class="muted">「使う」で操作するサーバーを切り替えます（切り替える前のサーバーは、使わないまま30分ほどで自動停止します）。使わなくなったサーバーは「削除」してください（止めていてもディスク代がかかります）。</p>
     <div id="insts"></div>
   </section>
   <section class="card">
@@ -1541,7 +1729,7 @@ async function api(p,opt={}){let r;try{r=await fetch(API+p,{credentials:"same-or
   if(r.status===401){location.href="/admin";throw new Error("login")}return r.json().catch(()=>({ok:false,detail:"応答が読めません（"+r.status+"）"}))}
 function seg(id){const el=$(id);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));el.dispatchEvent(new Event("change"))});
   const get=()=>el.querySelector(".on").dataset.v;get.set=v=>{const b=el.querySelector('[data-v="'+v+'"]');if(b)el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};return get}
-const scale=seg("#scale"), aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter"), hailuoModel=seg("#hailuoModel"), resolution=seg("#resolution");
+const scale=seg("#scale"), aspect=seg("#aspect"), sec=seg("#sec"), wfKind=seg("#wfKind"), gptModel=seg("#gptModel"), quality=seg("#quality"), filter=seg("#filter"), maxH=seg("#maxH"), hailuoModel=seg("#hailuoModel"), resolution=seg("#resolution");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=ms=>new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const gb=n=>n==null?"":(n/1e9>=1?(n/1e9).toFixed(1)+"GB":Math.max(1,Math.round(n/1e6))+"MB");
@@ -1580,8 +1768,18 @@ async function refresh(credit){
   $("#vmsg").textContent=m;$("#auto").checked=s.autoStop;
   let al="使っていなければ "+s.idleMin+" 分で自動停止";
   if(s.autoStop&&st==="running"&&s.lastActive){const left=Math.max(0,Math.round((s.lastActive+s.idleMin*60000-Date.now())/60000));al+="（あと約"+left+"分）"}
+  renderSafety(s,st);
   $("#autoLabel").textContent=al;gptReady=!!s.configured?.openai;hailuoReady=!!s.configured?.minimax;updateGo();renderGuide();
 }
+function renderSafety(s,st){const y=s.safety;if(!y)return;maxH.set(String(y.maxHours));
+  const m=[];if(y.stopping&&st==="running")m.push("停止を頼みました（"+y.stopping.tries+"回目）。止まるまで10分ごとに頼み直します。"+(y.stopping.error?"Vast の返事："+y.stopping.error:""));
+  else if(st==="running"&&y.capAt){const left=Math.round((y.capAt-Date.now())/60000);m.push(left>0?"上限まであと約"+(left>=60?Math.floor(left/60)+"時間"+(left%60)+"分":left+"分"):"上限を過ぎました。生成が終わりしだい止めます");
+    if(y.runningSince&&s.vast&&s.vast.dph!=null){const h=(Date.now()-y.runningSince)/3600000;m.push("今回の稼働 "+(h>=1?Math.floor(h)+"時間"+Math.round(h%1*60)+"分":Math.round(h*60)+"分")+"・約 $"+(h*s.vast.dph).toFixed(2))}}
+  if(st!=="running"&&y.lastStop)m.push("前回の停止："+t(y.lastStop.at)+"（"+y.lastStop.why+"）");
+  $("#capMsg").textContent=m.join(" ／ ");$("#extend").hidden=st!=="running"||!!y.stopping;
+  $("#others").innerHTML=(y.others||[]).length?'<div class="card warn" style="margin:12px 0 0"><b>ほかにも動いているサーバーがあります</b>'+y.others.map(o=>'<p class="muted">#'+o.id+" "+esc(o.gpu)+(o.dph!=null?" · $"+o.dph.toFixed(3)+"/時":"")+(/cutpress/i.test(o.label)?"（使わないまま30分ほどで自動停止します）":"（スタジオ以外のものとみなして、自動では止めません）")+"</p>").join("")+'<a href="/admin/studio/stop" style="color:var(--red);font-weight:600;font-size:14px">緊急停止のページで止める</a></div>':""}
+$("#maxH").addEventListener("change",async()=>{await api("/settings",{method:"POST",body:JSON.stringify({maxHours:+maxH()})});refresh()});
+$("#extend").onclick=async()=>{await api("/settings",{method:"POST",body:JSON.stringify({extend:true})});refresh()};
 function comfyOk(){return !!(last&&last.comfy&&last.comfy.ok)}
 function hailuoCost(secN){const m=(cur.hailuoModels||{})[hailuoModel()];if(!m)return null;
   const res=m.rates[resolution()]?resolution():Object.keys(m.rates)[0];
@@ -1612,11 +1810,15 @@ $("#oFind").onclick=async()=>{const b=$("#oFind");b.disabled=true;b.textContent=
   $("#offers").innerHTML=offerList.length?offerList.map(o=>'<div class="offer"><b>'+esc(o.gpu)+" · "+o.vram+'GB</b><span class="price">$'+(o.dph||0).toFixed(3)+'/時</span><span class="sub2">'+esc(o.where||"場所不明")+" · 信頼度 "+(o.rel!=null?Math.round(o.rel*100)+"%":"—")+" · 回線 "+o.net+"Mbps"+(o.ram?" · RAM "+o.ram+"GB":"")+'</span><button data-rent="'+o.id+'">これを借りる</button></div>').join(""):'<p class="muted">条件に合う空きがありません。地域を「どこでも」にするか、予算を上げてみてください。</p>'};
 $("#offers").onclick=async e=>{const b=e.target.closest("[data-rent]");if(!b)return;const o=offerList.find(x=>String(x.id)===b.dataset.rent);
   const curId=last&&last.vast?last.vast.id:null;
-  if(!confirm(o.gpu+"（"+o.vram+"GB・$"+(o.dph||0).toFixed(3)+"/時）を借りますか？"+String.fromCharCode(10)+"借りている間はずっと料金がかかります（使わないと30分で自動停止）。"+(curId?String.fromCharCode(10)+"今のサーバー（#"+curId+"）は自動では消えません。あとで「借りているサーバー」から削除できます。":"")))return;
+  if(!confirm(o.gpu+"（"+o.vram+"GB・$"+(o.dph||0).toFixed(3)+"/時）を借りますか？"+String.fromCharCode(10)+"借りている間はずっと料金がかかります（使わないと自動停止・連続稼働にも上限あり）。"+(curId?String.fromCharCode(10)+"今のサーバー（#"+curId+"）は自動では消えません。あとで「借りているサーバー」から削除できます。":"")))return;
   b.disabled=true;b.textContent="借りています…";const r=await api("/rent",{method:"POST",body:JSON.stringify({offerId:o.id,disk:+oDisk()})});
   if(!r.ok){b.disabled=false;b.textContent="これを借りる";$("#oMsg").textContent=r.detail||"借りられませんでした";return}
   $("#offers").innerHTML="";$("#oMsg").className="okmsg";$("#oMsg").textContent="借りました（#"+r.id+"）。起動と自動セットアップに10分ほどかかります。ランプが緑になり、ComfyUIが「接続OK」になったら使えます。"+(r.tunnel?"":" ※CF_TUNNEL_TOKEN が無いので、ターミナルでセットアップを実行してください。");
   setTimeout(()=>{$("#oMsg").className="err"},20000);refresh(true);loadInsts()};
+// 保存できていないものがあるときは、もう一度だけ確かめてから消す
+async function destroy(id){const send=force=>api("/instance/destroy",{method:"POST",body:JSON.stringify({id,force})});
+  const r=await send(false);if(r.ok||r.error!=="unsaved")return r;
+  return confirm(r.detail+"。"+String.fromCharCode(10)+"それでも削除しますか？（待てるなら「キャンセル」を押して、完了してから削除してください）")?send(true):{ok:false,detail:"削除をやめました"}}
 async function loadInsts(){const r=await api("/instances");if(!r.ok){$("#insts").innerHTML='<p class="muted">'+esc(r.detail||"読めませんでした")+"</p>";return}
   $("#insts").innerHTML=(r.instances||[]).map(i=>'<div class="inst"><div><span class="lamp '+i.state+'"><i></i><span>'+esc(STATE[i.state]||i.state)+"</span></span><br>#"+i.id+" "+esc(i.gpu)+(i.vram?" "+i.vram+"GB":"")+" · "+(i.dph!=null?"$"+i.dph.toFixed(3)+"/時":"")+(i.where?" · "+esc(i.where):"")+(i.id===r.current?" <b>（使用中）</b>":"")+
     '</div><div class="row">'+(i.id===r.current?"":'<button class="sub" data-use="'+i.id+'">使う</button>')+'<button class="danger" data-destroy="'+i.id+'">削除</button></div></div>').join("")||'<p class="muted">借りているサーバーはありません。上で探して借りてください。</p>'}
@@ -1624,7 +1826,7 @@ $("#iReload").onclick=loadInsts;
 $("#insts").onclick=async e=>{const u=e.target.closest("[data-use]"),d=e.target.closest("[data-destroy]");
   if(u){await api("/instance/select",{method:"POST",body:JSON.stringify({id:+u.dataset.use})});refresh(true);loadInsts()}
   if(d&&confirm("サーバー #"+d.dataset.destroy+" を削除しますか？"+String.fromCharCode(10)+"中に入れたモデルも消えます。元に戻せません（できたものはサイトに残ります）。")){
-    const r=await api("/instance/destroy",{method:"POST",body:JSON.stringify({id:+d.dataset.destroy})});if(!r.ok)alert(r.detail||"削除できませんでした");refresh(true);loadInsts()}};
+    const r=await destroy(+d.dataset.destroy);if(!r.ok)alert(r.detail||"削除できませんでした");refresh(true);loadInsts()}};
 
 // ---- ひな形 ----
 async function loadPresets(keep){const r=await api("/presets");presets=r.presets||[];gptReady=!!r.gpt;hailuoReady=!!r.hailuo;
@@ -1698,14 +1900,14 @@ $("#denoise").oninput=e=>$("#denoiseV").textContent=Number(e.target.value).toFix
 function guideSteps(){
   const v=last&&last.vast, st=v?v.state:"", ok=comfyOk(), f=(modelCache&&modelCache.folders)||{};
   const has=(folder,re)=>(f[folder]||[]).some(x=>re.test(x.name));
-  const wan=has("diffusion_models",/wan2\.2_i2v/i), ltx=has("diffusion_models",/ltx-2\.5/i), sd=(f.checkpoints||[]).length>0;
-  const anyModel=wan||ltx||sd;
+  const wan=has("diffusion_models",/wan2\.2_i2v/i), ltx=has("diffusion_models",/ltx-2\.5/i), h3=has("diffusion_models",/minimax_h3/i), sd=(f.checkpoints||[]).length>0;
+  const anyModel=wan||ltx||h3||sd;
   const steps=[
     {t:"GPUを借りる",d:"「サーバー」タブの「空いているGPUを探す」から。画像だけなら24GB、動画（Wan・LTX）なら48GB。",done:!!v,btn:!v?["GPUを探す","rent"]:null},
     {t:"起動とセットアップを待つ（10分ほど）",d:"ランプが緑になり、ComfyUIが「接続OK」になれば完了。ターミナル作業はいりません。"+(st==="scheduling"?" ※GPUの空き待ちが長いときは、削除して別のGPUを借りてください。":""),done:!!v&&ok,
       btn:v&&["stopped","offline"].includes(st)?["起動する","start"]:null},
-    {t:"モデルを入れる（借りるたびに1回）",d:"FLUX（画像）は自動で入っています。動画は「モデル」タブのセットのボタンで（Wan 約35GB・LTX 約71GB）。Civitai の LoRA・モデルも URL を貼るだけ。"+
-      (ok?" いま入っているもの：FLUX"+[wan?"Wan 2.2":"",ltx?"LTX-2.5":"",sd?"SDチェックポイント":""].filter(Boolean).map(x=>"・"+x).join(""):""),
+    {t:"モデルを入れる（借りるたびに1回）",d:"FLUX（画像）は自動で入っています。動画は「モデル」タブのセットのボタンで（Wan 約35GB・H3 約39GB・LTX 約71GB）。Civitai の LoRA・モデルも URL を貼るだけ。"+
+      (ok?" いま入っているもの：FLUX"+[wan?"Wan 2.2":"",ltx?"LTX-2.5":"",h3?"MiniMax H3":"",sd?"SDチェックポイント":""].filter(Boolean).map(x=>"・"+x).join(""):""),
       done:ok&&anyModel,btn:ok?["モデルタブへ","models"]:null},
     {t:"つくる",d:"日本語のプロンプトのままでOK（自動で英語に）。できたものは削除しない限りサイトに残ります。",done:false,btn:ok?["つくるタブへ","make"]:null},
     {t:"終わったら「削除」",d:"止めるだけだとディスク代がかかり続け、次に起動しようとしてもGPUが取られていることが多いです。モデルは消えますが、次に借りたらセットのボタンで入れ直せます。",done:false,
@@ -1725,7 +1927,7 @@ document.addEventListener("click",async e=>{const tg=e.target.closest("[data-gto
   if(a==="rent"){tab("server");setTimeout(()=>$("#oFind").scrollIntoView({behavior:"smooth",block:"center"}),100)}
   if(a==="start")power("start");if(a==="models")tab("models");if(a==="make"){tab("make");setTimeout(()=>$("#preset").scrollIntoView({behavior:"smooth",block:"center"}),100)}
   if(a==="destroy"&&last&&last.vast){if(!confirm("サーバー #"+last.vast.id+" を削除して、今日の作業を終えますか？"+String.fromCharCode(10)+"中のモデルは消えます（できたものはサイトに残ります）。元に戻せません。"))return;
-    const r=await api("/instance/destroy",{method:"POST",body:JSON.stringify({id:last.vast.id})});alert(r.ok?"削除しました。お疲れさまでした。":(r.detail||"削除できませんでした"));modelCache=null;refresh(true)}});
+    const r=await destroy(last.vast.id);alert(r.ok?"削除しました。お疲れさまでした。":(r.detail||"削除できませんでした"));modelCache=null;refresh(true)}});
 
 // ---- 日本語 → 英語 ----
 $("#trBtn").onclick=async()=>{const t=$("#prompt").value.trim();if(!t)return;const b=$("#trBtn");b.disabled=true;b.textContent="変換中…";
@@ -1859,12 +2061,37 @@ async function loadModels(render){const r=await api("/models");
   $("#folders").innerHTML=Object.entries(r.folders||{}).map(([k,list])=>'<details'+(k==="loras"||k==="checkpoints"?" open":"")+'><summary>'+esc(FOLDERS[k]||k)+"（"+list.length+"）</summary>"+
     (list.length?'<ul class="flist">'+list.map(x=>"<li><span>"+esc(x.name)+(x.size?' <span class="muted">'+gb(x.size)+"</span>":"")+"</span>"+(r.tools?'<button data-mdel="'+esc(k)+'" data-name="'+esc(x.name)+'">削除</button>':"")+"</li>").join("")+"</ul>":'<p class="muted">なし</p>')+"</details>").join("");
   $("#nodes").innerHTML=r.nodes?"入っているノード："+r.nodes.map(esc).join("、"):"";$("#ndGo").disabled=$("#rsGo").disabled=!(r.ok&&r.tools);
-  if(r.tools)loadDownloads()}
+  if(r.tools)loadDownloads();loadComfyVersion()}
+// ---- ComfyUI のアップデート ----
+let cvTimer=null,cvBusy=false;
+async function loadComfyVersion(){clearTimeout(cvTimer);const r=await api("/comfy/version");
+  if(!r.ok){$("#cvGo").disabled=true;
+    if(cvBusy){$("#cvMsg").className="muted";$("#cvMsg").textContent="再起動しています…（つながるまで数分かかります）";cvTimer=setTimeout(loadComfyVersion,8000)}
+    else $("#cvNow").textContent=r.error==="tool"?r.detail:"サーバーにつながると、今の版を表示します。";
+    return}
+  const was=cvBusy;cvBusy=!!r.running;
+  $("#cvNow").textContent="今の版："+(r.current||"不明")+"　最新の安定版："+(r.latest?r.latest.replace(/^v/,""):"調べられませんでした")+(r.latest?(r.newer?"　→ 更新できます":"　→ 最新です"):"");
+  $("#cvGo").disabled=r.running||!r.latest||!(r.newer||$("#cvNodes").checked);$("#cvGo").textContent=r.running?"アップデート中…":"アップデートする";
+  $("#cvBack").hidden=!r.canRollback;if(r.canRollback)$("#cvBack").textContent="前の版（"+(r.previous||"不明")+"）に戻す";
+  $("#cvMsg").className=r.state==="done"?"okmsg":["failed","rolled_back"].includes(r.state)?"err":"muted";
+  $("#cvMsg").textContent=r.running?(r.step||"準備中")+"…":(r.note||"");
+  if(r.running)cvTimer=setTimeout(loadComfyVersion,5000);else if(was)loadModels(false)}
+$("#cvNodes").onchange=loadComfyVersion;
+async function comfyAct(path,ask){if(!confirm(ask))return;$("#cvGo").disabled=true;
+  const r=await api(path,{method:"POST",body:JSON.stringify({nodes:$("#cvNodes").checked})});
+  if(!r.ok){$("#cvMsg").className="err";$("#cvMsg").textContent=r.detail||r.error||"始められませんでした";$("#cvGo").disabled=false;return}
+  cvBusy=true;loadComfyVersion()}
+$("#cvGo").onclick=()=>comfyAct("/comfy/update","ComfyUI をアップデートして再起動しますか？（3〜10分、その間は生成できません）");
+$("#cvBack").onclick=()=>comfyAct("/comfy/rollback","前の版に戻して再起動しますか？");
 $("#mReload").onclick=()=>loadModels(true);
 $("#folders").onclick=async e=>{const b=e.target.closest("[data-mdel]");if(!b)return;
   if(!confirm(b.dataset.name+" をサーバーから削除しますか？（元に戻せません。もう一度使うときは入れ直しです）"))return;
   const r=await api("/models/delete",{method:"POST",body:JSON.stringify({folder:b.dataset.mdel,name:b.dataset.name})});if(!r.ok)alert(r.detail||r.error||"失敗しました");loadModels(true)};
 const HF="https://huggingface.co/";
+const H3COMMON=[
+  [HF+"Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors","text_encoders"],
+  [HF+"Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors","vae"],
+  [HF+"Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors","vae"]];
 const SETS={
   wan:{label:"Wan 2.2 動画（約35GB）",files:[
     [HF+"Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors","diffusion_models"],
@@ -1879,6 +2106,17 @@ const SETS={
     [HF+"Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors","vae"],
     [HF+"Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors","text_encoders"],
     [HF+"Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors","latent_upscale_models"]]},
+  h3:{label:"MiniMax H3 動画・音付き（約39GB）",files:[
+    [HF+"Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors","diffusion_models"],
+    ...H3COMMON,
+    [HF+"lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors","loras"]]},
+  h3ref:{label:"MiniMax H3 人物・動きの参照（約39GB・上と共通が18GB）",files:[
+    [HF+"Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors","diffusion_models"],
+    ...H3COMMON,
+    [HF+"Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors","loras"]]},
+  seedvr2:{label:"SeedVR2 動画の高画質化（約4GB）",files:[
+    [HF+"Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors","diffusion_models"],
+    [HF+"Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors","vae"]]},
 };
 $("#sets").innerHTML=Object.entries(SETS).map(([k,v])=>'<button class="sub small" data-set="'+k+'" type="button">'+v.label+"</button>").join("");
 $("#sets").onclick=async e=>{const b=e.target.closest("[data-set]");if(!b)return;const set=SETS[b.dataset.set];

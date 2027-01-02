@@ -10,6 +10,7 @@
 #   3. FLUX.2 Klein（画像・速い）のモデルが無ければ入れる
 #   4. ComfyUI を再起動する
 #   5. トンネル（comfy.cutpress.net）が止まっていれば動かす（トークンがあるときだけ）
+#   6. 見張り番を動かす（サイトからの確認が3時間とだえたら、サーバーが自分で止まる）
 #
 # トークン類は /workspace/.cutpress_env に「名前=値」で置く（このスクリプトが聞く）。
 #   HF_TOKEN / CIVITAI_TOKEN / CF_TUNNEL_TOKEN
@@ -44,7 +45,13 @@ set -a; . "$ENVF"; set +a
 # ---- 1. スタジオ用の部品 ----
 say "スタジオ用の部品（cutpress_tools）"
 mkdir -p "$CUI/custom_nodes/cutpress_tools"
-curl -fsSL "$RAW/cutpress_tools/__init__.py" -o "$CUI/custom_nodes/cutpress_tools/__init__.py" && echo "OK"
+TOOLS="$CUI/custom_nodes/cutpress_tools"
+# 3つそろったときだけ入れ替える（途中で失敗して、半分だけ新しくなるのを防ぐ）
+TMPT="$(mktemp -d)"
+if curl -fsSL "$RAW/cutpress_tools/{__init__,updater,watchdog}.py" -o "$TMPT/#1.py"; then
+  cp "$TMPT"/*.py "$TOOLS/" && echo "OK"
+else echo "部品を取れませんでした（前のものをそのまま使います）"; fi
+rm -rf "$TMPT"
 
 # ---- 2. ノード ----
 say "ノード"
@@ -124,6 +131,23 @@ elif [ -n "${CF_TUNNEL_TOKEN:-}" ]; then
   nohup "$CF" tunnel --no-autoupdate run --token "$CF_TUNNEL_TOKEN" > /workspace/cloudflared.log 2>&1 &
   echo "動かしました（ログ: /workspace/cloudflared.log）。サーバーを起動し直したときは、このスクリプトをもう一度実行してください"
 else echo "CF_TUNNEL_TOKEN が無いので飛ばしました（comfy.cutpress.net につながりません）"; fi
+
+# ---- 6. 見張り番 ----
+# サイトからの確認が3時間とだえたら、サーバーが自分で自分を止める（料金の止め忘れ防止）
+say "見張り番（サイトが見えなくなったら自分で停止）"
+if [ -d /etc/supervisor/conf.d ] && [ -f "$TOOLS/watchdog.py" ]; then
+  cat > /etc/supervisor/conf.d/cutpress-watchdog.conf <<CONF
+[program:cutpress-watchdog]
+command=$PY $TOOLS/watchdog.py
+autostart=true
+autorestart=true
+startretries=999
+stdout_logfile=/workspace/cutpress_watchdog.log
+redirect_stderr=true
+CONF
+  supervisorctl reread >/dev/null; supervisorctl update >/dev/null; supervisorctl restart cutpress-watchdog >/dev/null 2>&1
+  sleep 2; tail -1 /workspace/cutpress_watchdog.log 2>/dev/null
+else echo "このサーバーでは使えません"; fi
 
 say "完了。サイトの「モデル」タブで中身を確認できます"
 df -h /workspace | tail -1

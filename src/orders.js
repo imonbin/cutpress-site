@@ -92,7 +92,7 @@ async function loadVariants(env, url) {
   return r.ok ? r.json() : {};
 }
 
-async function mailOwner(env, subject, body) {
+export async function mailOwner(env, subject, body, from = "CUTPRESS 注文受付") {
   if (!env.CONTACT_TO || !env.SEND_EMAIL) return false;
   const b64 = (s) => {
     const bytes = new TextEncoder().encode(s);
@@ -101,7 +101,7 @@ async function mailOwner(env, subject, body) {
     return btoa(bin);
   };
   const raw = [
-    `From: =?UTF-8?B?${b64("CUTPRESS 注文受付")}?= <form@cutpress.net>`,
+    `From: =?UTF-8?B?${b64(from)}?= <form@cutpress.net>`,
     `To: <${env.CONTACT_TO}>`,
     `Subject: =?UTF-8?B?${b64(subject)}?=`,
     `Date: ${new Date().toUTCString()}`,
